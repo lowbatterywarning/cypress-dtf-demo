@@ -7,7 +7,6 @@
   };
   const sides = Object.keys(labels);
   const methodLabels = { dtf: 'DTF', embroidery: 'Embroidery', puff: 'Puff', sublimation: 'Sublimation' };
-  const placementViews = { pocket: 'front', 'left-cuff': 'left-sleeve', 'right-cuff': 'right-sleeve' };
   const presetLabels = {
     front: 'Full front', back: 'Back', 'left-chest': 'Left chest', 'short-sleeve': 'Sleeve', 'long-sleeve': 'Sleeve',
     pocket: 'Pocket', 'left-cuff': 'Cuff', 'right-cuff': 'Cuff'
@@ -582,10 +581,9 @@
     selection(side) {
       const grid = this.grid;
       if (!grid) return { selected: [], choices: [] };
-      const view = placementViews[side] || side;
       const views = this.config.colors?.[this.color];
-      const mockup = views?.[side] ?? views?.[view];
-      const sleeve = view.endsWith('-sleeve');
+      const mockup = views?.[side] ?? (side === 'pocket' ? views?.front : undefined);
+      const sleeve = side.endsWith('-sleeve') || side.endsWith('-cuff');
       const available = [];
       const selected = [];
       for (const cell of grid.cells) {
@@ -785,6 +783,7 @@
         this.querySelector('[data-artwork-title]').textContent = `Preview and Edit · ${labels[side]}`;
         this.querySelector('[data-artwork-message]').textContent = '';
         this.dialog.showModal();
+        this.dialog.querySelector('.cypress-artwork__body').scrollTop = 0;
         this.updateControls();
       } catch {
         state.failure = 'The garment preview could not load. Try again or use your original upload.';
@@ -813,9 +812,6 @@
 
     preferredCenter(side, profile) {
       if (side === 'pocket') return { x: profile.widthIn * .64, y: profile.heightIn * .30 };
-      if (side.endsWith('-cuff')) {
-        return { x: profile.widthIn * (side === 'left-cuff' ? .47 : .53), y: profile.heightIn * .84 };
-      }
       return this.fabricCenter(profile);
     }
 

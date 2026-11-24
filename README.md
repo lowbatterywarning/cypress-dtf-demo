@@ -27,6 +27,6 @@ Rates are in whole cents. Set `rates.garmentCents` and price each placement unde
 
 ## Check the update
 
-Open both public URLs over HTTPS. On C1717, select DTF, add artwork to both Front and Pocket, and switch the garment preview size. On 6014, add separate artwork to both cuffs and check the original, proof, and production PNG downloads for each side. Switch to Embroidery and review the designs before adding them again. Check that the cart shows the method and the original and proof downloads. With the sample rates, three DTF shirts with front, back and both sleeves total $78.
+Open both public URLs over HTTPS. On C1717, select DTF, add artwork to both Front and Pocket, and switch the garment preview size. On 6014, open each cuff close-up and drag the design to the edge of the ribbing. Check the original, proof, and production PNG downloads for each side. Switch to Embroidery and review the designs before adding them again. Check that the cart shows the method and the original and proof downloads. With the sample rates, three DTF shirts with front, back and both sleeves total $78.
 
 The method availability, print recommendations, and sample illustrations await review by Cypress DTF. Shopify checkout and Upload-Lift require a separate test on the unpublished theme.

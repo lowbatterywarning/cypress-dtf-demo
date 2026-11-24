@@ -31,7 +31,16 @@ const labels = {
   pocket: 'Pocket', 'left-cuff': 'Left cuff', 'right-cuff': 'Right cuff'
 };
 const sleeveFields = { 'left-sleeve': 'fixture-left-sleeve', 'right-sleeve': 'fixture-right-sleeve' };
+const cuffFields = { 'left-cuff': 'fixture-left-cuff', 'right-cuff': 'fixture-right-cuff' };
 const sleeveImage = (style, side, color) => `/sleeves/${style}/${side}/${encodeURIComponent(color)}.svg`;
+const cuffImage = (side, color) => `/cuffs/${side}/${encodeURIComponent(color)}.svg`;
+const longSleeveFrame = [0, 0, 380, 700];
+const shortSleeveFrame = [0, 0, 360, 440];
+// The cuff crop and printable outline use the long-sleeve drawing's coordinates.
+const cuffFrame = [68, 498, 220, 178];
+const longSleevePhotoWidthIn = 12.6;
+const cuffOutline = [[106, 576], [248, 576], [244, 631], [229, 641], [118, 642], [106, 634]];
+const cuffPath = 'M99 568 Q177 576 256 565 L250 635 Q249 646 231 648 Q177 655 117 649 Q99 647 99 636Z';
 const mockup = (image) => ({ image, chestFraction: .40, lengthFraction: .74, centerX: .5, collarY: .22 });
 const printArea = (widthIn, heightIn) => ({ widthIn, heightIn, dpi: 300, leftIn: -widthIn / 2, topIn: 3 });
 const photoDirectory = path.join(work, 'c1717-preview-photos');
@@ -114,11 +123,14 @@ function torsoFabric({ centerX: x, collarY, chestFraction, lengthFraction }) {
 
 function sleeveFabric(style, side) {
   const long = style === 'long';
-  const points = long ? [[128, 98], [196, 102], [228, 151], [245, 602], [227, 626],
-    [125, 626], [112, 600], [111, 178], [115, 127]] :
+  const points = long ? [[128, 98], [196, 102], [228, 151], [247, 560], [113, 560], [111, 178], [115, 127]] :
     [[110, 100], [209, 100], [245, 145], [257, 344], [226, 353], [91, 354], [83, 186], [90, 137]];
-  const normalized = points.map(([x, y]) => [x / (long ? 380 : 360), y / (long ? 700 : 440)]);
-  return side === 'right-sleeve' ? normalized.map(([x, y]) => [1 - x, y]).reverse() : normalized;
+  return fabricInFrame(points, long ? longSleeveFrame : shortSleeveFrame, side);
+}
+
+function fabricInFrame(points, [left, top, width, height], side) {
+  const normalized = points.map(([x, y]) => [(x - left) / width, (y - top) / height]);
+  return side.startsWith('right-') ? normalized.map(([x, y]) => [1 - x, y]).reverse() : normalized;
 }
 
 function garmentMethods(settings, model) {
@@ -143,12 +155,12 @@ function garmentMethods(settings, model) {
 function visualConfig(garment, style, settings) {
   const model = style === 'long' ? '6014' : 'C1717';
   const fields = { ...garment.fields, pocket: 'fixture-pocket' };
-  if (style === 'long') Object.assign(fields, { 'left-cuff': 'fixture-left-cuff', 'right-cuff': 'fixture-right-cuff' });
+  if (style === 'long') Object.assign(fields, cuffFields);
   const colors = Object.fromEntries(Object.entries(garment.colors).map(([color, views]) => [color,
     Object.fromEntries(Object.entries(views).map(([side, view]) => {
       if (side.endsWith('-sleeve')) return [side, {
         image: view.image,
-        photoWidthIn: style === 'long' ? 12.6 : 10.25,
+        photoWidthIn: style === 'long' ? longSleevePhotoWidthIn : 10.25,
         fabric: sleeveFabric(style, side)
       }];
       const backIllustration = style === 'short' && side === 'back';
@@ -157,6 +169,17 @@ function visualConfig(garment, style, settings) {
       } : view;
       return [side, { ...photo, fabric: torsoFabric(photo) }];
     }))]));
+  if (style === 'long') {
+    for (const [color, views] of Object.entries(colors)) {
+      for (const side of Object.keys(cuffFields)) {
+        views[side] = {
+          image: cuffImage(side, color),
+          photoWidthIn: longSleevePhotoWidthIn * cuffFrame[2] / longSleeveFrame[2],
+          fabric: fabricInFrame(cuffOutline, cuffFrame, side)
+        };
+      }
+    }
+  }
   return { ...garment, fields, colors, model, placementMode: 'visual', methods: garmentMethods(settings, model) };
 }
 
@@ -588,24 +611,36 @@ function shirt(file, color = file.includes('ivory') ? '#e6dec5' : '#474b51') {
   <path d="M139 374 H301 M71 146 L107 178 M369 146 L333 178" fill="none" stroke="#292c30" stroke-width="2" opacity=".5"/>
   </svg>`;
 }
-function sleeve(style, side, fill) {
+function sleeve(style, side, fill, crop) {
   const long = style === 'long';
-  const [width, height] = long ? [380, 700] : [360, 440];
+  const fullFrame = long ? longSleeveFrame : shortSleeveFrame;
+  const [, , width, height] = fullFrame;
+  const [left, top, viewWidth, viewHeight] = crop ?? fullFrame;
+  const mirrored = side.startsWith('right-');
+  const viewLeft = mirrored ? width - left - viewWidth : left;
   const body = long
     ? 'M99 109 Q129 50 202 53 L254 84 Q307 105 315 178 L334 554 Q260 575 203 552 L105 562Z'
     : 'M68 107 Q106 54 192 52 L250 81 Q300 100 312 169 L327 416 Q213 434 106 411Z';
   const arm = long
-    ? 'M123 91 Q166 68 205 100 Q242 127 243 185 L250 614 Q238 635 222 637 L123 637 Q108 625 107 603 L105 179 Q99 127 123 91Z'
+    ? 'M123 91 Q166 68 205 100 Q242 127 243 185 L256 565 Q177 576 99 568 L105 179 Q99 127 123 91Z'
     : 'M104 96 Q154 62 211 95 Q251 119 256 179 L268 350 Q221 376 83 369 L77 192 Q73 130 104 96Z';
-  const hem = long ? 'M109 603 Q169 616 249 607 M121 632 Q176 642 231 632' : 'M84 351 Q188 357 265 335';
-  const mirror = side === 'right-sleeve' ? `translate(${width} 0) scale(-1 1)` : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+  const mirror = mirrored ? `translate(${width} 0) scale(-1 1)` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${viewWidth}" height="${viewHeight}" viewBox="${viewLeft} ${top} ${viewWidth} ${viewHeight}">
+  ${long ? `<defs>
+    <pattern id="cuff-ribbing" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M1 0V5" stroke="#202631" stroke-opacity=".20"/>
+      <path d="M3 0V5" stroke="#fff" stroke-opacity=".12"/>
+    </pattern>
+  </defs>` : ''}
   <rect width="${width}" height="${height}" fill="#fff"/>
   <g transform="${mirror}" stroke="#202631" stroke-opacity=".38" stroke-width="2">
     <path d="${body}" fill="${fill}"/>
     <path d="${body}" fill="#161e30" opacity=".09" stroke="none"/>
     <path d="${arm}" fill="${fill}"/>
-    <path d="${hem}" fill="none"/>
+    ${long ? `<path d="${cuffPath}" fill="${fill}"/>
+    <path d="${cuffPath}" fill="url(#cuff-ribbing)" stroke="none"/>
+    <path d="M104 636 Q176 648 244 634" fill="none"/>` :
+      '<path d="M84 351 Q188 357 265 335" fill="none"/>'}
   </g>
   </svg>`;
 }
@@ -613,7 +648,9 @@ const sleeveRoutes = new Map([
   ['short', c1717Colors],
   ['long', c6014Colors]
 ].flatMap(([style, colors]) => Object.keys(sleeveFields).flatMap((side) =>
-  colors.map(({ name, hex }) => [sleeveImage(style, side, name), ['image/svg+xml', sleeve(style, side, hex)]]))));
+  colors.map(({ name, hex }) => [sleeveImage(style, side, name), ['image/svg+xml', sleeve(style, side, hex)]])))
+  .concat(Object.keys(cuffFields).flatMap((side) => c6014Colors.map(({ name, hex }) =>
+    [cuffImage(side, name), ['image/svg+xml', sleeve('long', side, hex, cuffFrame)]]))));
 const shortBackRoutes = new Map(c1717Colors.map(({ name, hex }) =>
   [`/short-back/${encodeURIComponent(name)}.svg`, ['image/svg+xml', shirt('back', hex)]]));
 const routes = {
@@ -1304,17 +1341,64 @@ try {
   for (const [side, width] of addedPlacements) {
     await addSampleAndWait(side);
     await open(side);
+    let cuffProofBounds;
     if (side.endsWith('-cuff')) {
-      const placement = await evaluate(`(${draft}.layout.art.y + ${draft}.layout.art.width / ${draft}.ratio / 2) / ${draft}.preview.profile.heightIn`);
-      assert.ok(placement > .79, 'Cuff artwork starts near the end of its sleeve');
-      assert.match(await evaluate(`${draft}.preview.profile.url.pathname`), new RegExp(`/${side.replace('cuff', 'sleeve')}/Yam\\.svg$`));
+      assert.match(await evaluate(`${draft}.preview.profile.url.pathname`), new RegExp(`^/cuffs/${side}/Yam\\.svg$`));
+      assert.equal(await evaluate('document.querySelector(".cypress-artwork__body").scrollTop'), 0);
+      await setDimension('height', 1.5);
+      assert.equal(await evaluate('document.querySelector("[data-artwork-apply]").disabled'), false);
     }
     await setDimension('width', width);
+    if (side.endsWith('-cuff')) {
+      const cuffGeometry = () => evaluate(`(() => {
+        const { preview: { profile }, layout: { art }, ratio } = ${draft};
+        const r = document.querySelector('canvas').getBoundingClientRect();
+        const { width, height, area: [x, y, w, h] } = profile.proof;
+        const top = Math.min(...profile.points.map((point) => point.y));
+        const bottom = Math.max(...profile.points.map((point) => point.y));
+        const artBottom = art.y + art.width / ratio;
+        return {
+          artTop: art.y, artBottom, top, bottom,
+          proofTop: y + h * top / profile.heightIn, proofBottom: y + h * bottom / profile.heightIn,
+          point: {
+            x: Math.round(r.x + r.width / width * (x + w * (art.x + art.width / 2) / profile.widthIn)),
+            y: Math.round(r.y + r.height / height * (y + h * (art.y + artBottom) / 2 / profile.heightIn))
+          }
+        };
+      })()`);
+      const initial = await cuffGeometry();
+      assert.ok(initial.artTop > initial.top && initial.artBottom < initial.bottom);
+      await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [initial.point] });
+      await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...initial.point, y: initial.point.y - 115 }] });
+      await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      const moved = await cuffGeometry();
+      assert.ok(moved.artTop < initial.artTop && moved.artTop >= moved.top - 1e-6);
+      cuffProofBounds = moved;
+      if (side === 'left-cuff') await screenshot('cypress-cuff-editor-mobile.png');
+    }
     await apply();
     await wait(dialogClosed);
     const png = Buffer.from(await evaluate(`getPng("${side}-print")`));
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [width * 300, Math.round(width * 300 * 440 / 900)]);
     assert.deepEqual(await evaluate(`pixel("${side}-print", 0, 0)`), [0, 0, 0, 0]);
+    if (cuffProofBounds) {
+      const inkRows = await evaluate(`(async () => {
+        const bitmap = await createImageBitmap(uploads["${side}-proof"][0]);
+        const proof = new OffscreenCanvas(bitmap.width, bitmap.height);
+        const context = proof.getContext('2d');
+        context.drawImage(bitmap, 0, 0);
+        const { data } = context.getImageData(0, 0, proof.width, proof.height);
+        const rows = [];
+        for (let index = 0; index < data.length; index += 4) {
+          if (data[index] === 242 && data[index + 1] === 188 && data[index + 2] === 119) {
+            rows.push(Math.floor(index / 4 / proof.width));
+          }
+        }
+        return [rows[0], rows.at(-1)];
+      })()`);
+      assert.ok(inkRows[0] >= cuffProofBounds.proofTop - 1);
+      assert.ok(inkRows[1] <= cuffProofBounds.proofBottom + 1);
+    }
   }
   assert.equal(await unit(), 'Price to confirm');
   const decoratedLines = await submit();
@@ -1332,7 +1416,7 @@ try {
     assert.ok(await evaluate(`document.querySelector('.preview-cart a[download="${side}-sample.png"]').href.startsWith('blob:')`));
   }
   assert.equal(new Set(addedPlacements.map(([side]) => firstLine[labels[side] + ' upload'])).size, 3);
-  console.log('PASS separate front, pocket, left-cuff and right-cuff artwork and files across sizes');
+  console.log('PASS dedicated cuff views, cuff-only dragging and proofs, and separate artwork files across sizes');
 
   await send('Emulation.setDeviceMetricsOverride', desktop);
   await send('Emulation.setTouchEmulationEnabled', { enabled: false });

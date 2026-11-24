@@ -1,0 +1,170 @@
+[
+  {
+    "Color": "Bay",
+    "File": "front/bay-front.jpg",
+    "portrait": false,
+    "chestFraction": 0.441
+  },
+  {
+    "Color": "Berry",
+    "File": "front/berry-front.jpg",
+    "portrait": false,
+    "chestFraction": 0.445
+  },
+  {
+    "Color": "Black",
+    "File": "front/black-front.jpg",
+    "portrait": false,
+    "chestFraction": 0.435
+  },
+  {
+    "Color": "Blossom",
+    "File": "front/blossom-front.jpg",
+    "portrait": false,
+    "chestFraction": 0.452
+  },
+  {
+    "Color": "Blue Jean",
+    "File": "front/blue-jean-front.jpg",
+    "portrait": false,
+    "chestFraction": 0.429
+  },
+  {
+    "Color": "Burnt Orange",
+    "File": "front/burnt-orange-front.jpg",
+    "portrait": true,
+    "chestFraction": 0.486
+  },
+  {
+    "Color": "Butter",
+    "File": "front/butter-front.jpg",
+    "portrait": true,
+    "chestFraction": 0.51
+  },
+  {
+    "Color": "ChalkyMint",
+    "File": "front/chalkymint-front.jpg",
+    "portrait": false,
+    "chestFraction": 0.441
+  },
+  {
+    "Color": "Chambray",
+    "File": "front/chambray-front.jpg",
+    "portrait": true,
+    "chestFraction": 0.5
+  },
+  {
+    "Color": "Crimson",
+    "File": "front/crimson-front.jpg",
+    "portrait": true,
+    "chestFraction": 0.486
+  },
+  {
+    "Color": "Crunchberry",
+    "File": "front/crunchberry-front.jpg",
+    "portrait": false,
+    "chestFraction": 0.432
+  },
+  {
+    "Color": "Espresso",
+    "File": "front/espresso-front.jpg",
+    "portrait": true,
+    "chestFraction": 0.512
+  },
+  {
+    "Color": "Flo Blue",
+    "File": "front/flo-blue-front.jpg",
+    "portrait": true,
+    "chestFraction": 0.498
+  },
+  {
+    "Color": "Granite",
+    "File": "front/granite-front.jpg",
+    "portrait": true,
+    "chestFraction": 0.513
+  },
+  {
+    "Color": "Graphite",
+    "File": "front/graphite-front.jpg",
+    "portrait": false,
+    "chestFraction": 0.434
+  },
+  {
+    "Color": "Island Green",
+    "File": "front/island-green-front.jpg",
+    "portrait": true,
+    "chestFraction": 0.513
+  },
+  {
+    "Color": "Ivory",
+    "File": "front/ivory-front.jpg",
+    "portrait": false,
+    "chestFraction": 0.443
+  },
+  {
+    "Color": "Light green",
+    "File": "front/light-green-front.jpg",
+    "portrait": false,
+    "chestFraction": 0.44
+  },
+  {
+    "Color": "Midnighth",
+    "File": "front/midnighth-front.jpg",
+    "portrait": false,
+    "chestFraction": 0.429
+  },
+  {
+    "Color": "Moss",
+    "File": "front/moss-front.jpg",
+    "portrait": false,
+    "chestFraction": 0.437
+  },
+  {
+    "Color": "Mystic Blue",
+    "File": "front/mystic-blue-front.jpg",
+    "portrait": true,
+    "chestFraction": 0.503
+  },
+  {
+    "Color": "Neon Pink",
+    "File": "front/neon-pink-front.jpg",
+    "portrait": true,
+    "chestFraction": 0.488
+  },
+  {
+    "Color": "Orchid",
+    "File": "front/orchid-front.jpg",
+    "portrait": true,
+    "chestFraction": 0.484
+  },
+  {
+    "Color": "Pepper",
+    "File": "front/pepper-front.jpg",
+    "portrait": false,
+    "chestFraction": 0.435
+  },
+  {
+    "Color": "Violet",
+    "File": "front/violet-front.jpg",
+    "portrait": true,
+    "chestFraction": 0.504
+  },
+  {
+    "Color": "Watermelon",
+    "File": "front/watermelon-front.jpg",
+    "portrait": true,
+    "chestFraction": 0.492
+  },
+  {
+    "Color": "White",
+    "File": "front/white-front.jpg",
+    "portrait": false,
+    "chestFraction": 0.428
+  },
+  {
+    "Color": "Yam",
+    "File": "front/yam-front.jpg",
+    "portrait": false,
+    "chestFraction": 0.454
+  }
+]

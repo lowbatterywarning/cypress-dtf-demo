@@ -1,0 +1,250 @@
+{%- comment -%}
+  Size × quantity grid (ClickUp 869dhqhhn): lets the customer enter a quantity per size for the
+  selected color (and other options) and add them all with the main Add to cart button.
+  Rendered next to the regular quantity input; JS swaps them only when the product has a size
+  option with 2+ values, so products without sizes (and no-JS visitors) keep the old flow.
+  Params: product, form_id
+{%- endcomment -%}
+{%- liquid
+  # Apparel sizes only: option named "Size" / "Accessory size" with 2+ values that are not dimensions.
+  # DTF transfers ("Size Width"), gang sheets ("Size Width x Height") and inch sizes (patches, 8.5 X 11 in) keep the normal flow.
+  assign sqg_size_index = -1
+  for option in product.options_with_values
+    assign sqg_name = option.name | strip | downcase
+    if sqg_name == 'size' or sqg_name == 'accessory size'
+      if option.values.size > 1
+        assign sqg_is_dimension = false
+        for sqg_value in option.values
+          assign sqg_v = sqg_value | downcase | remove: ' '
+          assign sqg_first = sqg_v | slice: 0
+          if sqg_v contains '"' or sqg_v contains '”' or sqg_v contains 'inch'
+            assign sqg_is_dimension = true
+          elsif '0123456789' contains sqg_first and sqg_v contains 'x'
+            # "8.5x11in" / "4x2.25" are dimensions (digit after the x); "2xl" / "3xl" are apparel sizes
+            assign sqg_after_x = sqg_v | split: 'x' | last | slice: 0
+            if sqg_after_x != blank and '0123456789' contains sqg_after_x
+              assign sqg_is_dimension = true
+            endif
+          endif
+        endfor
+        unless sqg_is_dimension
+          assign sqg_size_index = forloop.index0
+          break
+        endunless
+      endif
+    endif
+  endfor
+-%}
+{%- if sqg_size_index >= 0 -%}
+  {%- assign sqg_size_option = product.options_with_values[sqg_size_index] -%}
+  <size-qty-grid class="sqg" hidden data-form-id="{{ form_id }}" data-size-index="{{ sqg_size_index }}" data-size-name="{{ sqg_size_option.name | escape }}">
+    <div class="sqg__head">
+      <span class="sqg__title">{{ sqg_size_option.name }} &amp; quantity</span>
+      <span class="sqg__hint">Enter a quantity for each size you need</span>
+    </div>
+    <div class="sqg__grid" role="group" aria-label="Quantity per {{ sqg_size_option.name | escape }}">
+      {%- for value in sqg_size_option.values -%}
+        <label class="sqg__cell" data-size="{{ value | escape }}">
+          <span class="sqg__size">{{ value }}</span>
+          <span class="sqg__price" data-sqg-price></span>
+          <input class="sqg__qty" type="number" inputmode="numeric" min="0" step="1" value="" placeholder="0"
+            aria-label="{{ value | escape }} quantity" data-sqg-qty>
+          <span class="sqg__step">
+            <button type="button" class="sqg__btn" data-sqg-dec aria-label="Decrease {{ value | escape }} quantity">&minus;</button>
+            <button type="button" class="sqg__btn" data-sqg-inc aria-label="Increase {{ value | escape }} quantity">+</button>
+          </span>
+        </label>
+      {%- endfor -%}
+    </div>
+    <div class="sqg__summary" aria-live="polite" data-sqg-summary></div>
+    <div class="sqg__error" role="alert" data-sqg-error hidden></div>
+    <script type="application/json" data-sqg-variants>
+      [{%- for v in product.variants -%}{"id":{{ v.id }},"o":{{ v.options | json }},"p":{{ v.price }},"a":{{ v.available | json }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]
+    </script>
+  </size-qty-grid>
+
+  {% style %}
+    .sqg { display: block; margin: 4px 0 14px; }
+    .sqg__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 8px; }
+    .sqg__title { font-weight: 600; }
+    .sqg__hint { font-size: 13px; opacity: .7; }
+    .sqg__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); grid-auto-rows: 1fr; gap: 6px; }
+    .sqg__cell { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border: 1px solid #e3e3e3; border-radius: 6px; background: #fbfbfb; margin: 0; cursor: text; }
+    .sqg__cell.is-filled { border-color: #1a1a1a; background: #fff; }
+    .sqg__cell.is-disabled { opacity: .45; cursor: not-allowed; }
+    .sqg__size { font-weight: 600; font-size: 14px; line-height: 1.2; text-align: center; min-height: 2.4em; display: flex; align-items: center; justify-content: center; }
+    .sqg__price { font-size: 12px; line-height: 1.2; color: #c2410c; min-height: 1.2em; text-align: center; }
+    .sqg__cell.is-disabled .sqg__price { color: #555; }
+    .sqg__qty { width: 100%; max-width: 64px; text-align: center; padding: 6px 2px; border: 1px solid #ccc; border-radius: 16px; font-size: 15px; -moz-appearance: textfield; }
+    .sqg__qty::-webkit-outer-spin-button, .sqg__qty::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .sqg__qty:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 1px; }
+    .sqg__qty:disabled { background: #eee; }
+    .sqg__step { display: flex; gap: 4px; width: 100%; max-width: 64px; }
+    .sqg__btn { flex: 1 1 0; height: 28px; min-width: 0; padding: 0; border: 1px solid #ccc; border-radius: 14px; background: #fff; font-size: 16px; line-height: 1; font-weight: 600; cursor: pointer; }
+    .sqg__btn:hover:not(:disabled) { border-color: #1a1a1a; }
+    .sqg__btn:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 1px; }
+    .sqg__btn:disabled { opacity: .4; cursor: not-allowed; }
+    .sqg__summary { margin-top: 8px; font-size: 14px; min-height: 1.4em; }
+    .sqg__error { margin-top: 6px; font-size: 14px; color: #b91c1c; }
+    .sqg-active .sqg-hide { display: none !important; }
+  {% endstyle %}
+
+  <script>
+    (function () {
+      if (customElements.get('size-qty-grid')) return;
+      const money = (cents) => (window.theme && theme.Currency && theme.Currency.formatMoney)
+        ? theme.Currency.formatMoney(cents, theme.settings.moneyFormat)
+        : '$' + (cents / 100).toFixed(2);
+
+      class SizeQtyGrid extends HTMLElement {
+        connectedCallback() {
+          // The product form renders after the quantity block, so it may not exist yet when this upgrades
+          if (this._init) return;
+          this.form = document.getElementById(this.dataset.formId);
+          if (!this.form) {
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => this.connectedCallback(), { once: true });
+            return;
+          }
+          this._init = true;
+          this.scope = this.closest('.product-single__meta') || this.form.closest('.product-single__meta') || document;
+          this.sizeIndex = Number(this.dataset.sizeIndex);
+          this.variants = JSON.parse(this.querySelector('[data-sqg-variants]').textContent);
+          this.cells = [...this.querySelectorAll('.sqg__cell')];
+          this.summary = this.querySelector('[data-sqg-summary]');
+          this.errorBox = this.querySelector('[data-sqg-error]');
+          this.button = this.form.querySelector('[data-add-to-cart], button[type="submit"][name="add"]');
+          this.buttonText = this.form.querySelector('[data-add-to-cart-text]');
+          this.block = this.closest('.product-block') || this.parentElement;
+
+          // Swap the single-size UI for the grid: size buttons, the qty input and dynamic checkout
+          const scope = this.scope;
+          const sizeSet = scope.querySelector(`fieldset[data-index="option${this.sizeIndex + 1}"]`);
+          if (sizeSet && sizeSet.closest('.variant-wrapper')) sizeSet.closest('.variant-wrapper').classList.add('sqg-hide');
+          const qty = this.block.querySelector('.product__quantity');
+          if (qty) qty.classList.add('sqg-hide');
+          scope.querySelectorAll('.shopify-payment-button, [data-shopify="payment-button"]').forEach((el) => el.classList.add('sqg-hide'));
+          (this.scope === document ? document.body : this.scope).classList.add('sqg-active');
+          this.hidden = false;
+
+          this.addEventListener('input', () => this.refresh());
+          // − / + under each quantity box
+          this.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-sqg-inc], [data-sqg-dec]');
+            if (!btn) return;
+            e.preventDefault();
+            const input = btn.closest('.sqg__cell').querySelector('[data-sqg-qty]');
+            if (input.disabled) return;
+            const next = Math.max(0, (parseInt(input.value, 10) || 0) + (btn.hasAttribute('data-sqg-inc') ? 1 : -1));
+            input.value = next ? String(next) : '';
+            this.refresh();
+          });
+          this.addEventListener('focusin', (e) => { if (e.target.matches('[data-sqg-qty]')) e.target.select(); });
+          // Other options (color, glitter color…) live outside the grid; re-price when they change
+          scope.addEventListener('change', (e) => { if (!this.contains(e.target)) setTimeout(() => this.refresh(), 0); });
+          document.addEventListener('submit', (e) => this.onSubmit(e), true);
+          this.refresh();
+        }
+
+        selectedOptions() {
+          const opts = [];
+          this.scope.querySelectorAll('fieldset.variant-input-wrap').forEach((fs) => {
+              const i = Number((fs.dataset.index || '').replace('option', '')) - 1;
+              const checked = fs.querySelector('input:checked');
+              if (i >= 0 && checked) opts[i] = checked.value;
+            });
+          // Dropdown picker type
+          this.scope.querySelectorAll('select[data-index^="option"]').forEach((s) => {
+            opts[Number(s.dataset.index.replace('option', '')) - 1] = s.value;
+          });
+          return opts;
+        }
+
+        variantFor(size) {
+          const sel = this.selectedOptions();
+          return this.variants.find((v) => v.o.every((val, i) => i === this.sizeIndex ? val === size : (sel[i] === undefined || sel[i] === val)));
+        }
+
+        refresh() {
+          let pieces = 0, total = 0;
+          this.lines = [];
+          this.cells.forEach((cell) => {
+            const v = this.variantFor(cell.dataset.size);
+            const input = cell.querySelector('[data-sqg-qty]');
+            const price = cell.querySelector('[data-sqg-price]');
+            const ok = v && v.a;
+            input.disabled = !ok;
+            cell.querySelectorAll('.sqg__btn').forEach((b) => { b.disabled = !ok; });
+            cell.classList.toggle('is-disabled', !ok);
+            if (!ok) input.value = '';
+            price.textContent = v ? (v.a ? money(v.p) : 'Sold out') : 'N/A';
+            const q = Math.max(0, parseInt(input.value, 10) || 0);
+            cell.classList.toggle('is-filled', q > 0);
+            const dec = cell.querySelector('[data-sqg-dec]');
+            if (dec) dec.disabled = !ok || q === 0;
+            if (ok && q > 0) { pieces += q; total += q * v.p; this.lines.push({ id: v.id, quantity: q }); }
+          });
+          this.summary.textContent = pieces ? `${pieces} item${pieces > 1 ? 's' : ''} · ${money(total)}` : '';
+          if (pieces) this.errorBox.hidden = true;
+          // The hidden size radio may point at a sold-out variant; the grid decides availability now
+          if (this.button) {
+            this.button.disabled = false;
+            this.button.removeAttribute('aria-disabled');
+            if (this.buttonText) this.buttonText.textContent = pieces ? `Add ${pieces} to cart` : ((window.theme && theme.strings && theme.strings.addToCart) || 'Add to cart');
+          }
+        }
+
+        showError(msg) { this.errorBox.textContent = msg; this.errorBox.hidden = false; }
+
+        async onSubmit(e) {
+          if (e.target !== this.form) return;
+          e.preventDefault();
+          e.stopPropagation();
+          this.refresh();
+          if (!this.lines.length) {
+            this.showError('Enter a quantity for at least one size.');
+            const first = this.querySelector('[data-sqg-qty]:not(:disabled)');
+            if (first) first.focus();
+            return;
+          }
+          // Carry line item properties (e.g. customization fields) to every size
+          const properties = {};
+          new FormData(this.form).forEach((val, key) => {
+            const m = key.match(/^properties\[(.+)\]$/);
+            if (m && typeof val === 'string' && val !== '') properties[m[1]] = val;
+          });
+          const editor = this.form.querySelector('cypress-artwork-editor');
+          const artwork = editor?.prepareCart?.(properties, this);
+          if (artwork?.error) { this.showError(artwork.error); return; }
+          if (editor && this.addingArtworkLines) return;
+          const items = this.lines.map((line) => {
+            const design = artwork?.byVariant?.get(line.id);
+            const lineProperties = design ? { ...properties, ...design } : properties;
+            return Object.keys(lineProperties).length ? { ...line, properties: lineProperties } : line;
+          });
+          this.button && this.button.classList.add('btn--loading');
+          if (editor) this.addingArtworkLines = true;
+          try {
+            const res = await fetch((window.theme && theme.routes && theme.routes.cartAdd) || '/cart/add.js', {
+              method: 'POST', credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+              body: JSON.stringify({ items })
+            });
+            const data = await res.json();
+            if (!res.ok || data.status) { this.showError(data.description || data.message || 'Could not add to cart.'); return; }
+            this.cells.forEach((c) => { c.querySelector('[data-sqg-qty]').value = ''; });
+            this.refresh();
+            const product = (data.items || [])[data.items.length - 1] || data;
+            if (window.theme && theme.settings && theme.settings.cartType === 'page') { window.location = theme.routes.cartPage; return; }
+            this.form.dispatchEvent(new CustomEvent('ajaxProduct:added', { detail: { product, addToCartBtn: this.button }, bubbles: true }));
+          } catch (err) {
+            this.showError('Could not add to cart. Please try again.');
+          } finally {
+            if (editor) this.addingArtworkLines = false;
+            this.button && this.button.classList.remove('btn--loading');
+          }
+        }
+      }
+      customElements.define('size-qty-grid', SizeQtyGrid);
+    })();
+  </script>
+{%- endif -%}

@@ -1,0 +1,104 @@
+{% doc %}
+  Renders the configured artwork editor and Upload-Lift mount points inside the product form.
+  @param {object} config - Artwork editor product metafield.
+  @param {string} form_id - Product form ID.
+  @param {boolean} sleeves - Whether the product has a supported sleeve profile.
+{% enddoc %}
+{{ 'cypress-artwork-editor.css' | asset_url | stylesheet_tag }}
+{% style %}
+  @font-face {
+    font-family: Whisper;
+    src: url("{{ 'Whisper-Regular.ttf' | asset_url }}") format("truetype");
+    font-weight: 400;
+    font-display: swap;
+  }
+{% endstyle %}
+<script src="{{ 'cypress-artwork-editor.js' | asset_url }}"></script>
+<cypress-artwork-editor>
+  <script type="application/json" data-artwork-config>{{ config | json | replace: '<', '\u003c' }}</script>
+
+  {%- assign artwork_sides = 'front,back' -%}
+  {%- if sleeves -%}
+    {%- assign artwork_sides = artwork_sides | append: ',left-sleeve,right-sleeve' -%}
+  {%- endif -%}
+  {%- assign artwork_sides = artwork_sides | split: ',' -%}
+  {%- for side in artwork_sides -%}
+    {%- if config.fields[side] == blank -%}
+      {%- continue -%}
+    {%- endif -%}
+    {%- assign side_name = side | replace: '-', ' ' -%}
+    {%- if side contains '-sleeve' -%}
+      <div data-cypress-sleeve-upload="{{ side }}"></div>
+    {%- endif -%}
+    <div class="cypress-artwork__action" data-artwork-side="{{ side }}" hidden>
+      <button type="button" class="btn btn--secondary" data-artwork-open>Preview and Edit<span class="visually-hidden"> {{ side_name }} artwork</span></button>
+      <button type="button" class="text-link" data-artwork-original hidden>Use original only<span class="visually-hidden"> for the {{ side_name }}</span></button>
+      <p data-artwork-status role="status" hidden></p>
+    </div>
+    <div data-artwork-uploads hidden>
+      <div data-cypress-artwork-upload="{{ side }}-proof"></div>
+      <div data-cypress-artwork-upload="{{ side }}-print"></div>
+    </div>
+  {%- endfor -%}
+
+  <dialog class="cypress-artwork__dialog" aria-labelledby="{{ form_id }}-artwork-title">
+    <header class="cypress-artwork__header">
+      <h2 id="{{ form_id }}-artwork-title" data-artwork-title>Preview and Edit</h2>
+      <button type="button" class="text-link" data-artwork-close>Close</button>
+    </header>
+
+    <div class="cypress-artwork__body">
+      <div class="cypress-artwork__preview">
+        <label class="cypress-artwork__size">Preview size <select data-artwork-size></select></label>
+        <canvas data-artwork-canvas role="img" aria-label="Garment mockup with artwork and print boundary"></canvas>
+        <p data-artwork-print-area></p>
+      </div>
+      <div class="cypress-artwork__controls">
+        <fieldset data-artwork-controls data-artwork-design-size hidden>
+          <legend>Design size</legend>
+          <div data-artwork-recommendations>
+            <p>Recommended sizes</p>
+            <div class="cypress-artwork__presets" data-artwork-presets></div>
+          </div>
+          <div class="cypress-artwork__dimensions">
+            <label>Width (in)<input type="number" step="any" inputmode="decimal" data-artwork-dimension="width"></label>
+            <label>Height (in)<input type="number" step="any" inputmode="decimal" data-artwork-dimension="height"></label>
+          </div>
+          <p>Width and height stay in proportion.</p>
+        </fieldset>
+        <fieldset data-artwork-controls>
+          <legend>Artwork</legend>
+          <label data-artwork-layer-width>Width <output data-artwork-width></output><input type="range" data-artwork-control="artWidth"></label>
+          <label>Left to right<input type="range" data-artwork-control="artX"></label>
+          <label>Top to bottom<input type="range" data-artwork-control="artY"></label>
+          <button type="button" class="btn btn--secondary" data-artwork-center>Center artwork</button>
+        </fieldset>
+        <fieldset data-artwork-controls>
+          <legend>Text</legend>
+          <button type="button" class="btn btn--secondary" data-artwork-add-text>Add text</button>
+          <div data-artwork-text-controls hidden>
+            <label>Your text<input type="text" maxlength="80" data-artwork-control="text"></label>
+            <div class="cypress-artwork__text-style">
+              <label>Font<select data-artwork-control="font">
+                <option style="font-family: Poppins">Poppins</option>
+                <option style="font-family: Montserrat">Montserrat</option>
+                <option style="font-family: Whisper">Whisper</option>
+              </select></label>
+              <label>Color<input type="color" data-artwork-control="color"></label>
+            </div>
+            <label>Text size <output data-artwork-text-size></output><input type="range" data-artwork-control="textSize"></label>
+            <label>Text left to right<input type="range" data-artwork-control="textX"></label>
+            <label>Text top to bottom<input type="range" data-artwork-control="textY"></label>
+            <button type="button" class="text-link" data-artwork-remove-text>Remove text</button>
+          </div>
+        </fieldset>
+      </div>
+    </div>
+
+    <footer class="cypress-artwork__footer">
+      <p data-artwork-message role="status"></p>
+      <button type="button" class="btn btn--secondary" data-artwork-close>Cancel</button>
+      <button type="button" class="btn" data-artwork-apply>Apply</button>
+    </footer>
+  </dialog>
+</cypress-artwork-editor>

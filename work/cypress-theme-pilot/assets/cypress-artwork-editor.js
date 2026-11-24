@@ -1,10 +1,16 @@
 (() => {
   if (customElements.get('cypress-artwork-editor')) return;
 
-  const labels = { front: 'Front', back: 'Back', 'left-sleeve': 'Left sleeve', 'right-sleeve': 'Right sleeve' };
+  const labels = {
+    front: 'Front', back: 'Back', 'left-sleeve': 'Left sleeve', 'right-sleeve': 'Right sleeve',
+    pocket: 'Pocket', 'left-cuff': 'Left cuff', 'right-cuff': 'Right cuff'
+  };
   const sides = Object.keys(labels);
+  const methodLabels = { dtf: 'DTF', embroidery: 'Embroidery', puff: 'Puff', sublimation: 'Sublimation' };
+  const placementViews = { pocket: 'front', 'left-cuff': 'left-sleeve', 'right-cuff': 'right-sleeve' };
   const presetLabels = {
-    front: 'Full front', back: 'Back', 'left-chest': 'Left chest', 'short-sleeve': 'Sleeve', 'long-sleeve': 'Sleeve'
+    front: 'Full front', back: 'Back', 'left-chest': 'Left chest', 'short-sleeve': 'Sleeve', 'long-sleeve': 'Sleeve',
+    pocket: 'Pocket', 'left-cuff': 'Cuff', 'right-cuff': 'Cuff'
   };
   const sleeveDimensions = { short: [4, 4], long: [3.15, 15.75] };
   const fonts = { Poppins: 400, Montserrat: 600, Whisper: 400 };
@@ -408,7 +414,8 @@
     const properties = {};
     if (profile.visual) {
       const { width, height } = designBounds(designLayers(context, session));
-      properties[`_${label} print size`] = `${inches(width)} × ${inches(height)} in at ${profile.dpi} DPI`;
+      properties[`_${label} print size`] = `${inches(width)} × ${inches(height)} in` +
+        (session.print ? ` at ${profile.dpi} DPI` : '');
     } else {
       const origin = profile.leftIn === 0 ? 'on centerline' :
         `${inches(Math.abs(profile.leftIn))} in ${profile.leftIn < 0 ? 'left' : 'right'} of centerline`;
@@ -458,6 +465,14 @@
       this.canvas = this.querySelector('canvas');
       this.context = this.canvas.getContext('2d');
       this.sizeSelect = this.querySelector('[data-artwork-size]');
+      this.methodSelect = this.querySelector('[data-artwork-method]');
+      this.cuffs = this.querySelector('[data-artwork-cuffs]');
+      this.methodsConfigured = this.visual && Object.hasOwn(this.config, 'methods');
+      const methods = this.methodsConfigured ? Object.keys(methodLabels).filter((id) =>
+        ['png-300', 'proof'].includes(this.config.methods?.[id]?.output)) : [];
+      this.methodSelect.replaceChildren(...methods.map((id) => new Option(methodLabels[id], id)));
+      this.querySelector('[data-artwork-method-control]').hidden = methods.length === 0;
+      if (methods.length) this.methodSelect.value = methods.includes('dtf') ? 'dtf' : methods[0];
       this.controls = Object.fromEntries([...this.querySelectorAll('[data-artwork-control]')]
         .map((control) => [control.dataset.artworkControl, control]));
       this.querySelector('[data-artwork-design-size]').hidden = !this.visual;
@@ -465,8 +480,10 @@
       if (this.visual) this.canvas.setAttribute('aria-label', 'Garment mockup with your design');
       this.state = Object.fromEntries([...this.querySelectorAll('[data-artwork-side]')].map((action) => {
         const side = action.dataset.artworkSide;
+        const placement = action.closest('[data-artwork-placement]');
+        if (side.endsWith('-cuff')) this.cuffs.append(placement);
         return [side, {
-          action, open: action.querySelector('[data-artwork-open]'),
+          action, placement, open: action.querySelector('[data-artwork-open]'),
           original: action.querySelector('[data-artwork-original]'),
           status: action.querySelector('[data-artwork-status]')
         }];
@@ -479,6 +496,7 @@
       }
       on(document, 'upload:added', (event) => this.uploadChanged(event));
       on(document, 'upload:removed', (event) => this.uploadChanged(event));
+      on(this.methodSelect, 'change', () => this.refresh());
       on(this.scope, 'change', () => this.refresh());
       on(this.scope, 'input', (event) => {
         if (event.target.matches('[data-sqg-qty]')) this.refresh();
@@ -525,9 +543,10 @@
     disconnectedCallback() {
       this.listeners?.abort();
       this.listeners = null;
-      for (const state of Object.values(this.state || {})) {
+      for (const [side, state] of Object.entries(this.state || {})) {
         state.loading?.abort();
-        if (!this.contains(state.action)) this.append(state.action);
+        if (this.methodsConfigured) this.originalWrapper(side)?.removeAttribute('data-artwork-incompatible');
+        if (!this.contains(state.action)) state.placement.append(state.action);
       }
       this.session = null;
       this.pointer = null;
@@ -543,11 +562,30 @@
       return this.grid?.selectedOptions()[this.config.colorOption - 1];
     }
 
+    get method() {
+      return this.methodSelect.value;
+    }
+
+    get methodConfig() {
+      return this.config.methods?.[this.method];
+    }
+
+    supportsPlacement(side) {
+      return Boolean(this.state[side]) && (!this.methodsConfigured || Boolean(this.method)) &&
+        (this.methodConfig?.placements?.includes(side) ?? true);
+    }
+
+    originalWrapper(side) {
+      return this.form.querySelector(`#${CSS.escape(this.config.fields[side])}`);
+    }
+
     selection(side) {
       const grid = this.grid;
       if (!grid) return { selected: [], choices: [] };
-      const mockup = this.config.colors?.[this.color]?.[side];
-      const sleeve = side.endsWith('-sleeve');
+      const view = placementViews[side] || side;
+      const views = this.config.colors?.[this.color];
+      const mockup = views?.[side] ?? views?.[view];
+      const sleeve = view.endsWith('-sleeve');
       const available = [];
       const selected = [];
       for (const cell of grid.cells) {
@@ -599,6 +637,7 @@
       state.image = null;
       state.applied = null;
       state.review = null;
+      state.reviewReason = null;
       state.failure = null;
       // Keep the action and its status with the particular original upload.
       wrapper.after(state.action);
@@ -619,17 +658,33 @@
 
     refresh() {
       const color = this.color;
-      if (this.dialog.open && this.session && !this.selectionMatches(this.session)) this.dialog.close();
-      for (const side of Object.keys(this.state)) {
-        const state = this.state[side];
-        const { choices, selected } = this.selection(side);
-        if (state.applied && state.applied.color !== color) {
-          state.review = state.applied.layout;
+      if (this.dialog.open && this.session && !this.selectionMatches(this.session)) {
+        if (this.session.method !== this.method) {
+          const state = this.state[this.session.side];
+          state.review = structuredClone(this.session.layout);
+          state.reviewReason = 'Printing method changed.';
           state.applied = null;
         }
+        this.dialog.close();
+      }
+      for (const side of Object.keys(this.state)) {
+        const state = this.state[side];
+        if (state.applied && (state.applied.color !== color || state.applied.method !== this.method)) {
+          state.review = state.applied.layout;
+          state.reviewReason = state.applied.method !== this.method ? 'Printing method changed.' : 'Color changed.';
+          state.applied = null;
+        }
+        const supported = this.supportsPlacement(side);
+        state.placement.hidden = !supported;
+        if (this.methodsConfigured) this.originalWrapper(side)?.toggleAttribute('data-artwork-incompatible', !supported);
+        if (!supported) {
+          state.action.hidden = true;
+          continue;
+        }
+        const { choices, selected } = this.selection(side);
         const available = state.image && choices.length > 0 && selected.every(({ profile }) => profile);
         const missing = state.applied && selected.some(({ id }) => !state.applied.byVariant.has(id));
-        const status = state.review ? 'Color changed. Review your design or use the original upload.' :
+        const status = state.review ? `${state.reviewReason} Review your design or use the original upload.` :
           missing ? 'Review your design for the selected sizes or use the original upload.' :
           state.applied ? `Design applied for ${state.applied.sizes.join(', ')}.` : state.failure;
         state.open.hidden = !available;
@@ -639,6 +694,7 @@
         state.status.textContent = status || '';
         state.action.hidden = !available && !status;
       }
+      this.cuffs.hidden = !['left-cuff', 'right-cuff'].some((side) => this.supportsPlacement(side));
     }
 
     useOriginal(side) {
@@ -650,7 +706,7 @@
     }
 
     selectionMatches(session) {
-      if (this.color !== session.color) return false;
+      if (this.color !== session.color || this.method !== session.method) return false;
       const { selected } = this.selection(session.side);
       return selected.length === session.selected.length &&
         selected.every(({ id }, index) => id === session.selected[index].id);
@@ -659,11 +715,14 @@
     async open(side) {
       const state = this.state[side];
       const { choices, selected } = this.selection(side);
-      if (!state.image || !choices.length || selected.some(({ profile }) => !profile) || this.saving || this.opening) return;
+      if (!this.supportsPlacement(side) || !state.image || !choices.length ||
+          selected.some(({ profile }) => !profile) || this.saving || this.opening) return;
       const pickedSize = this.grid.selectedOptions()[this.grid.sizeIndex];
       const preview = choices.find(({ size }) => size === pickedSize) || choices[0];
       const { image: original, url } = state;
       const color = this.color;
+      const method = this.method;
+      const print = this.methodConfig?.output !== 'proof';
       this.opening = true;
       this.refresh();
       try {
@@ -672,7 +731,7 @@
           Promise.all([...urls].map(async (href) => [href, await loadImage(href)])),
           ...Object.entries(fonts).map(([name, weight]) => document.fonts.load(`${weight} 16px "${name}"`))
         ]);
-        if (!this.isConnected || state.url !== url || !this.selectionMatches({ side, color, selected })) return;
+        if (!this.isConnected || state.url !== url || !this.selectionMatches({ side, color, method, selected })) return;
         const mockups = new Map(loaded);
         for (const { profile } of choices) {
           profile.mockup = mockups.get(profile.url.href);
@@ -691,7 +750,7 @@
           art: { width: artWidth, x: (width - artWidth) / 2, y: (height - artWidth / ratio) / 2 },
           text: { value: '', font: 'Poppins', color: '#0a214b', size: .75, x: .25, y: .25 }
         });
-        this.session = { side, color, url, choices, selected, preview, original, ratio, layout,
+        this.session = { side, color, method, print, url, choices, selected, preview, original, ratio, layout,
           textOpen: Boolean(layout.text.value), files: new Map() };
         if (this.visual) {
           const { profile } = preview;
@@ -713,7 +772,7 @@
             layout.space = { widthIn: profile.widthIn, heightIn: profile.heightIn };
             const initial = presets[0];
             layout.art.width = initial ? Math.min(initial.width, initial.height * ratio) * .75 : artWidth;
-            const center = this.fabricCenter(profile);
+            const center = this.preferredCenter(side, profile);
             layout.art.x = center.x - layout.art.width / 2;
             layout.art.y = center.y - layout.art.width / ratio / 2;
             this.fitLayer(layout.art);
@@ -738,8 +797,9 @@
     recommendations(side) {
       const keys = side === 'front' ? ['front', 'left-chest'] :
         [side.endsWith('-sleeve') ? `${this.config.sleeveStyle}-sleeve` : side];
+      const designSizes = this.methodConfig?.designSizes ?? this.config.designSizes;
       return keys.flatMap((key) => {
-        const size = this.config.designSizes?.[key];
+        const size = designSizes?.[key];
         if (!Array.isArray(size)) return [];
         const [width, height] = size;
         return [width, height].every((value) => Number.isFinite(value) && value > 0) ? [{ key, width, height }] : [];
@@ -749,6 +809,14 @@
     fabricCenter({ points }) {
       const bounds = designBounds(points.map((point) => ({ ...point, width: 0, height: 0 })));
       return { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
+    }
+
+    preferredCenter(side, profile) {
+      if (side === 'pocket') return { x: profile.widthIn * .64, y: profile.heightIn * .30 };
+      if (side.endsWith('-cuff')) {
+        return { x: profile.widthIn * (side === 'left-cuff' ? .47 : .53), y: profile.heightIn * .84 };
+      }
+      return this.fabricCenter(profile);
     }
 
     fitLayer(layer, x = layer.x, y = layer.y) {
@@ -764,8 +832,12 @@
       const { layout, preview: { profile } } = session;
       const bounds = designBounds(designLayers(this.context, session));
       const scale = preset ? Math.min(preset.width / bounds.width, preset.height / bounds.height) : requested / bounds[axis];
-      if (!printPixels(bounds.width * scale, bounds.height * scale, profile.dpi)) {
-        session.error = 'Enter a positive design size that can be saved at 300 DPI.';
+      const width = bounds.width * scale;
+      const height = bounds.height * scale;
+      if (![width, height].every((size) => Number.isFinite(size) && size > 0) ||
+          (session.print && !printPixels(width, height, profile.dpi))) {
+        session.error = session.print ? 'Enter a positive design size that can be saved at 300 DPI.' :
+          'Enter a positive design size.';
         this.updateControls();
         return;
       }
@@ -817,7 +889,7 @@
         const { width, height } = designBounds(designLayers(this.context, session));
         this.querySelector('[data-artwork-dimension="width"]').value = inches(width);
         this.querySelector('[data-artwork-dimension="height"]').value = inches(height);
-        exportable = Boolean(printPixels(width, height, profile.dpi));
+        exportable = !session.print || Boolean(printPixels(width, height, profile.dpi));
       }
       this.querySelector('[data-artwork-apply]').disabled = Boolean(this.saving || oversize.length || !exportable);
       this.querySelector('[data-artwork-message]').textContent = this.saving ? 'Saving your design…' :
@@ -959,7 +1031,7 @@
 
     async apply() {
       const session = this.session;
-      const { side, color, layout, files, selected, preview } = session;
+      const { side, color, method, print, layout, files, selected, preview } = session;
       const state = this.state[side];
       const button = this.querySelector('[data-artwork-apply]');
       const valid = () => this.session === session && this.dialog.open && state.url === session.url &&
@@ -976,7 +1048,7 @@
           this.updateControls();
           if (this.oversize().length) return;
         }
-        if (this.visual) {
+        if (this.visual && print) {
           const { width, height } = designBounds(designLayers(this.context, session));
           if (!printPixels(width, height, preview.profile.dpi)) return;
         }
@@ -988,7 +1060,7 @@
           const layout = layoutForProfile(this.context, session, profile);
           const design = { ...session, layout, profile };
           const properties = lineArtworkProperties(this.context, design, profile);
-          for (const kind of ['proof', 'print']) {
+          for (const kind of print ? ['proof', 'print'] : ['proof']) {
             // A visual design keeps its dimensions when only the preview placement changes.
             const key = kind === 'proof' ? `proof:${id}` : profile.visual ? 'print' :
               `print:${profile.widthIn}:${profile.heightIn}:${profile.dpi}`;
@@ -1008,7 +1080,7 @@
           byVariant.set(id, properties);
         }
         if (!valid()) return;
-        state.applied = { color, layout: structuredClone(layout), byVariant, revision, sizes: targets.map(({ size }) => size) };
+        state.applied = { color, method, layout: structuredClone(layout), byVariant, revision, sizes: targets.map(({ size }) => size) };
         state.review = null;
         state.failure = null;
         this.dialog.close();
@@ -1035,8 +1107,21 @@
       if (!this.listeners) return;
       if (this.saving) return { error: 'Please wait while your design is being saved.' };
       this.refresh();
-      const states = Object.values(this.state);
-      if (states.some((state) => state.review)) return { error: 'Review your design for this color or choose Use original only.' };
+      const states = [];
+      for (const [side, state] of Object.entries(this.state)) {
+        if (this.supportsPlacement(side)) {
+          states.push(state);
+          continue;
+        }
+        delete properties[`${labels[side]} upload`];
+        for (const input of this.originalWrapper(side)?.querySelectorAll('[name^="properties["]') ?? []) {
+          const key = input.name.match(/^properties\[(.+)\]$/)?.[1];
+          if (key) delete properties[key];
+        }
+      }
+      const pending = states.find((state) => state.review);
+      if (pending) return { error: `${pending.reviewReason} Review your design or choose Use original only.` };
+      if (this.method) properties['Print method'] = methodLabels[this.method];
       const applied = states.map((state) => state.applied).filter(Boolean);
       if (!applied.length) return;
       const revision = applied.map(({ revision }) => revision).join('/');

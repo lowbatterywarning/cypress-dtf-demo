@@ -373,8 +373,12 @@
   padding: 12px 0;
 }
 
-.preview-artwork .fixture-upload ~ .fixture-upload {
+.preview-artwork [data-artwork-placement] + [data-artwork-placement] {
   border-top: 1px solid var(--colorBorder);
+}
+
+.preview-artwork .cypress-artwork__method {
+  padding-top: 12px;
 }
 
 .preview-upload-info {

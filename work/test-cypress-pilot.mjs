@@ -11,8 +11,10 @@ const work = path.dirname(fileURLToPath(import.meta.url));
 const preview = process.argv.includes('--preview');
 const theme = path.join(work, 'cypress-theme-pilot');
 const previewDir = path.join(work, 'cypress-local-preview');
-const pricing = JSON.parse(await readFile(process.env.CYPRESS_DEMO_PRICING_FILE ||
-  path.join(previewDir, 'print-pricing.json'), 'utf8'));
+const demoSettings = JSON.parse(await readFile(path.join(previewDir, 'print-pricing.json'), 'utf8'));
+const pricing = process.env.CYPRESS_DEMO_PRICING_FILE ? {
+  ...demoSettings, ...JSON.parse(await readFile(process.env.CYPRESS_DEMO_PRICING_FILE, 'utf8'))
+} : demoSettings;
 if (!/^[A-Z]{3}$/.test(pricing.currency) ||
     ![pricing.frontWithGarmentCents, pricing.backCents, pricing.sleeveCents]
       .every((value) => Number.isSafeInteger(value) && value >= 0)) {
@@ -24,7 +26,10 @@ const gridSnippet = await read('snippets/size-qty-grid.liquid');
 const grid = gridSnippet.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
 const gridStyles = gridSnippet.match(/{% style %}([\s\S]*?){% endstyle %}/)[1];
 const sideMarkup = snippet.match(/{%- for side in artwork_sides -%}([\s\S]*?){%- endfor -%}/)[1];
-const labels = { front: 'Front', back: 'Back', 'left-sleeve': 'Left sleeve', 'right-sleeve': 'Right sleeve' };
+const labels = {
+  front: 'Front', back: 'Back', 'left-sleeve': 'Left sleeve', 'right-sleeve': 'Right sleeve',
+  pocket: 'Pocket', 'left-cuff': 'Left cuff', 'right-cuff': 'Right cuff'
+};
 const sleeveFields = { 'left-sleeve': 'fixture-left-sleeve', 'right-sleeve': 'fixture-right-sleeve' };
 const sleeveImage = (style, side, color) => `/sleeves/${style}/${side}/${encodeURIComponent(color)}.svg`;
 const mockup = (image) => ({ image, chestFraction: .40, lengthFraction: .74, centerX: .5, collarY: .22 });
@@ -116,7 +121,29 @@ function sleeveFabric(style, side) {
   return side === 'right-sleeve' ? normalized.map(([x, y]) => [1 - x, y]).reverse() : normalized;
 }
 
-function visualConfig(garment, style) {
+function garmentMethods(settings, model) {
+  const dtfRates = {
+    frontWithGarmentCents: settings.frontWithGarmentCents,
+    placements: { back: settings.backCents, 'left-sleeve': settings.sleeveCents, 'right-sleeve': settings.sleeveCents }
+  };
+  return Object.fromEntries(Object.entries(settings.garments[model].methods).map(([id, overrides]) => {
+    const method = settings.methods[id];
+    if (!method || !['png-300', 'proof'].includes(method.output)) {
+      throw new Error(`Configure an output for ${model} ${id} in print-pricing.json.`);
+    }
+    const rates = { ...(id === 'dtf' ? dtfRates : {}), ...method.rates, ...overrides.rates,
+      placements: {
+        ...(id === 'dtf' ? dtfRates.placements : {}), ...method.rates?.placements, ...overrides.rates?.placements
+      }
+    };
+    return [id, { ...method, ...overrides, rates, designSizes: { ...method.designSizes, ...overrides.designSizes } }];
+  }));
+}
+
+function visualConfig(garment, style, settings) {
+  const model = style === 'long' ? '6014' : 'C1717';
+  const fields = { ...garment.fields, pocket: 'fixture-pocket' };
+  if (style === 'long') Object.assign(fields, { 'left-cuff': 'fixture-left-cuff', 'right-cuff': 'fixture-right-cuff' });
   const colors = Object.fromEntries(Object.entries(garment.colors).map(([color, views]) => [color,
     Object.fromEntries(Object.entries(views).map(([side, view]) => {
       if (side.endsWith('-sleeve')) return [side, {
@@ -130,19 +157,18 @@ function visualConfig(garment, style) {
       } : view;
       return [side, { ...photo, fabric: torsoFabric(photo) }];
     }))]));
-  return {
-    ...garment, colors, placementMode: 'visual',
-    designSizes: { front: [10, 12], back: [10, 12], 'left-chest': [4, 4],
-      'short-sleeve': [4, 4], 'long-sleeve': [3.15, 15.75] }
-  };
+  return { ...garment, fields, colors, model, placementMode: 'visual', methods: garmentMethods(settings, model) };
 }
 
 function renderEditor(config, storefront) {
   const actionMarkup = Object.entries(config.fields).map(([side, id]) => sideMarkup
     .replace(/{%- if config.fields\[side\] == blank -%}[\s\S]*?{%- endif -%}/, '')
     .replace(/{%- assign side_name .*?-%}/, '')
-    .replace(/{%- if side contains '-sleeve' -%}[\s\S]*?{%- endif -%}/,
-      side.endsWith('-sleeve') ? `<div data-cypress-sleeve-upload="${side}">${uploadBox(side, id, storefront)}</div>` : '')
+    .replace(/{%- if side != 'front' and side != 'back' -%}[\s\S]*?{%- endif -%}/,
+      side === 'front' || side === 'back' ? '' : `<div data-cypress-original-upload="${side}"${side.endsWith('-sleeve')
+        ? ` data-cypress-sleeve-upload="${side}"` : ''}>${uploadBox(side, id, storefront)}</div>`)
+    .replace('<div data-artwork-placement="{{ side }}">', (markup) =>
+      markup + (side === 'front' || side === 'back' ? uploadBox(side, id, storefront) : ''))
     .replaceAll('{{ side }}', side)
     .replaceAll('{{ side_name }}', labels[side].toLowerCase())).join('');
   return snippet.slice(snippet.indexOf('<cypress-artwork-editor>'))
@@ -192,7 +218,7 @@ const uploadBox = (side, id, storefront) => {
   const label = labels[side];
   const name = label.toLowerCase();
   return `<div class="cl-upload--wrapper fixture-upload" id="${id}" data-fixture-upload="${side}">
-    <div class="preview-upload-info"><strong>${label} artwork</strong>
+    <div class="preview-upload-info"><strong>${side === 'pocket' ? 'Pocket / left chest' : label} artwork</strong>
       ${storefront ? '<small data-upload-filename aria-live="polite">PNG or JPEG</small>' : ''}
     </div>
     ${storefront ? `<div class="preview-upload-controls">
@@ -203,7 +229,7 @@ const uploadBox = (side, id, storefront) => {
     <input type="hidden" name="properties[${label} upload]">
   </div>`;
 };
-function fixture(style, visual = preview) {
+function fixture(style, visual = preview, settings = pricing) {
   const long = style === 'long';
   const storefront = visual || long;
   const short = visual ? { ...config, colors: previewColors, sizes: {
@@ -212,7 +238,7 @@ function fixture(style, visual = preview) {
     '3XL': { chestIn: 27.75, lengthIn: 32.5, sleevePreviewScale: 1 }
   } } : config;
   const garment = style ? sleeveConfig(style, long ? c6014Config : short) : short;
-  const activeConfig = visual ? visualConfig(garment, style) : garment;
+  const activeConfig = visual ? visualConfig(garment, style, settings) : garment;
   const title = long ? c6014.title : 'Customize Comfort Colors Blank Adult Heavyweight T-Shirt C1717';
   const sizes = long ? c6014Sizes : c1717Sizes;
   const variants = long ? c6014.variants : shortVariants(short.colors, visual);
@@ -269,13 +295,12 @@ ${storefront ? `<div class="sqg__head"><span class="sqg__title">Size &amp; quant
 <form action="/cart/add" id="product-form">
 ${storefront ? `<label class="preview-personalization">Add your personalization <span>(optional)</span><textarea rows="2" name="properties[Notes]" placeholder="Leave any notes about your design"></textarea></label>
 <div class="preview-artwork" id="artwork">` : '<label>Personalization<input name="properties[Notes]" value="Keep this note"></label>'}
-${['front', 'back'].map((side) => uploadBox(side, config.fields[side], storefront)).join('')}
 <script src="/editor.js"></script>
 ${renderEditor(activeConfig, storefront)}
 ${storefront ? `</div>${visual
-  ? `<p class="preview-print-note">${long ? 'Sleeve views use sample illustrations.' : 'Back and sleeve views use sample illustrations.'}</p>
+  ? `<p class="preview-print-note">Demo methods, sizes and prices are sample settings. ${long ? 'Sleeve views use sample illustrations.' : 'Back and sleeve views use sample illustrations.'}</p>
 <div class="preview-estimate" data-demo-estimate aria-live="polite">
-  <div><strong>DTF demo estimate</strong><strong data-demo-unit-price></strong></div>
+  <div><strong data-demo-estimate-title>Demo estimate</strong><strong data-demo-unit-price></strong></div>
   <p data-demo-breakdown></p>
   <p data-demo-subtotal></p>
 </div>`
@@ -359,20 +384,25 @@ const pixel = async (role, x, y, index = -1) => {
 `;
 const previewControls = `
 const displayColor = ${colorName};
-const rates = ${JSON.stringify(pricing)};
-const money = (cents) => new Intl.NumberFormat('en-US', { style: 'currency', currency: rates.currency }).format(cents / 100);
+const placementLabels = ${JSON.stringify(labels)};
+const money = (cents) => new Intl.NumberFormat('en-US', { style: 'currency', currency: ${JSON.stringify(pricing.currency)} }).format(cents / 100);
 const estimateBox = document.querySelector('[data-demo-estimate]');
-const rateBySide = {
-  Front: ['Shirt with front print', rates.frontWithGarmentCents],
-  Back: ['Back', rates.backCents],
-  'Left sleeve': ['Left sleeve', rates.sleeveCents],
-  'Right sleeve': ['Right sleeve', rates.sleeveCents]
-};
+const demoEditor = document.querySelector('cypress-artwork-editor');
+const methodSelect = demoEditor.querySelector('[data-artwork-method]');
+const validRate = (value) => Number.isSafeInteger(value) && value >= 0;
 function estimate(properties, quantity) {
-  if (!properties?.['Front upload']) return null;
-  const charges = Object.entries(rateBySide)
-    .filter(([side]) => properties[side + ' upload'])
-    .map(([, charge]) => charge);
+  const method = [...methodSelect.options].find((option) => option.text === properties?.['Print method']);
+  const rates = demoEditor.config?.methods?.[method?.value]?.rates;
+  if (!rates) return null;
+  const decorated = Object.entries(placementLabels).filter(([, label]) => properties[label + ' upload']);
+  if (!decorated.length) return null;
+  const bundledFront = properties['Front upload'] && validRate(rates.frontWithGarmentCents);
+  const charges = [[bundledFront ? 'Shirt with front print' : 'Shirt',
+    bundledFront ? rates.frontWithGarmentCents : rates.garmentCents]];
+  for (const [side, label] of decorated) {
+    if (side !== 'front' || !bundledFront) charges.push([label, rates.placements[side]]);
+  }
+  if (charges.some(([, cents]) => !validRate(cents))) return null;
   const unit = charges.reduce((sum, [, cents]) => sum + cents, 0);
   return { unit, total: unit * quantity, charges };
 }
@@ -381,9 +411,13 @@ function refreshEstimate() {
   const grid = document.querySelector('size-qty-grid');
   const quantity = grid.lines.reduce((sum, line) => sum + line.quantity, 0);
   const entries = Object.fromEntries(new FormData(grid.form));
-  const properties = Object.fromEntries(Object.keys(rateBySide).map((side) =>
-    [side + ' upload', entries['properties[' + side + ' upload]']]));
+  const method = methodSelect.selectedOptions[0]?.text;
+  const properties = { 'Print method': method };
+  for (const [side, label] of Object.entries(placementLabels)) {
+    if (demoEditor.supportsPlacement(side)) properties[label + ' upload'] = entries['properties[' + label + ' upload]'];
+  }
   const quote = estimate(properties, quantity);
+  estimateBox.querySelector('[data-demo-estimate-title]').textContent = method ? method + ' demo estimate' : 'Demo estimate';
   estimateBox.querySelector('[data-demo-unit-price]').textContent = quote ? money(quote.unit) + ' per shirt' : 'Price to confirm';
   estimateBox.querySelector('[data-demo-breakdown]').textContent = quote
     ? quote.charges.map(([label, cents], i) => label + ' ' + (i ? '+' : '') + money(cents)).join(' · ') : '';
@@ -410,7 +444,8 @@ const sampleDesign = (side) => new Promise((resolve) => {
   ctx.font = 'bold 148px Arial';
   ctx.fillText('CYPRESS', 450, 207);
   ctx.font = 'bold 78px Arial';
-  ctx.fillText(({ front: 'PRINT CLUB', back: 'TEXAS', 'left-sleeve': 'LEFT', 'right-sleeve': 'RIGHT' })[side], 450, 313);
+  ctx.fillText(({ front: 'PRINT CLUB', back: 'TEXAS', 'left-sleeve': 'LEFT', 'right-sleeve': 'RIGHT',
+    pocket: 'POCKET', 'left-cuff': 'LEFT CUFF', 'right-cuff': 'RIGHT CUFF' })[side], 450, 313);
   canvas.toBlob((blob) => resolve(URL.createObjectURL(blob)));
 });
 const originalNames = new Map();
@@ -453,6 +488,7 @@ document.addEventListener('click', (event) => {
   if (event.target.closest('[data-sqg-inc], [data-sqg-dec]')) refreshEstimate();
 });
 document.addEventListener('change', (event) => {
+  if (event.target === methodSelect) refreshEstimate();
   if (event.target.name === 'color') {
     const photo = document.getElementById('preview-garment');
     const color = event.target.value;
@@ -495,9 +531,16 @@ document.addEventListener('ajaxProduct:added', () => {
     const total = document.createElement('p');
     total.dataset.demoCartTotal = '';
     total.textContent = quotes.every(Boolean)
-      ? 'DTF demo subtotal · ' + money(quotes.reduce((sum, quote) => sum + quote.total, 0))
+      ? items[0].properties['Print method'] + ' demo subtotal · ' + money(quotes.reduce((sum, quote) => sum + quote.total, 0))
       : 'Price to confirm';
     cart.append(total);
+    const displayedMethod = items[0].properties?.['Print method'];
+    const method = [...methodSelect.options].find((option) => option.text === displayedMethod);
+    if (demoEditor.config?.methods?.[method?.value]?.output === 'proof') {
+      const review = document.createElement('p');
+      review.textContent = 'Production format to confirm. Original artwork and proofs are available for review.';
+      cart.append(review);
+    }
   }
   const addDownload = (url, name, label) => {
     const link = document.createElement('a');
@@ -511,11 +554,13 @@ document.addEventListener('ajaxProduct:added', () => {
     const variant = variants.find(({ id }) => id === item.id);
     const title = document.createElement('strong');
     title.textContent = displayColor(variant.o[0]) + ' · ' + variant.o[1] + ' × ' + item.quantity;
+    const method = item.properties?.['Print method'];
+    if (method) title.textContent += ' · ' + method;
     cart.append(title);
     if (estimateBox) {
-      for (const side of Object.keys(rateBySide)) {
-        const url = item.properties?.[side + ' upload'];
-        if (originalNames.has(url)) addDownload(url, originalNames.get(url), side + ' original artwork');
+      for (const label of Object.values(placementLabels)) {
+        const url = item.properties?.[label + ' upload'];
+        if (originalNames.has(url)) addDownload(url, originalNames.get(url), label + ' original artwork');
       }
     }
     for (const [role, label] of Object.entries(generatedLabels)) {
@@ -527,8 +572,12 @@ document.addEventListener('ajaxProduct:added', () => {
   }
   refreshEstimate();
 });
-refreshEstimate();
-if (new URLSearchParams(location.search).get('sleeves') !== 'long') addSample('front');
+document.addEventListener('DOMContentLoaded', () => {
+  refreshEstimate();
+  if (new URLSearchParams(location.search).get('sleeves') !== 'long' && demoEditor.supportsPlacement('front')) {
+    addSample('front');
+  }
+}, { once: true });
 `;
 function shirt(file, color = file.includes('ivory') ? '#e6dec5' : '#474b51') {
   const neck = file.includes('back') ? 'M176 66 Q220 90 264 66' : 'M176 66 Q220 143 264 66';
@@ -580,6 +629,19 @@ const routes = {
 if (!preview) {
   routes['/?sleeves=short&visual=1'] = ['text/html', fixture('short', true)];
   routes['/?sleeves=long&visual=1'] = ['text/html', fixture('long', true)];
+  const limitedSettings = {
+    ...demoSettings,
+    garments: { ...demoSettings.garments, '6014': {
+      methods: {
+        dtf: {},
+        embroidery: {
+          placements: ['front', 'pocket'],
+          rates: { garmentCents: 1800, placements: { front: 700, pocket: 300 } }
+        }
+      }
+    } }
+  };
+  routes['/?sleeves=long&visual=1&compatibility=1'] = ['text/html', fixture('long', true, limitedSettings)];
 }
 routes['/preview/whisper.ttf'] = ['font/ttf', await readFile(path.join(theme, 'assets/Whisper-Regular.ttf'))];
 for (const [file, type] of Object.entries({
@@ -1067,6 +1129,12 @@ try {
   const dimensions = () => evaluate('[...document.querySelectorAll("[data-artwork-dimension]")].map((input) => Number(input.value))');
   const money = (cents) => new Intl.NumberFormat('en-US', { style: 'currency', currency: pricing.currency }).format(cents / 100);
   const unit = () => evaluate('document.querySelector("[data-demo-unit-price]").textContent');
+  const methodOptions = () => evaluate('[...document.querySelector("[data-artwork-method]").options].map(({ value }) => value)');
+  const chooseMethod = (id) => evaluate(`(() => {
+    const select = document.querySelector('[data-artwork-method]');
+    select.value = ${JSON.stringify(id)};
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
   const addSampleAndWait = async (side) => {
     await evaluate(`click('[data-sample="${side}"]')`);
     await wait(`shown('[data-artwork-side="${side}"] [data-artwork-open]')`);
@@ -1077,6 +1145,8 @@ try {
   await send('Emulation.setTouchEmulationEnabled', { enabled: false });
   await send('Page.navigate', { url: `${local}/?sleeves=short&visual=1` });
   await wait('document.body?.dataset.fixtureReady === "true" && shown("[data-artwork-side=front] [data-artwork-open]")');
+  assert.deepEqual(await methodOptions(), ['dtf', 'embroidery', 'puff', 'sublimation']);
+  assert.equal(await evaluate('shown("[data-artwork-cuffs]")'), false);
   assert.equal(await unit(), money(pricing.frontWithGarmentCents) + ' per shirt');
   await evaluate('set("[data-size=Medium] input", 2); click("[data-size=Large] [data-sqg-inc]")');
   await open('front');
@@ -1227,6 +1297,84 @@ try {
   assert.deepEqual(longVisualLines.map(({ properties }) => properties['_Left sleeve print size']),
     ['2.50 × 1.22 in at 300 DPI', '2.50 × 1.22 in at 300 DPI']);
   console.log('PASS 6014 mobile drag toward cuff, keyboard movement, fit checks, and files for both sleeves and torso views');
+
+  await evaluate('set("[data-size=Medium] input", 1); set("[data-size=Large] input", 2)');
+  const addedPlacements = [['pocket', 3.2], ['left-cuff', 2.2], ['right-cuff', 1.8]];
+  assert.equal(await evaluate('document.querySelectorAll("[data-artwork-cuffs] [data-artwork-placement]").length'), 2);
+  for (const [side, width] of addedPlacements) {
+    await addSampleAndWait(side);
+    await open(side);
+    if (side.endsWith('-cuff')) {
+      const placement = await evaluate(`(${draft}.layout.art.y + ${draft}.layout.art.width / ${draft}.ratio / 2) / ${draft}.preview.profile.heightIn`);
+      assert.ok(placement > .79, 'Cuff artwork starts near the end of its sleeve');
+      assert.match(await evaluate(`${draft}.preview.profile.url.pathname`), new RegExp(`/${side.replace('cuff', 'sleeve')}/Yam\\.svg$`));
+    }
+    await setDimension('width', width);
+    await apply();
+    await wait(dialogClosed);
+    const png = Buffer.from(await evaluate(`getPng("${side}-print")`));
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [width * 300, Math.round(width * 300 * 440 / 900)]);
+    assert.deepEqual(await evaluate(`pixel("${side}-print", 0, 0)`), [0, 0, 0, 0]);
+  }
+  assert.equal(await unit(), 'Price to confirm');
+  const decoratedLines = await submit();
+  assert.deepEqual(decoratedLines.map(({ quantity }) => quantity), [1, 2]);
+  assert.deepEqual(decoratedLines.map(({ properties }) => properties['Print method']), ['DTF', 'DTF']);
+  const firstLine = decoratedLines[0].properties;
+  const otherSize = decoratedLines[1].properties;
+  for (const [side] of addedPlacements) {
+    const label = labels[side];
+    assert.ok(firstLine[label + ' upload'].startsWith('blob:'));
+    assert.equal(firstLine[label + ' upload'], otherSize[label + ' upload']);
+    assert.match(firstLine['_' + label + ' garment proof'], new RegExp(`/${side}-proof-${decoratedLines[0].id}-`));
+    assert.match(otherSize['_' + label + ' garment proof'], new RegExp(`/${side}-proof-${decoratedLines[1].id}-`));
+    assert.equal(firstLine['_' + label + ' production PNG'], otherSize['_' + label + ' production PNG']);
+    assert.ok(await evaluate(`document.querySelector('.preview-cart a[download="${side}-sample.png"]').href.startsWith('blob:')`));
+  }
+  assert.equal(new Set(addedPlacements.map(([side]) => firstLine[labels[side] + ' upload'])).size, 3);
+  console.log('PASS separate front, pocket, left-cuff and right-cuff artwork and files across sizes');
+
+  await send('Emulation.setDeviceMetricsOverride', desktop);
+  await send('Emulation.setTouchEmulationEnabled', { enabled: false });
+  await send('Page.navigate', { url: `${local}/?sleeves=long&visual=1&compatibility=1` });
+  await wait('document.body?.dataset.fixtureReady === "true"');
+  assert.deepEqual(await methodOptions(), ['dtf', 'embroidery']);
+  await evaluate('set("[data-size=Medium] input", 2)');
+  for (const side of ['front', 'pocket', 'left-cuff', 'right-cuff']) {
+    await addSampleAndWait(side);
+    await open(side);
+    await apply();
+    await wait(dialogClosed);
+  }
+  const dtfFront = await evaluate('document.querySelector("cypress-artwork-editor").state.front.applied.layout');
+  const originalCuffs = await evaluate('[uploadFor("left-cuff"), uploadFor("right-cuff")].map((wrapper) => wrapper.querySelector("input[type=hidden]").value)');
+  await chooseMethod('embroidery');
+  assert.equal(await evaluate('shown("[data-artwork-cuffs]")'), false);
+  assert.equal(await unit(), '$28.00 per shirt');
+  await evaluate('document.querySelector("#product-form").requestSubmit()');
+  assert.equal(await evaluate('posts.length'), 0);
+  assert.match(await evaluate('document.querySelector("[data-sqg-error]").textContent'), /Printing method changed/);
+  for (const side of ['front', 'pocket']) {
+    await open(side);
+    assert.equal(await evaluate(`${draft}.method`), 'embroidery');
+    if (side === 'front') {
+      assert.deepEqual(await evaluate(`${draft}.layout`), dtfFront);
+      assert.match(await evaluate('document.querySelector("[data-artwork-preset=front]").textContent'), /6 × 6/);
+    }
+    await apply();
+    await wait(dialogClosed);
+  }
+  const [reviewOrder] = await submit();
+  assert.equal(reviewOrder.properties['Print method'], 'Embroidery');
+  assert.ok(reviewOrder.properties['_Front garment proof']);
+  assert.ok(reviewOrder.properties['_Pocket garment proof']);
+  assert.equal(Object.keys(reviewOrder.properties).some((key) => /cuff|production PNG/i.test(key)), false);
+  assert.equal(await evaluate('document.querySelector("[data-demo-cart-total]").textContent'), 'Embroidery demo subtotal · $56.00');
+  assert.match(await evaluate('document.querySelector(".preview-cart").textContent'), /Production format to confirm/);
+  await chooseMethod('dtf');
+  assert.equal(await evaluate('shown("[data-artwork-cuffs]")'), true);
+  assert.deepEqual(await evaluate('[uploadFor("left-cuff"), uploadFor("right-cuff")].map((wrapper) => wrapper.querySelector("input[type=hidden]").value)'), originalCuffs);
+  console.log('PASS garment compatibility, method review, editable method prices, and proof-only cart files');
   assert.deepEqual(exceptions, []);
 } finally {
   ws?.close();

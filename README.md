@@ -3,7 +3,7 @@
 - C1717 short sleeve at https://cypress-demo.zamfara.org/
 - 6014 long sleeve at https://cypress-demo.zamfara.org/?sleeves=long
 
-The cart is simulated. Artwork and generated files stay in the visitor’s browser for the page session. The garment proofs show placement. The production PNGs contain artwork and text at the chosen print size and 300 DPI.
+The cart is simulated. Artwork and generated files stay in the visitor’s browser for the page session. Each customized shirt uses one print method. DTF exports a transparent 300 DPI production PNG. Embroidery, puff, and sublimation provide the original artwork and garment proofs for review while production formats are being confirmed.
 
 ## Update the demo
 
@@ -19,12 +19,14 @@ Pull and build from that checkout.
 
 Use the current demo service in /opt/docker/cypress-dtf. Record its previous image for rollback, then switch homelab-cypress-dtf.service to the newly built image. Keep the container on its current internal proxy network and route cypress-demo.zamfara.org to cypress-dtf-demo:43171. The existing HTTPS route and query string serve both garment pages.
 
-## Change demo prices
+## Configure the demo
 
-Edit work/cypress-local-preview/print-pricing.json before building. Rates are in whole cents. To keep a separate operator settings file across image rebuilds, mount it read-only and set CYPRESS_DEMO_PRICING_FILE to its container path. Restart the service after changing the file.
+Edit `work/cypress-local-preview/print-pricing.json` before building. The `methods` entries define sample size presets and file output. Each model's `garments.<model>.methods` map lists the methods it offers and can override a method's `designSizes`, `placements`, `rates`, or `output`. Placement IDs are `front`, `back`, `pocket`, `left-sleeve`, `right-sleeve`, `left-cuff`, and `right-cuff`. Use `short-sleeve` and `long-sleeve` for sleeve size recommendations.
+
+Rates are in whole cents. Set `rates.garmentCents` and price each placement under `rates.placements`. To price the shirt and front together, set `rates.frontWithGarmentCents`. The default DTF rates also accept the original top-level `frontWithGarmentCents`, `backCents`, and `sleeveCents` settings. Missing rates show **Price to confirm**. To keep an operator settings file across builds, mount it read-only and set `CYPRESS_DEMO_PRICING_FILE` to its container path. Restart the service after changing the file.
 
 ## Check the update
 
-Open both public URLs over HTTPS. On C1717, apply the Left chest preset and switch between Medium and Large. The shirt changes size and the design keeps its dimensions. On 6014, add art on the front, back and both sleeves, then try moving sleeve art toward the cuff. With the sample rates, three shirts with all four placements total $78. Add them to the demo cart and download the original artwork, a garment proof, and a production PNG.
+Open both public URLs over HTTPS. On C1717, select DTF, add artwork to both Front and Pocket, and switch the garment preview size. On 6014, add separate artwork to both cuffs and check the original, proof, and production PNG downloads for each side. Switch to Embroidery and review the designs before adding them again. Check that the cart shows the method and the original and proof downloads. With the sample rates, three DTF shirts with front, back and both sleeves total $78.
 
-The print recommendations and sample illustrations are awaiting review by Cypress DTF. The hosted demo uses simulated pricing and file storage. Shopify checkout and Upload-Lift require a separate test on the unpublished theme.
+The method availability, print recommendations, and sample illustrations await review by Cypress DTF. Shopify checkout and Upload-Lift require a separate test on the unpublished theme.

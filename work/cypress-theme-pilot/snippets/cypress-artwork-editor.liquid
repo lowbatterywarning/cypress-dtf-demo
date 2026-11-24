@@ -17,9 +17,16 @@
 <cypress-artwork-editor>
   <script type="application/json" data-artwork-config>{{ config | json | replace: '<', '\u003c' }}</script>
 
+  <div class="cypress-artwork__method" data-artwork-method-control hidden>
+    <label>Print method <select data-artwork-method></select></label>
+  </div>
+
   {%- assign artwork_sides = 'front,back' -%}
   {%- if sleeves -%}
     {%- assign artwork_sides = artwork_sides | append: ',left-sleeve,right-sleeve' -%}
+  {%- endif -%}
+  {%- if config.placementMode == 'visual' -%}
+    {%- assign artwork_sides = artwork_sides | append: ',pocket,left-cuff,right-cuff' -%}
   {%- endif -%}
   {%- assign artwork_sides = artwork_sides | split: ',' -%}
   {%- for side in artwork_sides -%}
@@ -27,8 +34,9 @@
       {%- continue -%}
     {%- endif -%}
     {%- assign side_name = side | replace: '-', ' ' -%}
-    {%- if side contains '-sleeve' -%}
-      <div data-cypress-sleeve-upload="{{ side }}"></div>
+    <div data-artwork-placement="{{ side }}">
+    {%- if side != 'front' and side != 'back' -%}
+      <div data-cypress-original-upload="{{ side }}"{% if side contains '-sleeve' %} data-cypress-sleeve-upload="{{ side }}"{% endif %}></div>
     {%- endif -%}
     <div class="cypress-artwork__action" data-artwork-side="{{ side }}" hidden>
       <button type="button" class="btn btn--secondary" data-artwork-open>Preview and Edit<span class="visually-hidden"> {{ side_name }} artwork</span></button>
@@ -39,7 +47,11 @@
       <div data-cypress-artwork-upload="{{ side }}-proof"></div>
       <div data-cypress-artwork-upload="{{ side }}-print"></div>
     </div>
+    </div>
   {%- endfor -%}
+  <fieldset class="cypress-artwork__cuffs" data-artwork-cuffs hidden>
+    <legend>Cuffs</legend>
+  </fieldset>
 
   <dialog class="cypress-artwork__dialog" aria-labelledby="{{ form_id }}-artwork-title">
     <header class="cypress-artwork__header">

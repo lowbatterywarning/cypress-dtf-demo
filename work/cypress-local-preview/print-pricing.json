@@ -2,5 +2,63 @@
   "currency": "USD",
   "frontWithGarmentCents": 1500,
   "backCents": 300,
-  "sleeveCents": 400
+  "sleeveCents": 400,
+  "methods": {
+    "dtf": {
+      "output": "png-300",
+      "designSizes": {
+        "front": [10, 12],
+        "back": [10, 12],
+        "left-chest": [4, 4],
+        "pocket": [4, 4],
+        "short-sleeve": [4, 4],
+        "long-sleeve": [3.15, 15.75],
+        "left-cuff": [2.5, 1.5],
+        "right-cuff": [2.5, 1.5]
+      }
+    },
+    "embroidery": {
+      "output": "proof",
+      "designSizes": {
+        "front": [6, 6],
+        "back": [8, 8],
+        "left-chest": [3.5, 3.5],
+        "pocket": [3.5, 3.5],
+        "short-sleeve": [3, 3],
+        "long-sleeve": [3, 6],
+        "left-cuff": [2, 1],
+        "right-cuff": [2, 1]
+      }
+    },
+    "puff": {
+      "output": "proof",
+      "designSizes": {
+        "front": [9, 10],
+        "back": [9, 10],
+        "left-chest": [3.5, 3.5],
+        "pocket": [3.5, 3.5],
+        "short-sleeve": [3.5, 3.5],
+        "long-sleeve": [3, 10],
+        "left-cuff": [2.5, 1.5],
+        "right-cuff": [2.5, 1.5]
+      }
+    },
+    "sublimation": {
+      "output": "proof",
+      "designSizes": {
+        "front": [9, 12],
+        "back": [9, 12],
+        "left-chest": [4, 4],
+        "pocket": [4, 4],
+        "short-sleeve": [4, 4],
+        "long-sleeve": [3, 12],
+        "left-cuff": [2.5, 1.5],
+        "right-cuff": [2.5, 1.5]
+      }
+    }
+  },
+  "garments": {
+    "C1717": { "methods": { "dtf": {}, "embroidery": {}, "puff": {}, "sublimation": {} } },
+    "6014": { "methods": { "dtf": {}, "embroidery": {}, "puff": {}, "sublimation": {} } }
+  }
 }

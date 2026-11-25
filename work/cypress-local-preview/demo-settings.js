@@ -9,10 +9,11 @@
       'left-cuff': 'Left cuff', 'right-cuff': 'Right cuff',
       'left-chest': 'Left chest preset', 'short-sleeve': 'Short sleeve', 'long-sleeve': 'Long sleeve'
     };
-    const names = { dtf: 'DTF', embroidery: 'Embroidery', puff: 'Puff', sublimation: 'Sublimation' };
+    const names = { dtf: 'DTF', puff: 'Puff', glitter: 'Glitter', embroidery: 'Embroidery', sublimation: 'Sublimation' };
     const defaults = structuredClone(editor.config.methods);
+    const defaultTiers = structuredClone(editor.config.bulkDiscounts || []);
     const storageKey = 'cypress-demo-settings-' + editor.config.model;
-    const initial = () => ({ methods: structuredClone(defaults), enabled: Object.keys(defaults) });
+    const initial = () => ({ methods: structuredClone(defaults), enabled: Object.keys(defaults), bulkDiscounts: structuredClone(defaultTiers) });
     let saved = initial();
     let draft;
     let editing;
@@ -27,6 +28,8 @@
         <div class="preview-settings-content">
           <p>Changes apply to this garment in your current browser tab. The shop's shared defaults stay in the settings file.</p>
           <fieldset><legend>Available methods</legend><div data-settings-enabled></div></fieldset>
+          <fieldset><legend>Bulk discounts</legend><p>Sample tiers for this browser tab. Enter a starting quantity and discount percentage for each tier.</p>
+            <div data-settings-tiers></div></fieldset>
           <label>Configure method<select data-settings-method></select></label>
           <fieldset><legend>Prices</legend><p>Enter amounts in dollars. Leave an unconfirmed price empty.</p>
             <div class="preview-settings-grid" data-settings-rates></div></fieldset>
@@ -47,6 +50,9 @@
       if (!Array.isArray(settings?.enabled) || !settings.enabled.length ||
           settings.enabled.some((id) => !defaults[id] || !settings.methods?.[id])) return false;
       const previous = editor.method;
+      if (editor.inline) {
+        editor.clearInlineSession();
+      }
       for (const state of Object.values(editor.state)) {
         if (state.applied) {
           state.review = structuredClone(state.applied.layout);
@@ -55,10 +61,40 @@
         }
       }
       editor.config.methods = Object.fromEntries(settings.enabled.map((id) => [id, structuredClone(settings.methods[id])]));
+      editor.config.bulkDiscounts = structuredClone(settings.bulkDiscounts || defaultTiers);
       editor.methodSelect.replaceChildren(...settings.enabled.map((id) => new Option(names[id], id)));
       editor.methodSelect.value = settings.enabled.includes(previous) ? previous : settings.enabled[0];
       editor.refresh();
       editor.methodSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      return true;
+    }
+
+    function renderTiers() {
+      const container = dialog.querySelector('[data-settings-tiers]');
+      container.replaceChildren(...(draft.bulkDiscounts || defaultTiers).map((tier, index) => {
+        const row = document.createElement('div');
+        row.className = 'preview-settings-grid';
+        row.append(numericField('Starting quantity', tier.min, 'demoTierMin', String(index)),
+          numericField('Discount %', tier.percent, 'demoTierPercent', String(index)));
+        const inputs = row.querySelectorAll('input');
+        inputs[0].step = '1'; inputs[0].min = '1'; inputs[0].required = true;
+        inputs[1].max = '100'; inputs[1].required = true;
+        return row;
+      }));
+    }
+
+    function collectTiers() {
+      const tiers = [...dialog.querySelectorAll('[data-demo-tier-min]')].map(input => ({
+        min: input.valueAsNumber,
+        percent: dialog.querySelector('[data-demo-tier-percent="' + input.dataset.demoTierMin + '"]').valueAsNumber
+      }));
+      if (tiers.some((tier, index) => !Number.isSafeInteger(tier.min) || tier.min < 1 ||
+          !Number.isFinite(tier.percent) || tier.percent < 0 || tier.percent > 100 ||
+          (index && tier.min <= tiers[index - 1].min)) || (tiers.length && (tiers[0].min !== 1 || tiers[0].percent !== 0))) {
+        error.textContent = 'Start with quantity 1 at 0%, use increasing whole quantities, and percentages from 0 to 100.';
+        return false;
+      }
+      draft.bulkDiscounts = tiers;
       return true;
     }
 
@@ -145,6 +181,7 @@
       select.value = editor.method;
       error.textContent = '';
       renderMethod();
+      renderTiers();
       dialog.showModal();
     });
     select.addEventListener('change', () => {
@@ -166,7 +203,7 @@
     });
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      if (!collectMethod()) return;
+      if (!collectMethod() || !collectTiers()) return;
       draft.enabled = [...dialog.querySelectorAll('[data-demo-method-enabled]:checked')].map((input) => input.dataset.demoMethodEnabled);
       if (!draft.enabled.length) {
         error.textContent = 'Keep at least one printing method available.';

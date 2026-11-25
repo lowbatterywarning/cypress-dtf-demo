@@ -15,6 +15,13 @@ const demoSettings = JSON.parse(await readFile(path.join(previewDir, 'print-pric
 const pricing = process.env.CYPRESS_DEMO_PRICING_FILE ? {
   ...demoSettings, ...JSON.parse(await readFile(process.env.CYPRESS_DEMO_PRICING_FILE, 'utf8'))
 } : demoSettings;
+if (!Array.isArray(pricing.bulkDiscounts) || !pricing.bulkDiscounts.length ||
+    pricing.bulkDiscounts[0].min !== 1 || pricing.bulkDiscounts[0].percent !== 0 ||
+    pricing.bulkDiscounts.some((tier, index, tiers) => !Number.isSafeInteger(tier.min) || tier.min < 1 ||
+      !Number.isFinite(tier.percent) || tier.percent < 0 || tier.percent > 100 ||
+      (index && tier.min <= tiers[index - 1].min))) {
+  throw new Error('Configure increasing whole bulk quantities starting at 1 / 0%, and percentages from 0 to 100.');
+}
 if (!/^[A-Z]{3}$/.test(pricing.currency) ||
     ![pricing.frontWithGarmentCents, pricing.backCents, pricing.sleeveCents]
       .every((value) => Number.isSafeInteger(value) && value >= 0)) {
@@ -180,7 +187,8 @@ function visualConfig(garment, style, settings) {
       }
     }
   }
-  return { ...garment, fields, colors, model, placementMode: 'visual', methods: garmentMethods(settings, model) };
+  return { ...garment, fields, colors, model, placementMode: 'visual', inline: preview, currency: settings.currency,
+    bulkDiscounts: settings.bulkDiscounts, methods: garmentMethods(settings, model) };
 }
 
 function renderEditor(config, storefront) {
@@ -275,7 +283,7 @@ function fixture(style, visual = preview, settings = pricing) {
 ${storefront ? '<meta name="robots" content="noindex, nofollow">' : ''}
 <title>${storefront ? `${title} | Cypress DTF Preview` : 'Cypress DTF editor fixture'}</title>
 <link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/editor.css">
-${storefront ? '<link rel="stylesheet" href="/preview/preview.css">' : `
+${storefront ? '<link rel="stylesheet" href="/preview/preview.css"><link rel="stylesheet" href="/preview/merchant-builder.css">' : `
 <style>
 :root{--colorBtnPrimary:#0a214b;--colorBtnPrimaryText:white;--colorTextBody:#0a214b;--colorBorder:#d6dce6;--colorBody:white;--typeBasePrimary:Arial;--typeHeaderPrimary:Arial;--typeBaseSize:16px;--typeHeaderSize:30px}
 body{margin:24px;font:16px Arial;color:#0a214b} .fixture{max-width:640px;margin:auto}
@@ -335,7 +343,7 @@ ${storefront ? '<section class="preview-cart" aria-live="polite" hidden></sectio
 </main>
 <script>${grid}</script>
 <script src="${storefront ? '/fixture-preview.js' : '/fixture.js'}"></script>
-${visual ? '<script src="/preview/demo-settings.js"></script>' : ''}
+${visual ? '<script src="/preview/merchant-builder.js"></script><script src="/preview/demo-settings.js"></script>' : ''}
 </body>
 </html>`;
 }
@@ -521,7 +529,8 @@ document.addEventListener('change', (event) => {
     photo.src = thumbnail.querySelector('img').src;
     photo.alt = displayColor(color) + ' garment photo';
     document.getElementById('preview-selected-color').textContent = displayColor(color);
-    document.getElementById('preview-photo-color').textContent = displayColor(color);
+    const colorCaption = document.getElementById('preview-photo-color');
+    if (colorCaption) colorCaption.textContent = displayColor(color);
     thumbnails.forEach((button) => {
       const selected = button.dataset.photoColor === color;
       button.setAttribute('aria-pressed', String(selected));
@@ -552,11 +561,14 @@ document.addEventListener('ajaxProduct:added', () => {
   caption.textContent = 'Preview cart · ' + items.reduce((sum, item) => sum + item.quantity, 0) + ' item(s)';
   cart.append(caption);
   const quotes = items.map(({ properties, quantity }) => estimate(properties, quantity));
+  const cartQuantity = items.reduce((sum, item) => sum + item.quantity, 0);
+  const cartSubtotal = quotes.every(Boolean) ? quotes.reduce((sum, quote) => sum + quote.total, 0) : null;
+  const cartDiscount = window.cypressBulkQuote?.(cartSubtotal, cartQuantity);
   if (estimateBox) {
     const total = document.createElement('p');
     total.dataset.demoCartTotal = '';
     total.textContent = quotes.every(Boolean)
-      ? items[0].properties['Print method'] + ' demo subtotal · ' + money(quotes.reduce((sum, quote) => sum + quote.total, 0))
+      ? items[0].properties['Print method'] + (window.cypressBulkQuote ? ' demo total · ' : ' demo subtotal · ') + money(cartDiscount?.total ?? cartSubtotal) + (cartDiscount?.percent ? ' · ' + cartDiscount.percent + '% bulk discount (' + money(cartDiscount.savings) + ' saved)' : '')
       : 'Price to confirm';
     cart.append(total);
     const displayedMethod = items[0].properties?.['Print method'];
@@ -685,7 +697,7 @@ if (!preview) {
 routes['/preview/whisper.ttf'] = ['font/ttf', await readFile(path.join(theme, 'assets/Whisper-Regular.ttf'))];
 for (const [file, type] of Object.entries({
   'preview.css': 'text/css', 'logo.png': 'image/png',
-  'demo-settings.js': 'text/javascript',
+  'demo-settings.js': 'text/javascript', 'merchant-builder.js': 'text/javascript', 'merchant-builder.css': 'text/css',
   'montserrat-600.woff2': 'font/woff2', 'poppins-400.woff2': 'font/woff2', 'poppins-600.woff2': 'font/woff2'
 })) {
   routes[`/preview/${file}`] = [type, await readFile(path.join(previewDir, file))];
@@ -1217,7 +1229,7 @@ try {
   await assertUploadButtons();
   await evaluate('document.querySelector("[data-fixture-upload=front]").scrollIntoView({ block: "center" })');
   await screenshot('cypress-upload-actions-desktop.png');
-  assert.deepEqual(await methodOptions(), ['dtf', 'embroidery', 'puff', 'sublimation']);
+  assert.deepEqual(await methodOptions(), ['dtf', 'puff', 'glitter', 'embroidery']);
   assert.equal(await evaluate('shown("[data-artwork-cuffs]")'), false);
   assert.equal(await unit(), money(pricing.frontWithGarmentCents) + ' per shirt');
   await evaluate('set("[data-size=Medium] input", 2); click("[data-size=Large] [data-sqg-inc]")');
@@ -1512,15 +1524,15 @@ try {
   await open('front');
   assert.match(await evaluate('document.querySelector("[data-artwork-preset=front]").textContent'), /8 × 12/);
   await close();
-  await evaluate('click("[data-demo-settings-open]"); click("[data-demo-method-enabled=sublimation]"); click("[data-demo-settings-save]")');
-  assert.deepEqual(await methodOptions(), ['dtf', 'embroidery', 'puff']);
+  await evaluate('click("[data-demo-settings-open]"); click("[data-demo-method-enabled=glitter]"); click("[data-demo-settings-save]")');
+  assert.deepEqual(await methodOptions(), ['dtf', 'puff', 'embroidery']);
   await send('Page.reload');
   await wait('document.body?.dataset.fixtureReady === "true" && document.querySelector("[data-demo-settings-dialog]")');
-  assert.deepEqual(await methodOptions(), ['dtf', 'embroidery', 'puff']);
+  assert.deepEqual(await methodOptions(), ['dtf', 'puff', 'embroidery']);
   await addSampleAndWait('front');
   assert.equal(await unit(), '$19.00 per shirt');
   await evaluate('click("[data-demo-settings-open]"); click("[data-demo-settings-reset]")');
-  assert.deepEqual(await methodOptions(), ['dtf', 'embroidery', 'puff', 'sublimation']);
+  assert.deepEqual(await methodOptions(), ['dtf', 'puff', 'glitter', 'embroidery']);
   assert.equal(await unit(), money(pricing.frontWithGarmentCents) + ' per shirt');
   await send('Emulation.setDeviceMetricsOverride', mobile);
   await evaluate('click("[data-demo-settings-open]")');

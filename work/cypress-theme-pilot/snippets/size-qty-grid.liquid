@@ -207,6 +207,18 @@
             return;
           }
           // Carry line item properties (e.g. customization fields) to every size
+          const inlineEditor = this.form.querySelector('cypress-artwork-editor');
+          if (inlineEditor?.inline) {
+            if (this.preparingInline) return;
+            this.preparingInline = true;
+            this.button?.classList.add('btn--loading');
+            try {
+              if (!await inlineEditor.commitInline()) return;
+            } finally {
+              this.preparingInline = false;
+              this.button?.classList.remove('btn--loading');
+            }
+          }
           const properties = {};
           new FormData(this.form).forEach((val, key) => {
             const m = key.match(/^properties\[(.+)\]$/);

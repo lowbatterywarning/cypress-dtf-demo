@@ -6,9 +6,9 @@
     pocket: 'Pocket', 'left-cuff': 'Left cuff', 'right-cuff': 'Right cuff'
   };
   const sides = Object.keys(labels);
-  const methodLabels = { dtf: 'DTF', embroidery: 'Embroidery', puff: 'Puff', sublimation: 'Sublimation' };
+  const methodLabels = { dtf: 'DTF', puff: 'Puff', glitter: 'Glitter', embroidery: 'Embroidery', sublimation: 'Sublimation' };
   const presetLabels = {
-    front: 'Full front', back: 'Back', 'left-chest': 'Left chest', 'short-sleeve': 'Sleeve', 'long-sleeve': 'Sleeve',
+    front: 'Full front', back: 'Back', 'left-chest': 'Left chest', 'right-chest': 'Right chest', 'short-sleeve': 'Sleeve', 'long-sleeve': 'Sleeve',
     pocket: 'Pocket', 'left-cuff': 'Cuff', 'right-cuff': 'Cuff'
   };
   const sleeveDimensions = { short: [4, 4], long: [3.15, 15.75] };
@@ -276,11 +276,12 @@
   }
 
   function layoutForProfile(context, session, profile) {
-    const { layout } = session;
+    const size = session.choices?.find((choice) => choice.profile === profile)?.size;
+    const layout = session.perSize && session.sizeLayouts?.[size] || session.layout;
     if (!profile.visual ||
         (profile.widthIn === layout.space.widthIn && profile.heightIn === layout.space.heightIn)) return layout;
     // Carry the composition center into the same relative spot and keep every layer's inches.
-    const bounds = designBounds(designLayers(context, session));
+    const bounds = designBounds(designLayers(context, { ...session, layout }));
     const next = structuredClone(layout);
     shiftLayout(next,
       (bounds.x + bounds.width / 2) * (profile.widthIn / layout.space.widthIn - 1),
@@ -437,6 +438,7 @@
 
   class CypressArtworkEditor extends HTMLElement {
     connectedCallback() {
+      if (this.relocating) return;
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => this.connectedCallback(), { once: true });
         return;
@@ -454,6 +456,8 @@
       if (!Number.isInteger(this.config?.colorOption) || this.config.colorOption < 1 ||
           !this.config.sizes || Array.isArray(this.config.sizes)) return;
       this.visual = this.config.placementMode === 'visual';
+      this.inline = this.visual && this.config.inline === true;
+      this.applyAll = true;
       if (this.visual) {
         this.referenceArea = Math.max(0, ...Object.values(this.config.sizes)
           .map((garment) => garment?.chestIn * garment?.lengthIn).filter(Number.isFinite));
@@ -495,6 +499,7 @@
       }
       on(document, 'upload:added', (event) => this.uploadChanged(event));
       on(document, 'upload:removed', (event) => this.uploadChanged(event));
+      if (this.inline) on(this.form, 'ajaxProduct:added', () => this.refresh());
       on(this.methodSelect, 'change', () => this.refresh());
       on(this.scope, 'change', () => this.refresh());
       on(this.scope, 'input', (event) => {
@@ -507,23 +512,26 @@
         if (!this.session || this.saving) return;
         const preview = this.session.choices.find(({ size }) => size === this.sizeSelect.value);
         if (!preview) return;
-        this.session.layout = layoutForProfile(this.context, this.session, preview.profile);
+        this.rememberSize();
+        this.session.layout = structuredClone(layoutForProfile(this.context, this.session, preview.profile));
         this.session.preview = preview;
         this.pointer = null;
         this.updateControls();
       });
-      on(this.dialog, 'input', (event) => this.changeControl(event.target));
-      on(this.dialog, 'change', (event) => {
+      const controlScope = this.inline ? this : this.dialog;
+      on(controlScope, 'input', (event) => this.changeControl(event.target));
+      on(controlScope, 'change', (event) => {
         const axis = event.target.dataset.artworkDimension;
         if (axis && this.session && !this.saving) this.resizeDesign(axis, event.target.valueAsNumber);
       });
-      on(this.dialog, 'click', (event) => this.dialogClick(event));
-      on(this.dialog, 'keydown', (event) => {
+      on(controlScope, 'click', (event) => this.dialogClick(event));
+      on(controlScope, 'keydown', (event) => {
         if (event.key !== 'Enter' || !event.target.matches('input')) return;
         event.preventDefault();
         if (event.target.hasAttribute('data-artwork-dimension')) event.target.blur();
       });
       on(this.dialog, 'close', () => {
+        if (this.inline) return;
         const button = this.state[this.session?.side]?.open;
         this.session = null;
         this.pointer = null;
@@ -531,7 +539,7 @@
           this.querySelectorAll('[data-artwork-dimension]').forEach((input) => { input.value = ''; });
         }
         this.refresh();
-        if (button && !button.hidden) button.focus();
+        if (!this.inline && button && !button.hidden) button.focus();
       });
       on(this.canvas, 'pointerdown', (event) => this.startDrag(event));
       on(this.canvas, 'pointermove', (event) => this.moveDrag(event));
@@ -540,6 +548,7 @@
     }
 
     disconnectedCallback() {
+      if (this.relocating) return;
       this.listeners?.abort();
       this.listeners = null;
       for (const [side, state] of Object.entries(this.state || {})) {
@@ -630,12 +639,17 @@
       if (event.type === 'upload:removed' && state.url !== url) return;
       if (event.type === 'upload:added' && state.url === url) return;
       state.loading?.abort();
-      if (this.session?.side === side) this.dialog.close();
+      if (this.session?.side === side) {
+        if (this.inline) this.clearInlineSession(false);
+        else this.dialog.close();
+      }
       state.url = null;
       state.image = null;
       state.applied = null;
       state.review = null;
       state.reviewReason = null;
+      state.inlineLayout = null;
+      state.sizeLayouts = {};
       state.failure = null;
       // Keep the action and its status with the particular original upload.
       wrapper.after(state.action);
@@ -646,7 +660,10 @@
       state.loading = loading;
       try {
         const image = await loadOriginal(url, loading.signal);
-        if (!loading.signal.aborted) state.image = image;
+        if (!loading.signal.aborted) {
+          state.image = image;
+          if (this.inline && image) this.activateInlineSide(side);
+        }
       } catch {
         if (!loading.signal.aborted) state.failure = 'Preview unavailable for this upload. You can still use the original.';
       } finally {
@@ -657,13 +674,15 @@
     refresh() {
       const color = this.color;
       if (this.dialog.open && this.session && !this.selectionMatches(this.session)) {
+        if (this.inline) this.rememberInline();
         if (this.session.method !== this.method) {
           const state = this.state[this.session.side];
           state.review = structuredClone(this.session.layout);
           state.reviewReason = 'Printing method changed.';
           state.applied = null;
         }
-        this.dialog.close();
+        if (this.inline) this.clearInlineSession(false);
+        else this.dialog.close();
       }
       for (const side of Object.keys(this.state)) {
         const state = this.state[side];
@@ -693,6 +712,20 @@
         state.action.hidden = !available && !status;
       }
       this.cuffs.hidden = !['left-cuff', 'right-cuff'].some((side) => this.supportsPlacement(side));
+      if (this.inline) {
+        if (!this.supportsPlacement(this.activeSide || 'front')) {
+          this.activeSide = Object.keys(this.state).find(side => this.supportsPlacement(side));
+        }
+        this.dispatchEvent(new CustomEvent('cypress:refresh'));
+        if (!this.session && !this.opening && !this.saving && !this.committing && !this.inlineQueued) {
+          this.inlineQueued = true;
+          queueMicrotask(() => {
+            this.inlineQueued = false;
+            const side = this.activeSide || 'front';
+            if (!this.session && this.supportsPlacement(side) && this.state[side]?.image && !this.state[side].failure) this.open(side);
+          });
+        }
+      }
     }
 
     useOriginal(side) {
@@ -715,6 +748,10 @@
       const { choices, selected } = this.selection(side);
       if (!this.supportsPlacement(side) || !state.image || !choices.length ||
           selected.some(({ profile }) => !profile) || this.saving || this.opening) return;
+      if (this.inline) {
+        this.clearInlineSession();
+        this.activeSide = side;
+      }
       const pickedSize = this.grid.selectedOptions()[this.grid.sizeIndex];
       const preview = choices.find(({ size }) => size === pickedSize) || choices[0];
       const { image: original, url } = state;
@@ -729,7 +766,8 @@
           Promise.all([...urls].map(async (href) => [href, await loadImage(href)])),
           ...Object.entries(fonts).map(([name, weight]) => document.fonts.load(`${weight} 16px "${name}"`))
         ]);
-        if (!this.isConnected || state.url !== url || !this.selectionMatches({ side, color, method, selected })) return;
+        if (!this.isConnected || state.url !== url || (this.inline && this.activeSide !== side) ||
+            !this.selectionMatches({ side, color, method, selected })) return;
         const mockups = new Map(loaded);
         for (const { profile } of choices) {
           profile.mockup = mockups.get(profile.url.href);
@@ -744,12 +782,16 @@
         const width = Math.min(...dimensions.map(({ widthIn }) => widthIn));
         const height = Math.min(...dimensions.map(({ heightIn }) => heightIn));
         const artWidth = Math.min(width, height * ratio) * .75;
-        const layout = structuredClone(state.applied?.layout || state.review || {
+        const layout = structuredClone((this.inline && state.inlineLayout) || state.applied?.layout || state.review || {
           art: { width: artWidth, x: (width - artWidth) / 2, y: (height - artWidth / ratio) / 2 },
           text: { value: '', font: 'Poppins', color: '#0a214b', size: .75, x: .25, y: .25 }
         });
         this.session = { side, color, method, print, url, choices, selected, preview, original, ratio, layout,
           textOpen: Boolean(layout.text.value), files: new Map() };
+        if (this.inline) {
+          this.session.perSize = !this.applyAll;
+          this.session.sizeLayouts = structuredClone(state.sizeLayouts || {});
+        }
         if (this.visual) {
           const { profile } = preview;
           const presets = this.recommendations(side);
@@ -782,11 +824,15 @@
         this.sizeSelect.value = preview.size;
         this.querySelector('[data-artwork-title]').textContent = `Preview and Edit · ${labels[side]}`;
         this.querySelector('[data-artwork-message]').textContent = '';
-        this.dialog.showModal();
+        if (this.inline) this.dialog.setAttribute('open', '');
+        else this.dialog.showModal();
         this.dialog.querySelector('.cypress-artwork__body').scrollTop = 0;
         this.updateControls();
       } catch {
-        state.failure = 'The garment preview could not load. Try again or use your original upload.';
+        if (state.url === url && (!this.inline || this.activeSide === side) &&
+            this.selectionMatches({ side, color, method, selected })) {
+          state.failure = 'The garment preview could not load. Try again or use your original upload.';
+        }
       } finally {
         this.opening = false;
         this.refresh();
@@ -794,7 +840,7 @@
     }
 
     recommendations(side) {
-      const keys = side === 'front' ? ['front', 'left-chest'] :
+      const keys = side === 'front' ? ['front', 'left-chest', 'right-chest'] :
         [side.endsWith('-sleeve') ? `${this.config.sleeveStyle}-sleeve` : side];
       const designSizes = this.methodConfig?.designSizes ?? this.config.designSizes;
       return keys.flatMap((key) => {
@@ -839,8 +885,11 @@
       }
       const middleX = bounds.x + bounds.width / 2;
       const middleY = bounds.y + bounds.height / 2;
-      const centerX = preset?.key === 'left-chest' ? profile.widthIn * .64 : middleX;
-      const centerY = preset?.key === 'left-chest' ? profile.heightIn * .30 : middleY;
+      const chest = ['left-chest', 'right-chest'].includes(preset?.key);
+      const centered = preset?.key === 'front' ? this.fabricCenter(profile) : null;
+      const centerX = chest ? profile.widthIn * (preset.key === 'left-chest' ? .64 : .36) : centered?.x ?? middleX;
+      const centerY = chest ? profile.heightIn * .30 : centered?.y ?? middleY;
+      if (preset?.key) layout.position = preset.key;
       for (const layer of [layout.art, layout.text]) {
         layer.x = centerX + (layer.x - middleX) * scale;
         layer.y = centerY + (layer.y - middleY) * scale;
@@ -892,6 +941,7 @@
         oversize.length ? `Adjust the design to fit ${this.visual ? 'the garment' : 'the print area'} for ${oversize.join(', ')}.` :
           !exportable ? 'Adjust the design size to save it at 300 DPI.' : session.error || '';
       drawProof(this.canvas, { ...session, profile }, true);
+      if (this.inline) this.dispatchEvent(new CustomEvent('cypress:preview'));
     }
 
     oversize() {
@@ -983,6 +1033,7 @@
       this.session.files.clear();
       this.session.revision = null;
       this.session.error = '';
+      this.rememberInline();
       this.updateControls();
     }
 
@@ -1058,7 +1109,7 @@
           const properties = lineArtworkProperties(this.context, design, profile);
           for (const kind of print ? ['proof', 'print'] : ['proof']) {
             // A visual design keeps its dimensions when only the preview placement changes.
-            const key = kind === 'proof' ? `proof:${id}` : profile.visual ? 'print' :
+            const key = kind === 'proof' ? `proof:${id}` : session.perSize ? `print:${id}` : profile.visual ? 'print' :
               `print:${profile.widthIn}:${profile.heightIn}:${profile.dpi}`;
             if (!files.has(key)) {
               if (!valid()) return;
@@ -1079,14 +1130,77 @@
         state.applied = { color, method, layout: structuredClone(layout), byVariant, revision, sizes: targets.map(({ size }) => size) };
         state.review = null;
         state.failure = null;
-        this.dialog.close();
+        if (this.inline) this.rememberInline();
+        else this.dialog.close();
       } catch {
-        session.error = 'Your design could not be saved. Select Apply to retry, or cancel to return to the product.';
+        session.error = this.inline ? 'Your design could not be prepared. Select Add to cart to retry.' :
+          'Your design could not be saved. Select Apply to retry, or cancel to return to the product.';
       } finally {
         this.saving = false;
         this.querySelectorAll('[data-artwork-controls]').forEach((fieldset) => { fieldset.disabled = false; });
         if (this.dialog.open && this.session === session) this.updateControls();
         this.refresh();
+      }
+    }
+
+    rememberSize() {
+      if (this.inline && this.session?.perSize) {
+        this.session.sizeLayouts[this.session.preview.size] = structuredClone(this.session.layout);
+      }
+    }
+
+    rememberInline() {
+      if (!this.inline || !this.session) return;
+      this.rememberSize();
+      const state = this.state[this.session.side];
+      state.inlineLayout = structuredClone(this.session.layout);
+      state.sizeLayouts = structuredClone(this.session.sizeLayouts || {});
+    }
+
+    clearInlineSession(remember = true) {
+      if (remember) this.rememberInline();
+      this.session = null;
+      this.pointer = null;
+      this.dialog.removeAttribute('open');
+    }
+
+    activateInlineSide(side) {
+      if (!this.inline || !this.supportsPlacement(side)) return;
+      this.clearInlineSession();
+      this.activeSide = side;
+      if (this.committing) this.pendingInlineSide = side;
+      this.refresh();
+    }
+
+    async commitInline() {
+      if (!this.inline) return true;
+      if (this.opening || this.saving || this.committing) return false;
+      this.rememberInline();
+      const previous = this.activeSide;
+      this.committing = true;
+      try {
+        for (const [side, state] of Object.entries(this.state)) {
+          if (!this.supportsPlacement(side) || !state.url) continue;
+          if (!state.image) throw new Error(state.failure ? 'Replace the artwork file to load its preview.' : 'Wait for the artwork preview to load.');
+          await this.open(side);
+          if (this.session?.side !== side || this.oversize().length) {
+            throw new Error('Adjust the design to fit every selected size.');
+          }
+          await this.apply();
+          if (this.session?.error || !state.applied || this.session?.side !== side) {
+            throw new Error(this.session?.error || 'Your selection changed. Add to cart again to prepare the updated design.');
+          }
+        }
+        return true;
+      } catch (error) {
+        this.grid.showError(error.message);
+        return false;
+      } finally {
+        const restore = this.pendingInlineSide || previous;
+        this.pendingInlineSide = null;
+        this.committing = false;
+        if (restore && this.state[restore]?.image) await this.open(restore);
+        else if (restore) this.activateInlineSide(restore);
       }
     }
 

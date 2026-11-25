@@ -1,5 +1,41 @@
 # Cypress DTF hosted demos
 
+## Local merchant revision (2026-11-25)
+
+This checkout includes the merchant revision described in `MERCHANT-REVIEW.md`, based on GitHub `main` at `8010f0d`. The revision has **not been deployed** to the hosted demo or Shopify. The live Shopify theme has not been changed.
+
+Run the local demo with Node 24 or later:
+
+    node work/test-cypress-pilot.mjs --preview
+
+Open `http://127.0.0.1:43171/` for C1717 and `http://127.0.0.1:43171/?sleeves=long` for 6014. Set `CYPRESS_PREVIEW_PORT` to use a different port.
+
+Completed in the demo:
+
+- Uploads appear automatically on the main garment canvas, with automatic placement and live color, size, slider and mouse/touch drag updates.
+- Front, Back, Left Sleeve, Right Sleeve, Pocket and applicable cuff views sit below the preview. Front artwork offers full-front, left-chest and right-chest positions. Print size controls preserve artwork proportions.
+- DTF, Puff, Glitter and Embroidery use visible method buttons. These cotton sample garments do not offer sublimation by default; it remains configurable for eligible products. DTF exports a transparent 300 DPI production PNG. Other methods export original artwork and garment proofs for review.
+- Apply to All Sizes shares a composition by default. Uncheck it and choose a preview size to edit independent layouts. Add to cart prepares each selected size's files automatically.
+- Bulk discounts combine selected size quantities, update in both directions, and show subtotal, rate, savings and discounted total. The simulated cart uses the same combined quantity. The supplied 0/5/10/15/20 percent tiers are **sample settings**. Demo settings lets an operator edit tier starting quantities and rates in the current browser tab; shared defaults are in `work/cypress-local-preview/print-pricing.json` under `bulkDiscounts`.
+- Desktop uses two columns. Mobile stacks the same controls with touch targets and quantity controls sized for narrow screens. The mockup variation notice is visible below the estimate.
+
+Pending Shopify integration:
+
+- Real variants, inventory, durable Upload-Lift original/proof/production links, and order/fulfillment metadata.
+- Shopify-enforced prices and discounts, merchant admin settings, real cart/checkout behavior and unpublished-theme end-to-end validation. The demo settings panel is not Shopify admin.
+- Merchant confirmation of method compatibility, final prices and discount tiers, calibrated print areas and non-DTF production formats.
+
+Browser checks (headless Chrome; no Shopify credentials or theme writes):
+
+    node work/test-cypress-pilot.mjs
+    node work/test-cypress-merchant.cjs
+
+The merchant checks also require Playwright available in `node_modules` or `NODE_PATH`. Both suites use an isolated Chrome profile; set `CYPRESS_CHROME_PATH` for a different Chrome installation in the merchant suite. Set `CYPRESS_SCREENSHOT_DIR` to choose its screenshot destination. Verified at 1440px desktop, 768/1024px tablet, and 360/390px mobile, including touch dragging, discount boundaries, local file replacement, independent size exports, and proof-only methods.
+
+The merchant suite also runs `work/cypress-review-checks.cjs`: it locates solid artwork pixels to test visible mouse/touch hit targets, delays upload and preview responses to check session switching, tests replacement/removal and cart retry behavior, checks the Artwork anchor, and verifies an isolated EUR pricing configuration. The canvas preserves its bitmap aspect ratio, and successful uploads activate a matching inline session while retaining other sides' drafts. `currency` in the pricing file controls the summary, breakdown and simulated cart; omitted inline currency defaults to USD.
+
+## Existing hosted demo URLs
+
 - C1717 short sleeve at https://cypress-demo.zamfara.org/
 - 6014 long sleeve at https://cypress-demo.zamfara.org/?sleeves=long
 

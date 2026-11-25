@@ -21,6 +21,8 @@ Use the current demo service in /opt/docker/cypress-dtf. Record its previous ima
 
 ## Configure the demo
 
+The **Demo settings** button below the product title opens controls for method availability, prices in dollars, and recommended sizes. Changes apply to the current garment and stay in the same browser tab through reloads. **Restore defaults** returns to the configuration supplied by the server. Update the settings file below to change shared defaults for everyone.
+
 Edit `work/cypress-local-preview/print-pricing.json` before building. The `methods` entries define sample size presets and file output. Each model's `garments.<model>.methods` map lists the methods it offers and can override a method's `designSizes`, `placements`, `rates`, or `output`. Placement IDs are `front`, `back`, `pocket`, `left-sleeve`, `right-sleeve`, `left-cuff`, and `right-cuff`. Use `short-sleeve` and `long-sleeve` for sleeve size recommendations.
 
 Rates are in whole cents. Set `rates.garmentCents` and price each placement under `rates.placements`. To price the shirt and front together, set `rates.frontWithGarmentCents`. The default DTF rates also accept the original top-level `frontWithGarmentCents`, `backCents`, and `sleeveCents` settings. Missing rates show **Price to confirm**. To keep an operator settings file across builds, mount it read-only and set `CYPRESS_DEMO_PRICING_FILE` to its container path. Restart the service after changing the file.

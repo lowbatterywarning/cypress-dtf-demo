@@ -287,6 +287,7 @@ ${storefront ? previewHeader : ''}
 <main class="product-single__meta fixture">
 ${storefront ? `${gallery(colors, selected)}<section class="preview-product">
   <h1>${title}</h1>
+  ${visual ? '<div class="preview-settings-hint"><p>Adjust sample methods, sizes and prices for this demo.</p><button type="button" class="btn btn--secondary" data-demo-settings-open>Demo settings</button></div>' : ''}
   ${visual ? '' : `<p class="preview-price">From ${fromPrice}</p>`}
   <p class="preview-print-note"><a class="text-link" href="${long ? '/' : '/?sleeves=long'}">${long ? 'Preview C1717 short sleeves' : 'Preview 6014 long sleeves'}</a></p>
   <fieldset class="variant-input-wrap preview-colors" id="colors" data-index="option1">
@@ -334,6 +335,7 @@ ${storefront ? '<section class="preview-cart" aria-live="polite" hidden></sectio
 </main>
 <script>${grid}</script>
 <script src="${storefront ? '/fixture-preview.js' : '/fixture.js'}"></script>
+${visual ? '<script src="/preview/demo-settings.js"></script>' : ''}
 </body>
 </html>`;
 }
@@ -683,6 +685,7 @@ if (!preview) {
 routes['/preview/whisper.ttf'] = ['font/ttf', await readFile(path.join(theme, 'assets/Whisper-Regular.ttf'))];
 for (const [file, type] of Object.entries({
   'preview.css': 'text/css', 'logo.png': 'image/png',
+  'demo-settings.js': 'text/javascript',
   'montserrat-600.woff2': 'font/woff2', 'poppins-400.woff2': 'font/woff2', 'poppins-600.woff2': 'font/woff2'
 })) {
   routes[`/preview/${file}`] = [type, await readFile(path.join(previewDir, file))];
@@ -1498,6 +1501,34 @@ try {
   assert.equal(await evaluate('shown("[data-artwork-cuffs]")'), true);
   assert.deepEqual(await evaluate('[uploadFor("left-cuff"), uploadFor("right-cuff")].map((wrapper) => wrapper.querySelector("input[type=hidden]").value)'), originalCuffs);
   console.log('PASS garment compatibility, method review, editable method prices, and proof-only cart files');
+  await send('Page.navigate', { url: `${local}/?sleeves=long&visual=1` });
+  await wait('document.body?.dataset.fixtureReady === "true" && document.querySelector("[data-demo-settings-dialog]")');
+  await evaluate('click("[data-demo-settings-open]")');
+  await wait('document.querySelector("[data-demo-settings-dialog]").open');
+  await screenshot('cypress-demo-settings-desktop.png');
+  await evaluate('set("[data-demo-rate=frontWithGarmentCents]", 19); set("[data-demo-size-width=front]", 8); click("[data-demo-settings-save]")');
+  await addSampleAndWait('front');
+  assert.equal(await unit(), '$19.00 per shirt');
+  await open('front');
+  assert.match(await evaluate('document.querySelector("[data-artwork-preset=front]").textContent'), /8 × 12/);
+  await close();
+  await evaluate('click("[data-demo-settings-open]"); click("[data-demo-method-enabled=sublimation]"); click("[data-demo-settings-save]")');
+  assert.deepEqual(await methodOptions(), ['dtf', 'embroidery', 'puff']);
+  await send('Page.reload');
+  await wait('document.body?.dataset.fixtureReady === "true" && document.querySelector("[data-demo-settings-dialog]")');
+  assert.deepEqual(await methodOptions(), ['dtf', 'embroidery', 'puff']);
+  await addSampleAndWait('front');
+  assert.equal(await unit(), '$19.00 per shirt');
+  await evaluate('click("[data-demo-settings-open]"); click("[data-demo-settings-reset]")');
+  assert.deepEqual(await methodOptions(), ['dtf', 'embroidery', 'puff', 'sublimation']);
+  assert.equal(await unit(), money(pricing.frontWithGarmentCents) + ' per shirt');
+  await send('Emulation.setDeviceMetricsOverride', mobile);
+  await evaluate('click("[data-demo-settings-open]")');
+  assert.equal(await evaluate('document.querySelector("[data-demo-settings-dialog]").getBoundingClientRect().width <= innerWidth'), true);
+  await screenshot('cypress-demo-settings-mobile.png');
+  await evaluate('set("[data-demo-rate=frontWithGarmentCents]", 99); click("[data-settings-close]")');
+  assert.equal(await unit(), money(pricing.frontWithGarmentCents) + ' per shirt');
+  console.log('PASS demo settings update pricing and method availability, survive reload, and restore defaults');
   assert.deepEqual(exceptions, []);
 } finally {
   ws?.close();

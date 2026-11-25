@@ -21,6 +21,10 @@ Color and quantity selection; original artwork; simulated cart; artwork and text
 
 The local follow-up review corrected canvas aspect-ratio drag targeting, asynchronous upload/session switching, configured-currency formatting, and the Artwork navigation anchor. The merchant browser suite now finds visible artwork pixels independently of the editor's pointer formula, tests both models at 1440/390/360px, delays uploads and mockup responses, verifies replacement/removal and upload-during-save retries, and checks EUR summary/cart consistency. Both browser suites pass after these fixes.
 
+## Automatic samples follow-up
+
+Both models show a Front sample initially and initialize each other supported print area on first visit. User-selected behavior: automatic samples are preview-only, and the cart requires at least one explicit artwork upload or **Use this sample** selection. Promotion preserves the edited composition, including per-size layouts. Browsing and editing previews creates no print charges or production/proof exports; their URLs are excluded from order properties. Explicit removal is respected until manual sample selection or page reload. Slow automatic samples cannot steal the selected view or overwrite an explicit upload. The added sample regressions run inside the merchant browser suite on desktop and mobile.
+
 ## Pending Shopify integration
 
 No live theme writes or deployment are part of this revision. Real product and inventory mapping, Upload-Lift event/storage integration, durable original/proof/production URLs, actual cart and checkout price enforcement, Shopify discount rules/admin settings, fulfillment/order metadata, and unpublished-theme end-to-end tests remain pending. Method compatibility, calibrated garment areas, final rates/tiers and non-DTF production formats require merchant confirmation. The demo settings panel is not Shopify admin.

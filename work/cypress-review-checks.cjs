@@ -118,6 +118,7 @@ module.exports = async ({ browser, url, profile, errors }) => {
   const gates = [];
   try {
     await page.goto(url); await ready(page, 'front');
+    await page.locator('[data-sample=front]').click(); await ready(page, 'front');
     await page.locator('a[href="#artwork"]').click();
     await page.waitForFunction(() => {
       const target = document.getElementById('artwork');
@@ -225,6 +226,7 @@ async function checkCurrency({ browser, profile, errors }) {
     const page = await context.newPage();
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(currencyURL); await ready(page, 'front');
+    await page.locator('[data-sample=front]').click(); await ready(page, 'front');
     for (const size of ['Medium', 'Large']) {
       await page.locator('[data-size=' + size + '] [data-sqg-qty]').fill('5'); await ready(page, 'front');
     }

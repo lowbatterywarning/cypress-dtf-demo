@@ -583,6 +583,18 @@
         (this.methodConfig?.placements?.includes(side) ?? true);
     }
 
+    hasOrderArtwork(side) {
+      return this.supportsPlacement(side) && Boolean(this.state[side]?.url) && !this.state[side].previewOnly;
+    }
+
+    includePreviewSample(side) {
+      const state = this.state[side];
+      if (!this.inline || !state?.url || !state.previewOnly) return false;
+      state.previewOnly = false;
+      this.refresh();
+      return true;
+    }
+
     originalWrapper(side) {
       return this.form.querySelector(`#${CSS.escape(this.config.fields[side])}`);
     }
@@ -650,6 +662,7 @@
       state.reviewReason = null;
       state.inlineLayout = null;
       state.sizeLayouts = {};
+      state.previewOnly = this.inline && event.type === 'upload:added' && file?.meta?.previewOnly === true;
       state.failure = null;
       // Keep the action and its status with the particular original upload.
       wrapper.after(state.action);
@@ -662,7 +675,7 @@
         const image = await loadOriginal(url, loading.signal);
         if (!loading.signal.aborted) {
           state.image = image;
-          if (this.inline && image) this.activateInlineSide(side);
+          if (this.inline && image && (!state.previewOnly || this.activeSide === side)) this.activateInlineSide(side);
         }
       } catch {
         if (!loading.signal.aborted) state.failure = 'Preview unavailable for this upload. You can still use the original.';
@@ -1081,6 +1094,7 @@
       const { side, color, method, print, layout, files, selected, preview } = session;
       const state = this.state[side];
       const button = this.querySelector('[data-artwork-apply]');
+      if (this.inline && state.previewOnly) return;
       const valid = () => this.session === session && this.dialog.open && state.url === session.url &&
         this.selectionMatches(session);
       if (!valid() || button.disabled) return;
@@ -1174,13 +1188,17 @@
 
     async commitInline() {
       if (!this.inline) return true;
+      if (!Object.keys(this.state).some(side => this.hasOrderArtwork(side))) {
+        this.grid.showError('Upload artwork or choose Use this sample for at least one print area.');
+        return false;
+      }
       if (this.opening || this.saving || this.committing) return false;
       this.rememberInline();
       const previous = this.activeSide;
       this.committing = true;
       try {
         for (const [side, state] of Object.entries(this.state)) {
-          if (!this.supportsPlacement(side) || !state.url) continue;
+          if (!this.hasOrderArtwork(side)) continue;
           if (!state.image) throw new Error(state.failure ? 'Replace the artwork file to load its preview.' : 'Wait for the artwork preview to load.');
           await this.open(side);
           if (this.session?.side !== side || this.oversize().length) {
@@ -1219,7 +1237,7 @@
       this.refresh();
       const states = [];
       for (const [side, state] of Object.entries(this.state)) {
-        if (this.supportsPlacement(side)) {
+        if (this.supportsPlacement(side) && !state.previewOnly) {
           states.push(state);
           continue;
         }
@@ -1228,6 +1246,12 @@
           const key = input.name.match(/^properties\[(.+)\]$/)?.[1];
           if (key) delete properties[key];
         }
+      }
+      if (this.inline && !Object.keys(this.state).some(side => this.hasOrderArtwork(side))) {
+        return { error: 'Upload artwork or choose Use this sample for at least one print area.' };
+      }
+      if (this.inline && states.some(state => state.url && !state.applied)) {
+        return { error: 'Your artwork changed. Select Add to cart again to prepare every included print area.' };
       }
       const pending = states.find((state) => state.review);
       if (pending) return { error: `${pending.reviewReason} Review your design or choose Use original only.` };

@@ -366,10 +366,10 @@ const createImage = (type = 'image/png', width = 120, height = 80, inset = 0) =>
 });
 const emit = (target, name, detail) => target.dispatchEvent(new CustomEvent(name, { bubbles: true, detail }));
 const uploadFor = (side) => document.querySelector('[data-fixture-upload=' + side + ']');
-const announce = (side, type = 'added', variant, url = art) => {
+const announce = (side, type = 'added', variant, url = art, previewOnly = false) => {
   const wrapper = uploadFor(side);
   if (!variant) wrapper.querySelector('input[type="hidden"]').value = type === 'added' ? url : '';
-  emit(wrapper, 'upload:' + type, { url, meta: { variant } });
+  emit(wrapper, 'upload:' + type, { url, meta: { variant, previewOnly } });
 };
 for (const field of document.querySelectorAll('[data-cypress-artwork-upload]')) {
   const role = field.dataset.cypressArtworkUpload;
@@ -447,11 +447,12 @@ function refreshEstimate() {
   const method = methodSelect.selectedOptions[0]?.text;
   const properties = { 'Print method': method };
   for (const [side, label] of Object.entries(placementLabels)) {
-    if (demoEditor.supportsPlacement(side)) properties[label + ' upload'] = entries['properties[' + label + ' upload]'];
+    if (demoEditor.supportsPlacement(side) && !demoEditor.state[side].previewOnly) properties[label + ' upload'] = entries['properties[' + label + ' upload]'];
   }
   const quote = estimate(properties, quantity);
   estimateBox.querySelector('[data-demo-estimate-title]').textContent = method ? method + ' demo estimate' : 'Demo estimate';
-  estimateBox.querySelector('[data-demo-unit-price]').textContent = quote ? money(quote.unit) + ' per shirt' : 'Price to confirm';
+  const needsArtwork = demoEditor.inline && !Object.keys(placementLabels).some(side => demoEditor.hasOrderArtwork(side));
+  estimateBox.querySelector('[data-demo-unit-price]').textContent = needsArtwork ? 'Choose artwork to see total' : quote ? money(quote.unit) + ' per shirt' : 'Price to confirm';
   estimateBox.querySelector('[data-demo-breakdown]').textContent = quote
     ? quote.charges.map(([label, cents], i) => label + ' ' + (i ? '+' : '') + money(cents)).join(' · ') : '';
   estimateBox.querySelector('[data-demo-subtotal]').textContent = quote && quantity
@@ -483,15 +484,25 @@ const sampleDesign = (side) => new Promise((resolve) => {
 });
 const originalNames = new Map();
 const sampleRequests = new Map();
-function setUpload(side, url, filename, status) {
+const initializedSamples = new Set();
+function setUpload(side, url, filename, status, previewOnly = false) {
   sampleRequests.delete(side);
+  initializedSamples.add(side);
   const wrapper = uploadFor(side);
   originalNames.set(url, filename);
-  announce(side, 'added', undefined, url);
+  announce(side, 'added', undefined, url, previewOnly);
   wrapper.querySelector('[data-upload-filename]').textContent = status;
   wrapper.querySelector('[data-remove-upload]').hidden = false;
 }
-async function addSample(side) {
+async function addSample(side, previewOnly = false) {
+  if (!previewOnly && demoEditor.inline && demoEditor.state[side]?.previewOnly && demoEditor.state[side].url) {
+    sampleRequests.delete(side);
+    uploadFor(side).querySelector('[data-upload-filename]').textContent = 'Sample artwork included';
+    demoEditor.includePreviewSample(side);
+    refreshEstimate();
+    return;
+  }
+  initializedSamples.add(side);
   const request = Symbol();
   sampleRequests.set(side, request);
   const url = await sampleDesign(side);
@@ -499,9 +510,31 @@ async function addSample(side) {
     URL.revokeObjectURL(url);
     return;
   }
+  if (previewOnly && !demoEditor.supportsPlacement(side)) {
+    sampleRequests.delete(side);
+    initializedSamples.delete(side);
+    URL.revokeObjectURL(url);
+    return;
+  }
   uploadFor(side).querySelector('[data-local-upload]').value = '';
-  setUpload(side, url, side + '-sample.png', 'Sample artwork loaded');
+  setUpload(side, url, side + '-sample.png', previewOnly ? 'Sample preview · Not included' : 'Sample artwork included', previewOnly);
 }
+function ensureSample(side) {
+  if (!demoEditor.inline || !side || !demoEditor.supportsPlacement(side) ||
+      initializedSamples.has(side) || demoEditor.state[side].url) return;
+  addSample(side, true);
+}
+demoEditor.addEventListener('cypress:refresh', () => {
+  ensureSample(demoEditor.activeSide || 'front');
+  refreshEstimate();
+});
+for (const type of ['upload:added', 'upload:removed']) document.addEventListener(type, event => {
+  const side = event.target.closest?.('[data-fixture-upload]')?.dataset.fixtureUpload;
+  if (!side || event.detail?.meta?.variant === 'thumbnail') return;
+  if (type === 'upload:removed' && demoEditor.state?.[side]?.url !== event.detail?.url) return;
+  initializedSamples.add(side);
+  sampleRequests.delete(side);
+});
 document.addEventListener('click', (event) => {
   const color = event.target.closest('[data-photo-color]')?.dataset.photoColor;
   if (color) document.querySelector('input[name="color"][value="' + CSS.escape(color) + '"]').click();
@@ -512,6 +545,7 @@ document.addEventListener('click', (event) => {
     const side = remove.dataset.removeUpload;
     const wrapper = uploadFor(side);
     sampleRequests.delete(side);
+    initializedSamples.add(side);
     announce(side, 'removed', undefined, wrapper.querySelector('input[type="hidden"]').value);
     wrapper.querySelector('[data-local-upload]').value = '';
     wrapper.querySelector('[data-upload-filename]').textContent = 'PNG or JPEG';
@@ -611,7 +645,8 @@ document.addEventListener('ajaxProduct:added', () => {
 });
 document.addEventListener('DOMContentLoaded', () => {
   refreshEstimate();
-  if (new URLSearchParams(location.search).get('sleeves') !== 'long' && demoEditor.supportsPlacement('front')) {
+  if (demoEditor.inline) ensureSample(demoEditor.activeSide || 'front');
+  else if (new URLSearchParams(location.search).get('sleeves') !== 'long' && demoEditor.supportsPlacement('front')) {
     addSample('front');
   }
 }, { once: true });

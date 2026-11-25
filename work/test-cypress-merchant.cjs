@@ -61,6 +61,8 @@ async function until(read, label) {
     assert.deepEqual(await page.locator('[data-builder-method]').evaluateAll(buttons => buttons.map(button => button.dataset.builderMethod)), ['dtf', 'puff', 'glitter', 'embroidery']);
     assert.equal(await page.locator('dialog:modal').count(), 0);
     assert.equal(await page.locator('[data-artwork-canvas]').isVisible(), true);
+    assert.equal(await page.locator('[data-builder-before]').innerText(), 'Choose artwork to see total');
+    await page.locator('[data-sample=front]').click(); await ready(page);
     console.log('PASS upload automatically appears on main canvas without opening a dialog; visible compatible method buttons');
 
     const tiers = [[1,0],[4,0],[5,5],[9,5],[10,10],[14,10],[15,15],[19,15],[20,20],[21,20]];
@@ -136,6 +138,7 @@ async function until(read, label) {
     await page.locator('[data-demo-settings-save]').click(); await ready(page);
     assert.equal(await page.locator('[data-builder-total]').innerText(), '$132.00');
     await page.reload(); await ready(page);
+    await page.locator('[data-sample=front]').click(); await ready(page);
     await qty('Medium', 5); await qty('Large', 5);
     assert.equal(await page.locator('[data-builder-total]').innerText(), '$132.00');
     await page.locator('[data-demo-settings-open]').click();
@@ -170,6 +173,7 @@ async function until(read, label) {
     const mobilePage = await mobile.newPage();
     mobilePage.on('pageerror',error=>errors.push(error.message));
     await mobilePage.goto(url); await ready(mobilePage);
+    await mobilePage.locator('[data-sample=front]').click(); await ready(mobilePage);
     await mobilePage.locator('[data-artwork-canvas]').scrollIntoViewIfNeeded();
     const point = await mobilePage.locator('cypress-artwork-editor').evaluate(e=>{
       const {art}=e.session.layout; const {profile}=e.session.preview; const [ax,ay,aw,ah]=profile.proof.area;
@@ -210,6 +214,7 @@ async function until(read, label) {
     await noOverflow(page);
     await page.screenshot({path:path.join(output,'6014-desktop.png'),fullPage:true,animations:'disabled'});
     await require('./cypress-review-checks.cjs')({ browser, url, profile, errors });
+    await require('./cypress-sample-checks.cjs')({ browser, url, output, errors });
     assert.deepEqual(errors,[]);
     console.log('PASS real mobile touch drag, automatic back upload view, independent cuff views, 360/390px styling, zero browser exceptions');
   } catch (error) {

@@ -142,7 +142,7 @@
     function updateSummary() {
       const quantity = editor.grid.lines.reduce((sum, line) => sum + line.quantity, 0);
       const rates = editor.methodConfig?.rates;
-      const sides = Object.keys(editor.state).filter(side => editor.supportsPlacement(side) && editor.state[side].url);
+      const sides = Object.keys(editor.state).filter(side => editor.hasOrderArtwork(side));
       const bundled = sides.includes('front') && Number.isSafeInteger(rates?.frontWithGarmentCents);
       const prices = [bundled ? rates.frontWithGarmentCents : rates?.garmentCents,
         ...sides.filter(side => side !== 'front' || !bundled).map(side => rates?.placements?.[side])];
@@ -150,7 +150,7 @@
       const subtotal = known ? prices.reduce((sum, price) => sum + price, 0) * quantity : null;
       const quote = window.cypressBulkQuote(subtotal, quantity);
       summary.querySelector('[data-builder-quantity]').textContent = 'Subtotal · ' + quantity + ' PCS';
-      summary.querySelector('[data-builder-before]').textContent = known ? money(subtotal) : 'Price to confirm';
+      summary.querySelector('[data-builder-before]').textContent = !sides.length ? 'Choose artwork to see total' : known ? money(subtotal) : 'Price to confirm';
       summary.querySelector('[data-builder-rate]').textContent = 'Bulk discount (' + quote.percent + '%)';
       summary.querySelector('[data-builder-savings]').textContent = quote.savings == null ? '—' : '−' + money(quote.savings);
       summary.querySelector('[data-builder-total]').textContent = quote.total == null ? '—' : money(quote.total);
@@ -194,6 +194,9 @@
       for (const [key, state] of Object.entries(editor.state)) {
         state.placement.hidden = key !== side || !editor.supportsPlacement(key);
         state.action.hidden = true;
+        const sample = state.placement.querySelector('[data-sample]');
+        sample.textContent = state.previewOnly ? 'Use this sample' : 'Use sample';
+        sample.setAttribute('aria-label', (state.previewOnly ? 'Use this sample' : 'Use sample') + ' artwork for the ' + viewLabels[key].toLowerCase());
       }
       for (const button of views.children) {
         button.hidden = !editor.supportsPlacement(button.dataset.builderView);

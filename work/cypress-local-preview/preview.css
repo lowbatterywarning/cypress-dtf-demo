@@ -420,32 +420,28 @@
   outline-offset: 3px;
 }
 
-.cypress-local-preview .btn {
+.cypress-local-preview .btn,
+.cypress-local-preview label.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 0;
-  min-height: 38px;
+  min-height: 44px;
   padding: 8px 15px;
   border-radius: var(--buttonRadius);
   font: 600 13px/1.5 Poppins, sans-serif;
-  letter-spacing: normal;
+  letter-spacing: normal !important;
   text-transform: none;
 }
 
 .cypress-local-preview .btn--secondary {
-  border: 1px solid var(--colorBorder);
+  border: 1px solid var(--colorBtnPrimary);
   color: var(--colorTextBody);
   background: var(--colorBody);
 }
 
 .cypress-local-preview .btn--secondary:hover {
   border-color: var(--colorBtnPrimary);
-}
-
-.preview-upload-controls > .btn,
-.preview-artwork .cypress-artwork__action .btn {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
 }
 
 .cypress-local-preview .cypress-artwork__action {
@@ -537,9 +533,24 @@
   background: var(--preview-surface);
 }
 
-.cypress-local-preview .cypress-artwork__size {
+.cypress-local-preview label.cypress-artwork__size {
   justify-content: space-between;
   font-size: 13px;
+  text-transform: none;
+}
+
+.cypress-local-preview .cypress-artwork__controls label,
+.cypress-local-preview .cypress-artwork__method label,
+.cypress-local-preview label.preview-personalization {
+  font-size: 14px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.cypress-local-preview .cypress-artwork__controls input:not([type="range"]):not([type="color"]),
+.cypress-local-preview .cypress-artwork__controls select {
+  min-height: 44px;
+  font-size: 16px;
 }
 
 .cypress-local-preview .cypress-artwork__preview canvas {
@@ -560,6 +571,11 @@
 }
 
 @media (max-width: 749px) {
+  .preview-artwork .fixture-upload {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
   .preview-header-inner {
     min-height: 57px;
     grid-template-columns: 1fr auto;
@@ -604,11 +620,11 @@
   }
 
   .preview-swatch-label {
-    min-height: 38px;
+    min-height: 44px;
   }
 
   .preview-qty-controls .sqg__btn {
-    min-height: 34px;
+    min-height: 44px;
   }
 
   .preview-product input[type="number"],

@@ -1181,26 +1181,45 @@ try {
       '[data-artwork-placement="front"] :is([data-sample], .preview-file, [data-remove-upload], [data-artwork-open])'
     )].map((button) => {
       const { borderTopStyle, borderTopWidth, borderTopColor } = getComputedStyle(button);
+      const style = getComputedStyle(button);
+      const typography = ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'textTransform']
+        .map((property) => style[property]).join('|');
       const { height, left, right } = button.getBoundingClientRect();
-      return { borderTopStyle, borderTopWidth, borderTopColor, height, visible: left >= 0 && right <= innerWidth };
+      return { typography, borderTopStyle, borderTopWidth, borderTopColor, height, visible: left >= 0 && right <= innerWidth };
     })`);
     assert.equal(controls.length, 4);
+    assert.equal(new Set(controls.map(({ typography }) => typography)).size, 1,
+      'File labels and artwork buttons should render with the same typography');
     assert.equal(new Set(controls.map(({ borderTopColor }) => borderTopColor)).size, 1);
     assert.ok(controls.every(({ borderTopStyle, borderTopWidth, height, visible }) =>
       borderTopStyle === 'solid' && borderTopWidth === '1px' && height >= 44 && visible));
   };
   const desktop = { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false };
   const mobile = { width: 390, height: 844, deviceScaleFactor: 1, mobile: true };
+  const assertEditorButtons = async () => {
+    const controls = await evaluate(`[...document.querySelectorAll('dialog .btn')].filter((button) => button.getClientRects().length)
+      .map((button) => {
+        const style = getComputedStyle(button);
+        const properties = ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'textTransform'];
+        return { font: properties.map((property) => style[property]).join('|'), height: button.getBoundingClientRect().height };
+      })`);
+    assert.ok(controls.length >= 5);
+    assert.equal(new Set(controls.map(({ font }) => font)).size, 1, 'Editor actions should use the same typography');
+    assert.ok(controls.every(({ height }) => height >= 44), 'Editor actions should have consistent tap targets');
+  };
   await send('Emulation.setDeviceMetricsOverride', desktop);
   await send('Emulation.setTouchEmulationEnabled', { enabled: false });
   await send('Page.navigate', { url: `${local}/?sleeves=short&visual=1` });
   await wait('document.body?.dataset.fixtureReady === "true" && shown("[data-artwork-side=front] [data-artwork-open]")');
   await assertUploadButtons();
+  await evaluate('document.querySelector("[data-fixture-upload=front]").scrollIntoView({ block: "center" })');
+  await screenshot('cypress-upload-actions-desktop.png');
   assert.deepEqual(await methodOptions(), ['dtf', 'embroidery', 'puff', 'sublimation']);
   assert.equal(await evaluate('shown("[data-artwork-cuffs]")'), false);
   assert.equal(await unit(), money(pricing.frontWithGarmentCents) + ' per shirt');
   await evaluate('set("[data-size=Medium] input", 2); click("[data-size=Large] [data-sqg-inc]")');
   await open('front');
+  await assertEditorButtons();
   assert.equal(await evaluate(`(() => {
     const { original } = ${draft};
     const sample = new OffscreenCanvas(original.naturalWidth, original.naturalHeight);
@@ -1298,8 +1317,13 @@ try {
   await evaluate('click("input[value=Yam]"); set("[data-size=Medium] input", 1); set("[data-size=Large] input", 1)');
   for (const side of ['front', 'back', 'left-sleeve', 'right-sleeve']) {
     await addSampleAndWait(side);
-    if (side === 'front') await assertUploadButtons();
+    if (side === 'front') {
+      await assertUploadButtons();
+      await evaluate('document.querySelector("[data-fixture-upload=front]").scrollIntoView({ block: "center" })');
+      await screenshot('cypress-upload-actions-mobile.png');
+    }
     await open(side);
+    if (side === 'front') await assertEditorButtons();
     const originalSize = await dimensions();
     const frames = () => evaluate(`(() => {
       const { proof, mockup } = ${draft}.preview.profile;

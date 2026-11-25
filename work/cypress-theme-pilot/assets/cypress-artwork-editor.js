@@ -975,8 +975,8 @@
         this.session.textOpen = false;
       }
       this.edit();
-      if (button.hasAttribute('data-artwork-add-text')) this.controls.text.focus();
-      if (button.hasAttribute('data-artwork-remove-text')) this.querySelector('[data-artwork-add-text]').focus();
+      if (button.hasAttribute('data-artwork-add-text')) this.controls.text.focus({ preventScroll: true });
+      if (button.hasAttribute('data-artwork-remove-text')) this.querySelector('[data-artwork-add-text]').focus({ preventScroll: true });
     }
 
     edit() {

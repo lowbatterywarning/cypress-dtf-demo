@@ -245,9 +245,9 @@ const uploadBox = (side, id, storefront) => {
       ${storefront ? '<small data-upload-filename aria-live="polite">PNG or JPEG</small>' : ''}
     </div>
     ${storefront ? `<div class="preview-upload-controls">
-      <button type="button" class="text-link" data-sample="${side}" aria-label="Use sample artwork for the ${name}">Use sample</button>
+      <button type="button" class="btn btn--secondary" data-sample="${side}" aria-label="Use sample artwork for the ${name}">Use sample</button>
       <label class="btn btn--secondary preview-file">Choose file<input type="file" aria-label="Choose ${name} artwork file" accept="image/png,image/jpeg" data-local-upload="${side}"></label>
-      <button type="button" class="text-link" data-remove-upload="${side}" aria-label="Remove ${name} artwork" hidden>Remove</button>
+      <button type="button" class="btn btn--secondary" data-remove-upload="${side}" aria-label="Remove ${name} artwork" hidden>Remove</button>
     </div>` : ''}
     <input type="hidden" name="properties[${label} upload]">
   </div>`;
@@ -1176,12 +1176,26 @@ try {
     await evaluate(`click('[data-sample="${side}"]')`);
     await wait(`shown('[data-artwork-side="${side}"] [data-artwork-open]')`);
   };
+  const assertUploadButtons = async () => {
+    const controls = await evaluate(`[...document.querySelectorAll(
+      '[data-artwork-placement="front"] :is([data-sample], .preview-file, [data-remove-upload], [data-artwork-open])'
+    )].map((button) => {
+      const { borderTopStyle, borderTopWidth, borderTopColor } = getComputedStyle(button);
+      const { height, left, right } = button.getBoundingClientRect();
+      return { borderTopStyle, borderTopWidth, borderTopColor, height, visible: left >= 0 && right <= innerWidth };
+    })`);
+    assert.equal(controls.length, 4);
+    assert.equal(new Set(controls.map(({ borderTopColor }) => borderTopColor)).size, 1);
+    assert.ok(controls.every(({ borderTopStyle, borderTopWidth, height, visible }) =>
+      borderTopStyle === 'solid' && borderTopWidth === '1px' && height >= 44 && visible));
+  };
   const desktop = { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false };
   const mobile = { width: 390, height: 844, deviceScaleFactor: 1, mobile: true };
   await send('Emulation.setDeviceMetricsOverride', desktop);
   await send('Emulation.setTouchEmulationEnabled', { enabled: false });
   await send('Page.navigate', { url: `${local}/?sleeves=short&visual=1` });
   await wait('document.body?.dataset.fixtureReady === "true" && shown("[data-artwork-side=front] [data-artwork-open]")');
+  await assertUploadButtons();
   assert.deepEqual(await methodOptions(), ['dtf', 'embroidery', 'puff', 'sublimation']);
   assert.equal(await evaluate('shown("[data-artwork-cuffs]")'), false);
   assert.equal(await unit(), money(pricing.frontWithGarmentCents) + ' per shirt');
@@ -1284,6 +1298,7 @@ try {
   await evaluate('click("input[value=Yam]"); set("[data-size=Medium] input", 1); set("[data-size=Large] input", 1)');
   for (const side of ['front', 'back', 'left-sleeve', 'right-sleeve']) {
     await addSampleAndWait(side);
+    if (side === 'front') await assertUploadButtons();
     await open(side);
     const originalSize = await dimensions();
     const frames = () => evaluate(`(() => {

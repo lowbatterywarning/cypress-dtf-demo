@@ -440,6 +440,14 @@
   border-color: var(--colorBtnPrimary);
 }
 
+.preview-upload-controls > .btn,
+.preview-artwork .cypress-artwork__action .btn {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+}
+
 .cypress-local-preview .cypress-artwork__action {
   margin: 0 0 12px;
 }

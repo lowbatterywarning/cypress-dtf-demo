@@ -6,7 +6,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { crc32 } from 'node:zlib';
-import { studioApi } from './cypress-local-preview/studio/server.mjs';
+import { studioApi, isLocalOperator } from './cypress-local-preview/studio/server.mjs';
 
 const work = path.dirname(fileURLToPath(import.meta.url));
 const preview = process.argv.includes('--preview');
@@ -747,6 +747,7 @@ const photoRoutes = new Map(await Promise.all([
   ])
 ]));
 let studioHandler;
+const publicOrigin = process.env.CYPRESS_STUDIO_PUBLIC_ORIGIN;
 if (preview && !process.argv.includes('--legacy')) {
   const catalogs = {};
   for (const style of ['short', 'long']) {
@@ -758,7 +759,7 @@ if (preview && !process.argv.includes('--legacy')) {
     catalogs[model.model] = { ...model, palette: long ? c6014Colors : c1717Colors,
       variants: variants.map(v => ({ ...v, stock: v.a ? 100 : 0 })) };
   }
-  studioHandler = await studioApi(catalogs, process.env.CYPRESS_STUDIO_SETTINGS_DIR || path.join(work, '.studio-settings'));
+  studioHandler = await studioApi(catalogs, process.env.CYPRESS_STUDIO_SETTINGS_DIR || path.join(work, '.studio-settings'), publicOrigin);
   const studioDir = path.join(previewDir, 'studio');
   const shell = ['text/html', await readFile(path.join(studioDir, 'index.html'))];
   for (const route of ['/', '/?sleeves=short', '/?sleeves=long', '/operator', '/operator?sleeves=long']) routes[route] = shell;
@@ -767,6 +768,9 @@ if (preview && !process.argv.includes('--legacy')) {
   }
 }
 const server = http.createServer((req, res) => {
+  const pathname = req.url.split('?')[0];
+  if ((pathname === '/operator' || pathname.startsWith('/operator/') || pathname === '/studio/operator.mjs')
+      && (publicOrigin !== undefined || !isLocalOperator(req))) return res.writeHead(404).end();
   if (studioHandler && req.url.startsWith('/studio-api/')) return studioHandler(req,res);
   const route = routes[req.url] || photoRoutes.get(req.url) || sleeveRoutes.get(req.url) || shortBackRoutes.get(req.url) ||
     (req.url.endsWith('.svg') ? ['image/svg+xml', shirt(req.url)] : null);

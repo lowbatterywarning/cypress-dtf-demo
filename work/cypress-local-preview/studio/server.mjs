@@ -57,23 +57,36 @@ async function body(req) {
   }
   return JSON.parse(Buffer.concat(chunks).toString());
 }
-export async function studioApi(catalogs, directory) {
+export function isLocalOperator(req) {
+  return ['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress)
+    && /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host);
+}
+
+export async function studioApi(catalogs, directory, publicOrigin) {
+  const site = publicOrigin === undefined ? null : new URL(publicOrigin);
+  if (site && (site.protocol !== 'https:' || site.origin !== publicOrigin)) {
+    throw Error('CYPRESS_STUDIO_PUBLIC_ORIGIN must be an exact HTTPS origin.');
+  }
   const settings={};
   for(const [id,catalog] of Object.entries(catalogs)){
+    if (site) { settings[id]=defaults(catalog); continue; }
     try { settings[id]=JSON.parse(await readFile(path.join(directory,id+'.json'),'utf8')); validate(settings[id],catalog); }
     catch(e){if(e.code!=='ENOENT')throw e; settings[id]=defaults(catalog);}
   }
   return async (req,res)=>{
     const send=(status,data)=>res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(data));
-    const [, ,model,action]=req.url.split('/');
+    const [, ,model,action]=req.url.split('?')[0].split('/');
     const catalog=catalogs[model];
     if(!catalog)return send(404,{error:'Unknown product.'});
     try{
       if(req.method==='GET'&&action==='catalog')return send(200,{catalog,config:settings[model]});
-      if(req.method!=='POST'||req.headers.origin!=='http://'+req.headers.host)return send(403,{error:'Open the local product page to make changes.'});
+      if(action==='settings' && (site || !isLocalOperator(req)))return send(404,{error:'Unknown operation.'});
+      const validOrigin = site
+        ? req.headers.origin === site.origin && req.headers.host === site.host
+        : req.headers.origin === 'http://' + req.headers.host;
+      if(req.method!=='POST'||!validOrigin)return send(403,{error:'Open the product page to make changes.'});
       const data=await body(req);
       if(action==='settings'){
-        if(!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress)||!/^((localhost|127\.0\.0\.1)(:\d+)?)$/.test(req.headers.host))return send(403,{error:'Operator settings require a local connection.'});
         validate(data,catalog);
         await mkdir(directory,{recursive:true});
         const dest=path.join(directory,model+'.json'), tmp=dest+'.'+randomUUID();

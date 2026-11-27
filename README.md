@@ -1,5 +1,7 @@
 # Cypress DTF hosted demos
 
+The Docker image sets `CYPRESS_STUDIO_PUBLIC_ORIGIN=https://cypress-demo.zamfara.org` for hosted mode. The proxy must preserve the public Host header. Cart requests require the exact configured HTTPS Origin and Host. Hosted mode uses built-in studio settings and returns 404 for operator pages and settings writes, including on container loopback. Leave this variable unset for local HTTP development. Run `node --test work/test-studio-origin.mjs` to check both modes without contacting the public site.
+
 ## Local Design Studio revision (2026-11-26)
 
 Run `node work/test-cypress-pilot.mjs --preview` with Node 24 or later. Open [C1717](http://127.0.0.1:43171/) or [6014](http://127.0.0.1:43171/?sleeves=long). The default local entry now opens Product Selection. Both shirts start blank. Customize It opens the studio and the Product button returns to the same selections.

@@ -45,7 +45,7 @@ for (const hosted of [true, false]) {
     ]);
     const headers = { host:hosted ? publicHost : new URL(base).host, origin:hosted ? origin : base };
     for (const route of ['/operator','/operator?sleeves=long','/studio/operator.mjs']) {
-      assert.equal((await request(base, route, headers)).status, hosted ? 404 : 200);
+      assert.equal((await request(base, route, headers)).status, 200);
     }
     for (const model of ['C1717','6014']) {
       const api = '/studio-api/' + model;
@@ -63,12 +63,19 @@ for (const hosted of [true, false]) {
       assert.equal((await order({host:headers.host})).status, 403);
       assert.equal((await order({...headers, origin:'https://other.example'})).status, 403);
       if (hosted) {
+        const id='Font'+'a'.repeat(32);
+        const bytes=(await readFile(new URL('./cypress-theme-pilot/assets/Whisper-Regular.ttf',import.meta.url))).toString('base64');
+        assert.equal((await request(base,api+'/fonts',headers,{add:{id,filename:'Whisper.ttf',bytes}})).status,200);
+        assert.equal(JSON.parse((await request(base,'/studio-api/6014/fonts',headers)).body).fonts[0].bytes,bytes);
+        assert.equal((await request(base,api+'/fonts',headers,{remove:id})).status,200);
         assert.equal((await order({...headers, host:'other.example'})).status, 403);
         assert.equal((await order({...headers, origin:'http://'+publicHost})).status, 403);
-        assert.equal((await request(base, api+'/settings', {host:new URL(base).host,origin:base},config)).status,404);
+        assert.equal((await request(base, api+'/settings', {host:new URL(base).host,origin:base},config)).status,403);
       }
+      config.notice = "Public demo artwork notice";
       const saved = await request(base, api+'/settings',headers,config);
-      assert.equal(saved.status, hosted ? 404 : 200, saved.body);
+      assert.equal(saved.status, 200, saved.body);
+      assert.equal(JSON.parse((await request(base,api+"/catalog",headers)).body).config.notice,config.notice);
       if (!hosted) assert.deepEqual(JSON.parse(await readFile(path.join(dir,model+'.json'),'utf8')),config);
     }
   });

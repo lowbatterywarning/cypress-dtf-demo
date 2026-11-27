@@ -13,7 +13,7 @@ async function request(action,data) {
 let noticeTimer;
 function notify(value){message.textContent=value;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>message.textContent='',6500);}
 function modal(html){$('#dialog-body').innerHTML=html;if(!dialog.open)dialog.showModal();}
-const {catalog,config}=await request('catalog').catch(error=>{
+const {catalog,config,hosted}=await request('catalog').catch(error=>{
   app.textContent='Could not load this garment. Refresh the page to retry.';
   app.setAttribute('aria-busy','false');throw error;
 });
@@ -424,12 +424,26 @@ for(const type of ['dragover','dragleave','drop'])app.addEventListener(type,e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('.mock.expanded')?.classList.remove('expanded');});
 try{
-  library=await record('fonts')||{};
+  if(hosted){
+    const shared=await request('fonts');
+    for(const font of shared.fonts){
+      const bytes=Uint8Array.from(atob(font.bytes),c=>c.charCodeAt(0));
+      library[font.id]={id:font.id,filename:font.filename,name:font.filename.slice(0,-4),blob:new Blob([bytes])};
+    }
+    disabledFonts=shared.hiddenFonts;
+  }else{
+    library=await record('fonts')||{};
   disabledFonts=await record('disabled-fonts')||[];
+  }
   if(location.pathname==='/operator'){
-    const {operator}=await import('./operator.mjs');await operator({app,config,catalog,request,library,disabledFonts,esc,notify,model});
+    const {operator}=await import('./operator.mjs');await operator({app,hosted,config,catalog,request,library,disabledFonts,esc,notify,model});
   }else{
     const saved=await record(timeKey);
+    const settingsLink=document.createElement('a');
+    settingsLink.textContent='Studio settings';
+    settingsLink.href='/operator'+(model==='6014'?'?sleeves=long':'');
+    const footer=document.createElement('footer');footer.className='wrap';
+    footer.append(settingsLink);app.after(footer);
     if(saved){d=saved.design;assets=saved.assets;area=saved.area;size=saved.size;page=saved.page==='studio'?'studio':'product';}
     cart=await record('cart')||[];render();
   }

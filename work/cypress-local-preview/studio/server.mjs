@@ -32,6 +32,7 @@ function validate(c,catalog) {
   const amount=n=>Number.isSafeInteger(n)&&n>=0&&n<=100000;
   const nonempty=s=>typeof s==='string'&&!!s.trim();
   const areas=Object.keys(catalog.colors[Object.keys(catalog.colors)[0]]);
+  check(Object.keys(c.limits).every(key=>areas.includes(key)), 'Unknown print area.');
   check(Array.isArray(c.areas)&&c.areas.length&&c.areas.every(a=>areas.includes(a)), 'Choose supported print areas.');
   for(const a of areas) check(Array.isArray(c.limits[a])&&c.limits[a].length===2&&c.limits[a].every((n,i)=>Number.isFinite(n)&&n>0&&n<=defaults(catalog).limits[a][i]),'Print limits must fit the configured garment area: '+a);
   check(c.tiers?.[0]?.min===1&&c.tiers[0].percent===0&&c.tiers.every((t,i)=>Number.isSafeInteger(t.min)&&(!i||t.min>c.tiers[i-1].min)&&Number.isFinite(t.percent)&&t.percent>=0&&t.percent<=100&&(!i||t.percent>=c.tiers[i-1].percent)), 'Check increasing discount tiers starting at 1 / 0%.');
@@ -68,6 +69,8 @@ export async function studioApi(catalogs, directory, publicOrigin) {
     throw Error('CYPRESS_STUDIO_PUBLIC_ORIGIN must be an exact HTTPS origin.');
   }
   const settings={};
+  const fonts = new Map();
+  let hiddenFonts = [];
   for(const [id,catalog] of Object.entries(catalogs)){
     if (site) { settings[id]=defaults(catalog); continue; }
     try { settings[id]=JSON.parse(await readFile(path.join(directory,id+'.json'),'utf8')); validate(settings[id],catalog); }
@@ -79,15 +82,32 @@ export async function studioApi(catalogs, directory, publicOrigin) {
     const catalog=catalogs[model];
     if(!catalog)return send(404,{error:'Unknown product.'});
     try{
-      if(req.method==='GET'&&action==='catalog')return send(200,{catalog,config:settings[model]});
-      if(action==='settings' && (site || !isLocalOperator(req)))return send(404,{error:'Unknown operation.'});
+      if(req.method==='GET'&&action==='catalog')return send(200,{catalog,config:settings[model],hosted:!!site});
+      if(site && action==='fonts' && req.method==='GET')return send(200,{fonts:[...fonts.values()],hiddenFonts});
+      if(action==='settings' && !site && !isLocalOperator(req))return send(404,{error:'Unknown operation.'});
       const validOrigin = site
         ? req.headers.origin === site.origin && req.headers.host === site.host
         : req.headers.origin === 'http://' + req.headers.host;
       if(req.method!=='POST'||!validOrigin)return send(403,{error:'Open the product page to make changes.'});
       const data=await body(req);
+      if(site && action==='fonts'){
+        const {add,remove,hidden}=data;
+        if(add){
+          if(fonts.size>=12 || !/^Font[a-f0-9]{32}$/.test(add.id) || fonts.has(add.id) ||
+             typeof add.filename!=='string' || add.filename.length>150 || !/\.(ttf|otf)$/i.test(add.filename) ||
+             typeof add.bytes!=='string' || add.bytes.length>4000000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(add.bytes))
+            throw Error('Choose a TTF or OTF under 3 MB. The demo supports 12 uploaded fonts.');
+          const signature=Buffer.from(add.bytes.slice(0,8),'base64').readUInt32BE();
+          if(![0x00010000,0x4f54544f].includes(signature))throw Error('Invalid font file.');
+          fonts.set(add.id,{id:add.id,filename:add.filename,bytes:add.bytes});
+        }else if(remove)fonts.delete(remove);
+        else if(Array.isArray(hidden)&&hidden.length<=4&&hidden.every(f=>['Poppins','Georgia','Courier New','Whisper'].includes(f)))hiddenFonts=hidden;
+        else throw Error('Invalid font settings.');
+        return send(200,{ok:true});
+      }
       if(action==='settings'){
         validate(data,catalog);
+        if(site){settings[model]=data;return send(200,{ok:true});}
         await mkdir(directory,{recursive:true});
         const dest=path.join(directory,model+'.json'), tmp=dest+'.'+randomUUID();
         await writeFile(tmp,JSON.stringify(data)); await rename(tmp,dest); settings[model]=data;

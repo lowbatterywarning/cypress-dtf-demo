@@ -770,7 +770,7 @@ if (preview && !process.argv.includes('--legacy')) {
 const server = http.createServer((req, res) => {
   const pathname = req.url.split('?')[0];
   if ((pathname === '/operator' || pathname.startsWith('/operator/') || pathname === '/studio/operator.mjs')
-      && (publicOrigin !== undefined || !isLocalOperator(req))) return res.writeHead(404).end();
+      && publicOrigin === undefined && !isLocalOperator(req)) return res.writeHead(404).end();
   if (studioHandler && req.url.startsWith('/studio-api/')) return studioHandler(req,res);
   const route = routes[req.url] || photoRoutes.get(req.url) || sleeveRoutes.get(req.url) || shortBackRoutes.get(req.url) ||
     (req.url.endsWith('.svg') ? ['image/svg+xml', shirt(req.url)] : null);

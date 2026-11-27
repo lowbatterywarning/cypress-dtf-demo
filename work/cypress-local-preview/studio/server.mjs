@@ -1,4 +1,4 @@
-import { readFile, writeFile, rename, mkdir } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { areaNames, methodNames, quote, approvalText } from './rules.mjs';
@@ -69,8 +69,7 @@ export async function studioApi(catalogs, directory, publicOrigin) {
     throw Error('CYPRESS_STUDIO_PUBLIC_ORIGIN must be an exact HTTPS origin.');
   }
   const settings={};
-  const fonts = new Map();
-  let hiddenFonts = [];
+
   for(const [id,catalog] of Object.entries(catalogs)){
     if (site) { settings[id]=defaults(catalog); continue; }
     try { settings[id]=JSON.parse(await readFile(path.join(directory,id+'.json'),'utf8')); validate(settings[id],catalog); }
@@ -83,39 +82,21 @@ export async function studioApi(catalogs, directory, publicOrigin) {
     if(!catalog)return send(404,{error:'Unknown product.'});
     try{
       if(req.method==='GET'&&action==='catalog')return send(200,{catalog,config:settings[model],hosted:!!site});
-      if(site && action==='fonts' && req.method==='GET')return send(200,{fonts:[...fonts.values()],hiddenFonts});
       if(action==='settings' && !site && !isLocalOperator(req))return send(404,{error:'Unknown operation.'});
       const validOrigin = site
         ? req.headers.origin === site.origin && req.headers.host === site.host
         : req.headers.origin === 'http://' + req.headers.host;
       if(req.method!=='POST'||!validOrigin)return send(403,{error:'Open the product page to make changes.'});
       const data=await body(req);
-      if(site && action==='fonts'){
-        const {add,remove,hidden}=data;
-        if(add){
-          if(fonts.size>=12 || !/^Font[a-f0-9]{32}$/.test(add.id) || fonts.has(add.id) ||
-             typeof add.filename!=='string' || add.filename.length>150 || !/\.(ttf|otf)$/i.test(add.filename) ||
-             typeof add.bytes!=='string' || add.bytes.length>4000000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(add.bytes))
-            throw Error('Choose a TTF or OTF under 3 MB. The demo supports 12 uploaded fonts.');
-          const signature=Buffer.from(add.bytes.slice(0,8),'base64').readUInt32BE();
-          if(![0x00010000,0x4f54544f].includes(signature))throw Error('Invalid font file.');
-          fonts.set(add.id,{id:add.id,filename:add.filename,bytes:add.bytes});
-        }else if(remove)fonts.delete(remove);
-        else if(Array.isArray(hidden)&&hidden.length<=4&&hidden.every(f=>['Poppins','Georgia','Courier New','Whisper'].includes(f)))hiddenFonts=hidden;
-        else throw Error('Invalid font settings.');
-        return send(200,{ok:true});
-      }
       if(action==='settings'){
         validate(data,catalog);
-        if(site){settings[model]=data;return send(200,{ok:true});}
-        await mkdir(directory,{recursive:true});
-        const dest=path.join(directory,model+'.json'), tmp=dest+'.'+randomUUID();
-        await writeFile(tmp,JSON.stringify(data)); await rename(tmp,dest); settings[model]=data;
         return send(200,{ok:true});
       }
       if(action==='order'){
         const {design,approved,files}=data;
-        const q=quote(catalog,settings[model],design);
+        const personal=data.settings ?? settings[model];
+        if(data.settings!=null)validate(personal,catalog);
+        const q=quote(catalog,personal,design);
         if(q.errors.length)throw Error(q.errors[0]);
         if(approved?.revision!==design.revision||approved?.text!==approvalText||!design.id||!Number.isSafeInteger(design.revision))throw Error('Review and approve this design revision.');
         if(q.total!==data.total)throw Error('Pricing changed. Reload and review the order.');

@@ -13,7 +13,7 @@ async function request(action,data) {
 let noticeTimer;
 function notify(value){message.textContent=value;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>message.textContent='',6500);}
 function modal(html){$('#dialog-body').innerHTML=html;if(!dialog.open)dialog.showModal();}
-const {catalog,config,hosted}=await request('catalog').catch(error=>{
+const {catalog,config}=await request('catalog').catch(error=>{
   app.textContent='Could not load this garment. Refresh the page to retry.';
   app.setAttribute('aria-busy','false');throw error;
 });
@@ -294,7 +294,7 @@ async function checkout(){
     lines.push({...line,productId:model,color:d.color,method:d.method,designId:d.id,revision:d.revision,
       approval:approved,discountPercent:q.percent,instructions:d.note,areas});
   }
-  const response=await request('order',{design:d,approved,files:manifest,total:q.total});
+  const response=await request('order',{settings:await record('settings-'+model),design:d,approved,files:manifest,total:q.total});
   const order={...response,model,color:d.color,method:d.method,revision:d.revision,designId:d.id,note:d.note,approval:approved,lines};
   const metadata={...order,lines:lines.map(line=>({...line,areas:line.areas.map(a=>({...a,files:a.files.map(({blob,...f})=>f)}))}))};
   order.metadata=new Blob([JSON.stringify(metadata,null,2)],{type:'application/json'});
@@ -424,19 +424,11 @@ for(const type of ['dragover','dragleave','drop'])app.addEventListener(type,e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('.mock.expanded')?.classList.remove('expanded');});
 try{
-  if(hosted){
-    const shared=await request('fonts');
-    for(const font of shared.fonts){
-      const bytes=Uint8Array.from(atob(font.bytes),c=>c.charCodeAt(0));
-      library[font.id]={id:font.id,filename:font.filename,name:font.filename.slice(0,-4),blob:new Blob([bytes])};
-    }
-    disabledFonts=shared.hiddenFonts;
-  }else{
-    library=await record('fonts')||{};
+  Object.assign(config,await record('settings-'+model));
+  library=await record('fonts')||{};
   disabledFonts=await record('disabled-fonts')||[];
-  }
   if(location.pathname==='/operator'){
-    const {operator}=await import('./operator.mjs');await operator({app,hosted,config,catalog,request,library,disabledFonts,esc,notify,model});
+    const {operator}=await import('./operator.mjs');await operator({app,config,catalog,request,library,disabledFonts,esc,notify,model});
   }else{
     const saved=await record(timeKey);
     const settingsLink=document.createElement('a');

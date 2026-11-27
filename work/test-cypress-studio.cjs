@@ -112,6 +112,13 @@ async function main(){
         await admin.locator('[name=guidance]').fill('Local studio requirement');
         await admin.locator('[name=stock]').fill('{"Pepper":{"Medium":0}}');
         await admin.getByRole('button',{name:'Save garment settings'}).click();await admin.getByText('Garment settings saved.').waitFor();
+        const otherVisitor=await browser.newContext();
+        try{
+          const other=await otherVisitor.newPage();
+          await other.goto(origin+'/operator');
+          assert.notEqual(await other.locator('[name=guidance]').inputValue(),'Local studio requirement');
+          assert.equal(await other.getByRole('button',{name:'Remove font'}).count(),0);
+        }finally{await otherVisitor.close();}
         await page.goto(origin); // saved Medium image draft
         await page.getByText('Local studio requirement',{exact:true}).waitFor().catch(async error=>{
           const state=await page.evaluate(async()=>({text:document.querySelector('main').innerText.slice(0,1800),config:(await (await fetch('/studio-api/C1717/catalog')).json()).config.methods.dtf.guidance,status:document.querySelector('#message').textContent}));

@@ -207,7 +207,7 @@ module.exports = async ({ browser, url, profile, errors }) => {
 async function checkCurrency({ browser, profile, errors }) {
   const pricingFile = path.join(profile, 'review-eur-pricing.json');
   await writeFile(pricingFile, JSON.stringify({ currency: 'EUR' }));
-  const server = spawn(process.execPath, [path.join(__dirname, 'test-cypress-pilot.mjs'), '--preview'], {
+  const server = spawn(process.execPath, [path.join(__dirname, 'test-cypress-pilot.mjs'), '--preview', '--legacy'], {
     env: { ...process.env, CYPRESS_PREVIEW_PORT: '0', CYPRESS_DEMO_PRICING_FILE: pricingFile },
     windowsHide: true, stdio: ['ignore', 'pipe', 'inherit']
   });

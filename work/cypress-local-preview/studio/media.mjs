@@ -1,0 +1,153 @@
+import {bounds,limits} from './rules.mjs';
+
+export function database() {
+  return new Promise((resolve,reject)=>{
+    const request=indexedDB.open('cypress-design-studio',1);
+    request.onupgradeneeded=()=>request.result.createObjectStore('records');
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error);
+  });
+}
+export async function record(key, value, append=false) {
+  const db=await database();
+  try {
+    return await new Promise((resolve,reject)=>{
+      const tx=db.transaction('records',value===undefined?'readonly':'readwrite');
+      const store=tx.objectStore('records');
+      const request=append||value===undefined?store.get(key):store.put(value,key);
+      let items;
+      if(append)request.onsuccess=()=>{items=[...(request.result||[]),value];store.put(items,key);};
+      tx.oncomplete=()=>resolve(append?items:request.result);
+      tx.onabort=()=>reject(tx.error||Error('Could not access local storage.'));
+    });
+  } finally {db.close();}
+}
+export const canvas=(w,h)=>{
+  const c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(w)); c.height=Math.max(1,Math.round(h)); return c;
+};
+export const blobOf=c=>new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('Image export failed.')),'image/png'));
+const images=new Map(), urls=new WeakMap(), fonts=new Map();
+export function url(blob){
+  if(!urls.has(blob))urls.set(blob,URL.createObjectURL(blob));
+  return urls.get(blob);
+}
+export function image(src) {
+  if(!images.has(src)){
+    const img=new Image(); img.src=src;
+    images.set(src,img.decode().then(()=>img).catch(()=>{images.delete(src);throw Error('Could not read the image. Choose a PNG or JPEG.');}));
+  }
+  return images.get(src);
+}
+export async function loadFont(asset) {
+  if(!fonts.has(asset.id)){
+    const face=new FontFace(asset.id,'url('+url(asset.blob)+')');
+    fonts.set(asset.id,face.load().then(loaded=>document.fonts.add(loaded)).catch(e=>{fonts.delete(asset.id);throw e;}));
+  }
+  await fonts.get(asset.id);
+}
+export const builtins={'Poppins':'Poppins', 'Georgia':'Georgia', 'Courier New':'Courier New', 'Whisper':'Whisper'};
+export async function frame(catalog,config,design,size,area) {
+  const view=catalog.colors[design.color][area], photo=await image(view.image);
+  const width=800, height=width*photo.naturalHeight/photo.naturalWidth;
+  const garment=catalog.sizes[size];
+  const inch=width/(view.photoWidthIn ? view.photoWidthIn*(garment.sleevePreviewScale||1) : garment.chestIn/view.chestFraction);
+  const limit=limits(catalog,config,size,area);
+  const centerX=view.centerX??view.fabric.reduce((sum,p)=>sum+p[0],0)/view.fabric.length;
+  const centerY=view.collarY!=null ? (view.collarY*height+(3+limit.h/2)*inch)/height : (Math.min(...view.fabric.map(p=>p[1]))+Math.max(...view.fabric.map(p=>p[1])))/2;
+  return {photo,width,height,inch,x:width*centerX,y:height*centerY,limit};
+}
+export async function drawLayer(ctx,l,assets) {
+  const bitmap=l.type==='image'?await image(url(assets[l.processed||l.asset].blob)):null;
+  if(!bitmap){
+    if(assets[l.font]) await loadFont(assets[l.font]);
+    else if(['Poppins','Whisper'].includes(l.font)) await document.fonts.load('100px "'+l.font+'"');
+  }
+  ctx.save(); ctx.translate(l.x,l.y); ctx.rotate(l.rotation*Math.PI/180);
+  if(bitmap)ctx.drawImage(bitmap,-l.w/2,-l.h/2,l.w,l.h);
+  else{
+    const lines=l.text.split('\n');
+    ctx.font='100px "'+l.font+'"'; ctx.textBaseline='alphabetic'; ctx.fillStyle=l.color;
+    const width=Math.max(1,...lines.map(t=>ctx.measureText(t).width));
+    // Use the same font metrics and line box in the editor, proof and print.
+    const metric=ctx.measureText('Mg');
+    const ascent=metric.fontBoundingBoxAscent||100, descent=metric.fontBoundingBoxDescent||25;
+    const lineHeight=ascent+descent;
+    const scale=Math.min(l.w/width,l.h/(lineHeight*lines.length));
+    ctx.textAlign=l.align;
+    ctx.scale(scale,scale);
+    const anchor=l.align==='center'?0:(l.align==='left'?-1:1)*l.w/(2*scale);
+    lines.forEach((line,i)=>ctx.fillText(line,anchor,(i-lines.length/2)*lineHeight+ascent));
+  }
+  ctx.restore();
+}
+export async function proof(frame,layers,assets) {
+  const c=canvas(frame.width,frame.height), ctx=c.getContext('2d');
+  ctx.drawImage(frame.photo,0,0,c.width,c.height);
+  ctx.translate(frame.x,frame.y);ctx.scale(frame.inch,frame.inch);
+  for(const l of layers)await drawLayer(ctx,l,assets);
+  return c;
+}
+export async function production(layers,assets) {
+  const b=bounds(layers);
+  const c=canvas(b.w*300,b.h*300), ctx=c.getContext('2d');
+  ctx.scale(300,300); ctx.translate(-b.left,-b.top);
+  for(const l of layers) await drawLayer(ctx,l,assets);
+  return setPngDensity(await blobOf(c),300);
+}
+// Replace only the edge-connected, nearly uniform background. Enclosed details survive.
+export async function removeBackground(blob) {
+  const img=await image(url(blob));
+  const w=img.naturalWidth,h=img.naturalHeight,c=canvas(w,h),ctx=c.getContext('2d');
+  ctx.drawImage(img,0,0);
+  const pixels=ctx.getImageData(0,0,w,h), d=pixels.data;
+  const corners=[0,w-1,(h-1)*w,h*w-1].map(i=>Array.from(d.slice(i*4,i*4+4)));
+  const close=(a,b)=>a.every((n,i)=>Math.abs(n-b[i])<=22);
+  const bg=corners.map(value=>({value,count:corners.filter(other=>close(value,other)).length})).sort((a,b)=>b.count-a.count)[0];
+  if(bg.value[3]===0 || bg.count<2)throw Error('No consistent edge background found. Use a transparent PNG.');
+  const seen=new Uint8Array(w*h), queue=new Uint32Array(w*h); let head=0,tail=0;
+  function add(i){
+    if(seen[i])return;
+    seen[i]=1;
+    const j=i*4;
+    if(!bg.value.every((v,k)=>Math.abs(d[j+k]-v)<=22))return;
+    d[j+3]=0;queue[tail++]=i;
+  }
+  for(let x=0;x<w;x++){add(x);add((h-1)*w+x);}
+  for(let y=0;y<h;y++){add(y*w);add((y+1)*w-1);}
+  while(head<tail){
+    const i=queue[head++];
+    if(i%w)add(i-1);if(i%w<w-1)add(i+1);if(i>=w)add(i-w);if(i+w<w*h)add(i+w);
+  }
+  if(tail===w*h)throw Error('The whole image matches the background. Keep the original or upload another image.');
+  ctx.putImageData(pixels,0,0);return blobOf(c);
+}
+  async function setPngDensity(blob, dpi) {
+    // Canvas supplies its own density. Replace pHYs, or insert it after IHDR.
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const view = new DataView(bytes.buffer);
+    const density = new Uint8Array(21);
+    const header = new DataView(density.buffer);
+    header.setUint32(0, 9);
+    density.set([112, 72, 89, 115], 4); // pHYs
+    const pixelsPerMeter = Math.round(dpi / .0254);
+    header.setUint32(8, pixelsPerMeter);
+    header.setUint32(12, pixelsPerMeter);
+    density[16] = 1;
+    let crc = 0xffffffff;
+    for (const byte of density.subarray(4, 17)) {
+      crc ^= byte;
+      for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+    }
+    header.setUint32(17, crc ^ 0xffffffff);
+    for (let offset = 33; offset + 12 <= bytes.length;) {
+      const end = offset + view.getUint32(offset) + 12;
+      const type = view.getUint32(offset + 4);
+      if (type === 0x70485973) {
+        return new Blob([bytes.subarray(0, offset), density, bytes.subarray(end)], { type: 'image/png' });
+      }
+      if (type === 0x49444154) break; // IDAT
+      offset = end;
+    }
+    return new Blob([bytes.subarray(0, 33), density, bytes.subarray(33)], { type: 'image/png' });
+  }

@@ -6,6 +6,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { crc32 } from 'node:zlib';
+import { studioApi } from './cypress-local-preview/studio/server.mjs';
 
 const work = path.dirname(fileURLToPath(import.meta.url));
 const preview = process.argv.includes('--preview');
@@ -225,7 +226,7 @@ const c1717Colors = c1717Swatches.filter(([name]) => previewColors[name]).map(([
   name, hex, src: previewColors[name].front.image
 }));
 const c6014Colors = c6014.colors.map(({ name, hex, photo }) => ({
-  name, hex, src: photo ? `/photos/6014/${photo}` : c6014Torso.get(name).front.image
+  name, hex, src: name === 'Watermelon' || !photo ? c6014Torso.get(name).front.image : `/photos/6014/${photo}`
 }));
 const previewHeader = `<header class="preview-header">
   <div class="preview-header-inner">
@@ -745,7 +746,28 @@ const photoRoutes = new Map(await Promise.all([
     `/photos/6014/torso/${photo}`, ['image/jpeg', await readFile(path.join(c6014PhotoDirectory, 'torso', photo))]
   ])
 ]));
+let studioHandler;
+if (preview && !process.argv.includes('--legacy')) {
+  const catalogs = {};
+  for (const style of ['short', 'long']) {
+    const long = style === 'long';
+    const short = { ...config, colors: previewColors, sizes: { ...config.sizes,
+      '3XL': { chestIn: 27.75, lengthIn: 32.5, sleevePreviewScale: 1.12 } } };
+    const model = visualConfig(sleeveConfig(style, long ? c6014Config : short), style, pricing);
+    const variants = long ? c6014.variants : shortVariants(short.colors, true);
+    catalogs[model.model] = { ...model, palette: long ? c6014Colors : c1717Colors,
+      variants: variants.map(v => ({ ...v, stock: v.a ? 100 : 0 })) };
+  }
+  studioHandler = await studioApi(catalogs, process.env.CYPRESS_STUDIO_SETTINGS_DIR || path.join(work, '.studio-settings'));
+  const studioDir = path.join(previewDir, 'studio');
+  const shell = ['text/html', await readFile(path.join(studioDir, 'index.html'))];
+  for (const route of ['/', '/?sleeves=short', '/?sleeves=long', '/operator', '/operator?sleeves=long']) routes[route] = shell;
+  for (const name of ['app.mjs','media.mjs','rules.mjs','operator.mjs','studio.css']) {
+    routes['/studio/'+name] = [name.endsWith('.css') ? 'text/css' : 'text/javascript', await readFile(path.join(studioDir,name))];
+  }
+}
 const server = http.createServer((req, res) => {
+  if (studioHandler && req.url.startsWith('/studio-api/')) return studioHandler(req,res);
   const route = routes[req.url] || photoRoutes.get(req.url) || sleeveRoutes.get(req.url) || shortBackRoutes.get(req.url) ||
     (req.url.endsWith('.svg') ? ['image/svg+xml', shirt(req.url)] : null);
   if (!route) return res.writeHead(404).end();
@@ -807,7 +829,15 @@ try {
     if (response.exceptionDetails) throw Error(response.exceptionDetails.exception?.description || response.exceptionDetails.text);
     return response.result.value;
   };
-  const wait = (expression) => until(() => evaluate(expression), expression);
+  const wait = (expression) => until(() => evaluate(expression), expression).catch(async error => {
+    const status = await evaluate(`(() => {
+      const editor = document.querySelector('cypress-artwork-editor');
+      return { side: editor?.session?.side, saving: editor?.saving,
+        message: editor?.querySelector('[data-artwork-message]')?.textContent,
+        applyDisabled: editor?.querySelector('[data-artwork-apply]')?.disabled };
+    })()`);
+    throw new Error(error.message + '. Editor status: ' + JSON.stringify(status));
+  });
   const screenshot = async (name) => {
     const { data } = await send('Page.captureScreenshot', { format: 'png' });
     await writeFile(path.join(work, name), Buffer.from(data, 'base64'));

@@ -16,7 +16,7 @@ async function until(read, label) {
 }
 
 (async () => {
-  const server = spawn(process.execPath, [path.join(__dirname, 'test-cypress-pilot.mjs'), '--preview'], {
+  const server = spawn(process.execPath, [path.join(__dirname, 'test-cypress-pilot.mjs'), '--preview', '--legacy'], {
     env: { ...process.env, CYPRESS_PREVIEW_PORT: '0' }, windowsHide: true, stdio: ['ignore', 'pipe', 'inherit']
   });
   let serverOutput = '';

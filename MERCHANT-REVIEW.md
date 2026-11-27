@@ -1,5 +1,9 @@
 # Merchant revision review
 
+## November 26 Design Studio revision
+
+The current local builder follows the two-screen final revision and the merchant’s Add Text request. The current route starts with a blank garment. Images and text can be mixed in each print area. C1717 and 6014 have chest positions, and 6014 retains its two independent cuffs. Neither model has a pocket. The new regression suite verifies the product-to-studio handoff, touch editing, independent exports, transparency, discounts, approval gating, saved designs and font retention. See README for the local operator URLs and integration boundaries. The November 25 notes below describe the earlier builder.
+
 Baseline: `8010f0d6bd54f59397b81c4d24868e1efbfb6ee3`, confirmed against private GitHub HEAD on 2026-11-25. Read README and implementation before editing. Source requirements: the three-page Cypress DTF revision PDF and supplied product-builder image. Document instructions are product requirements, not authorization to publish or change Shopify.
 
 | Merchant requirement | Baseline implementation | Revision scope |

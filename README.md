@@ -1,12 +1,26 @@
 # Cypress DTF hosted demos
 
-## Local merchant revision (2026-11-25)
+## Local Design Studio revision (2026-11-26)
+
+Run `node work/test-cypress-pilot.mjs --preview` with Node 24 or later. Open [C1717](http://127.0.0.1:43171/) or [6014](http://127.0.0.1:43171/?sleeves=long). The default local entry now opens Product Selection. Both shirts start blank. Customize It opens the studio and the Product button returns to the same selections.
+
+Add PNG/JPEG images or editable text to any supported area. The dotted boundary and corner handles appear only in the editor. Dimensions and offsets use inches. Width and height start linked. Automatic background removal targets a uniform edge-connected background and requires approval. Zoom, area selection and preview size do not change the artwork. Individual size layouts branch from the shared design. A newly ordered size without an existing layout inherits the displayed layout.
+
+Save Design stores one editable draft per product on this browser and origin, including source artwork, approved background edits and custom fonts. Cart files are also stored locally. Each ordered size has a garment proof for each decorated area. DTF also includes transparent 300 DPI production PNGs. The order details download records variant IDs, placements, dimensions, revision, approval, quantities and discounts.
+
+Open [C1717 operator settings](http://127.0.0.1:43171/operator) or [6014 operator settings](http://127.0.0.1:43171/operator?sleeves=long) to manage method restrictions, examples and descriptions, charges in whole cents, stock overrides, size limits, discounts and quality thresholds. Garment changes are saved on the loopback preview server under `work/.studio-settings/`. Set `CYPRESS_STUDIO_SETTINGS_DIR` to choose another directory. Font uploads accept TTF and OTF and apply to both shirts in the same browser. Refresh the shopper tab after editing settings.
+
+The local server rechecks variant stock, method eligibility, geometry, file manifest, approval revision and price when adding to cart. Inventory uses fixture values. Front DTF starts at $15 for standard sizes using the supplied sample rates. Production pricing, garment calibration, external storage and Shopify cart/checkout integration still need merchant integration. Human model imagery, PDF/SVG input and machine-ready files for non-DTF methods are deferred.
+
+Run `node work/test-cypress-studio.cjs` with Playwright available to Node. It covers the current entry point at 1440, 390 and 360 pixels. The older pilot and merchant suites below use the previous fixtures. Start the previous interactive builder with `node work/test-cypress-pilot.mjs --preview --legacy`.
+
+## Previous merchant revision (2026-11-25)
 
 This checkout includes the merchant revision described in `MERCHANT-REVIEW.md`, based on GitHub `main` at `8010f0d`. The revision has **not been deployed** to the hosted demo or Shopify. The live Shopify theme has not been changed.
 
 Run the local demo with Node 24 or later:
 
-    node work/test-cypress-pilot.mjs --preview
+    node work/test-cypress-pilot.mjs --preview --legacy
 
 Open `http://127.0.0.1:43171/` for C1717 and `http://127.0.0.1:43171/?sleeves=long` for 6014. Set `CYPRESS_PREVIEW_PORT` to use a different port.
 

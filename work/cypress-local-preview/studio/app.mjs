@@ -1,0 +1,439 @@
+import {areaNames, methodNames, reason, layersFor, approvalText, sizeLabel, colorLabel, bounds, extent, limits, fits, quality, quote, stockFor} from './rules.mjs';
+import {url, image, record, builtins, frame, proof, production, blobOf, removeBackground} from './media.mjs';
+
+const $=s=>document.querySelector(s);
+const app=$('#app'), dialog=$('#dialog'), message=$('#message');
+const model=new URLSearchParams(location.search).get('sleeves')==='long'?'6014':'C1717';
+const api='/studio-api/'+model+'/';
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function request(action,data) {
+  const res=await fetch(api+action,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{});
+  const body=await res.json();if(!res.ok)throw Error(body.error);return body;
+}
+let noticeTimer;
+function notify(value){message.textContent=value;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>message.textContent='',6500);}
+function modal(html){$('#dialog-body').innerHTML=html;if(!dialog.open)dialog.showModal();}
+const {catalog,config}=await request('catalog').catch(error=>{
+  app.textContent='Could not load this garment. Refresh the page to retry.';
+  app.setAttribute('aria-busy','false');throw error;
+});
+const sizes=Object.keys(catalog.sizes);
+const money=cents=>new Intl.NumberFormat('en-US',{style:'currency',currency:catalog.currency}).format(cents/100);
+const btn=(label,act,attrs='')=>`<button type="button" data-act="${act}" ${attrs}>${label}</button>`;
+const options=(items,current,display=v=>v)=>items.map(v=>`<option value="${esc(v)}" ${v===current?'selected':''}>${esc(display(v))}</option>`).join('');
+let library={}, disabledFonts=[], assets={}, page='product', size=sizes.includes('Medium')?'Medium':sizes[0], area=config.areas[0], selected=null, allColors=false, zoom=1;
+let d={id:crypto.randomUUID(),revision:1,color:model==='6014'?catalog.palette[0].name:'Pepper',method:'dtf',shared:true,areas:{},perSize:{},qty:{},note:''};
+let approved=null, cart=[], busy=false, past=[], future=[], frameNow=null, paintId=0, gesture=null;
+const composition=()=>layersFor(d,size), layers=()=>composition()[area]||[], layer=()=>layers().find(l=>l.id===selected);
+const timeKey='design-'+model;
+const fullTitle=model==='6014'?'Heavyweight Long Sleeve T-Shirt':'Adult Heavyweight T-Shirt';
+function liveAreas(){return config.areas.filter(a=>catalog.colors[d.color][a]);}
+function currentMethod(){return config.methods[d.method];}
+function snapshot(){return structuredClone(d);}
+function remember(){past.push(snapshot());if(past.length>35)past.shift();future=[];}
+function changed(){d.revision++;approved=null;}
+function edit(fn){remember();fn();changed();render();}
+function mutateLayers(fn){
+  if(!d.shared&&!d.perSize[size])d.perSize[size]=structuredClone(d.areas);
+  const comp=composition();comp[area]??=[];fn(comp[area]);
+}
+function reconcile(){
+  if(!liveAreas().includes(area))area=liveAreas()[0];
+  if(!layers().some(l=>l.id===selected))selected=layers().at(-1)?.id??null;
+}
+function picker(){
+  const colors=catalog.palette.filter((c,i)=>allColors||i<10||c.name===d.color);
+  return `<div><b>Garment Color</b> · <span data-current-color>${esc(colorLabel(d.color))}</span><div class="swatches">${colors.map(c=>btn(`<i style="--swatch:${esc(c.hex)}"></i>`,'color',`class="swatch" data-value="${esc(c.name)}" title="${esc(colorLabel(c.name))}" aria-label="${esc(colorLabel(c.name))}" aria-pressed="${c.name===d.color}"`)).join('')}</div>${btn(allColors?'Show fewer colors':'Show all colors','colors','class="link"')}</div>`;
+}
+function methodButtons(){
+  return `<section class="card"><h2>Choose Print Method</h2><div class="method-grid">${Object.entries(methodNames).map(([id,name])=>{
+    const why=reason(config,id,d.color);
+    return `<div class="method">${btn(name,'method',`data-value="${id}" aria-pressed="${id===d.method}" ${why?'disabled':''}`)}${btn('i','info',`class="info" aria-label="About ${name}" data-value="${id}"`)}${why?`<small>${esc(why)}</small>`:''}</div>`;
+  }).join('')}</div></section>`;
+}
+function quantities(){
+  return `<section class="card"><div class="title" style="margin:0 0 8px"><h2>Sizes &amp; Quantities</h2>${btn('Size chart','chart','class="link"')}</div><div class="quantities">${sizes.map(s=>{
+    const stock=stockFor(config,catalog.variants.find(v=>v.o[0]===d.color&&v.o[1]===s));
+    const qty=d.qty[s]||0;
+    return `<div class="quantity"><b>${esc(sizeLabel(s))}</b><div class="stepper">${btn('−','qty',`data-size="${s}" data-value="-1" aria-label="Decrease ${s}" ${qty?'':'disabled'}`)}<input aria-label="${s} quantity" type="number" min="0" max="${stock}" step="1" inputmode="numeric" data-qty="${s}" value="${qty}" ${stock||qty?'':'disabled'}>${btn('+','qty',`data-size="${s}" data-value="1" aria-label="Increase ${s}" ${qty>=stock?'disabled':''}`)}</div>${stock?'':'<small>Out of stock</small>'}${qty>stock?`<small class="warning">Only ${stock} available</small>`:''}</div>`;
+  }).join('')}</div></section>`;
+}
+function discounts(q){
+  const next=config.tiers.find(t=>t.min>q.quantity);
+  return `<section class="card"><h2>Bulk Order Discounts</h2><div class="tiers">${config.tiers.map((t,i)=>`<div class="tier ${q.quantity>=t.min&&(!config.tiers[i+1]||q.quantity<config.tiers[i+1].min)?'active':''}"><b>${t.min}${config.tiers[i+1]?'–'+(config.tiers[i+1].min-1):'+'} PCS</b>${t.percent?t.percent+'% OFF':'No discount'}</div>`).join('')}</div><p class="hint">${next&&next.percent?`Add ${next.min-q.quantity} more ${next.min-q.quantity===1?'item':'items'} to unlock ${next.percent}% OFF!`:q.quantity?'Highest discount reached.':'Select your quantities.'}</p></section>`;
+}
+function summary(q){
+  const values=[['Total Quantity',q.quantity+' PCS'],['Garments',money(q.garments)],['Print Charges',money(q.print)],['Additional Print Charges',money(q.additional)],['Size Surcharges',money(q.surcharge)],['Subtotal',money(q.subtotal)],[`Bulk Discount (${q.percent}%)`,'−'+money(q.savings)],['Total Savings',money(q.savings)],['Average Price Per Shirt',money(q.quantity?q.total/q.quantity:0)]];
+  return `<div data-summary><dl class="summary">${values.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><div class="total"><b>Order Total</b><b data-total>${money(q.total)}</b></div><small>Before tax</small></div>`;
+}
+function product(q){
+  const color=catalog.palette.find(c=>c.name===d.color);
+  return `<div class="title"><div><small>Comfort Colors · ${model}</small><h1>${fullTitle}</h1></div><a href="${model==='6014'?'/':'/?sleeves=long'}">${model==='6014'?'Short sleeve':'Long sleeve'} shirt</a></div><div class="product"><div class="stack"><div class="gallery"><div class="rail" aria-label="Color gallery">${catalog.palette.map(c=>btn(`<img src="${esc(c.src)}" alt="" loading="lazy">`,'color',`class="thumb" data-value="${esc(c.name)}" aria-label="Show ${esc(colorLabel(c.name))}" aria-pressed="${c.name===d.color}"`)).join('')}</div><figure class="photo"><img src="${esc(color.src)}" alt="${esc(colorLabel(color.name))} ${fullTitle}"><figcaption>${esc(colorLabel(color.name))} · Front</figcaption></figure></div>${methodButtons()}</div><div class="stack"><section class="card"><p>Garment-dyed cotton · Unisex</p>${picker()}</section>${quantities()}${discounts(q)}<div class="card">${summary(q)}${btn('Customize It →','customize','class="primary wide"')}</div></div></div>`;
+}
+const numeric=(label,key,value,attrs='')=>`<label class="field">${label}<input type="number" data-field="${key}" value="${Number(value.toFixed(3))}" step="0.01" ${attrs}></label>`;
+function availableFonts(){
+  return {...Object.fromEntries(Object.entries(builtins).filter(([name])=>!disabledFonts.includes(name))),
+    ...Object.fromEntries(Object.values(library).map(a=>[a.id,a.name]))};
+}
+function editorControls(l){
+  if(!l)return '';
+  const text=l.type==='text',fontList=availableFonts();
+  if(text&&!fontList[l.font])fontList[l.font]=assets[l.font]?.name||l.font;
+  return `<div class="controls">${text?`<label class="field">Your text<textarea rows="2" data-field="text">${esc(l.text)}</textarea></label><div class="fields"><label class="field">Font<select data-field="font">${options(Object.keys(fontList),l.font,k=>fontList[k])}</select></label><label class="field">Color<input type="color" data-field="color" value="${esc(l.color)}"></label><label class="field">Alignment<select data-field="align">${options(['left','center','right'],l.align)}</select></label></div>`:`<p data-quality>${esc(quality(l,currentMethod()))}</p><div class="buttons"><label class="file">Replace Design<input type="file" data-file="replace" accept="image/png,image/jpeg"></label>${btn('Remove Background','background')}${l.processed?btn('Restore Original','restore'):''}</div>`}
+  <div class="fields">${numeric('Width (in)','w',l.w,'min=".01"')}${numeric('Height (in)','h',l.h,'min=".01"')}${numeric('Horizontal (in)','x',l.x)}${numeric('Vertical (in)','y',l.y)}${numeric('Rotation (°)','rotation',l.rotation)}</div>
+  <label class="check"><input data-field="lock" type="checkbox" ${l.lock?'checked':''}>Lock aspect ratio</label>
+  <div class="buttons">${btn('Center Design','center')}${btn('Reset Placement','reset')}${btn('Duplicate','duplicate')}${btn('Delete','delete')}</div></div>`;
+}
+const positions={front:['Full Front','Left Chest','Right Chest','Center Chest'],back:['Full Back','Upper Back','Back Neck']};
+function studio(q){
+  const l=layer(), method=currentMethod();
+  return `<div class="title"><div><small>${model} · ${esc(colorLabel(d.color))}</small><h1>Design Studio</h1></div><div class="buttons">${btn('← Product','back')}${btn('Save Design','save')}</div></div>
+  <div class="studio"><nav class="areas" aria-label="Print areas">${liveAreas().map(a=>btn(`<img src="${esc(catalog.colors[d.color][a].image)}" alt="">${areaNames[a]}${composition()[a]?.length?' ✓':''}`,'area',`class="area" data-value="${a}" aria-pressed="${a===area}"`)).join('')}</nav>
+  <figure class="mock card"><div class="viewport"><div class="stage"><canvas aria-label="Garment design"></canvas></div></div><div class="buttons">${btn('−','zoomOut','aria-label="Zoom out"')}<span id="zoom-level">${Math.round(zoom*100)}%</span>${btn('+','zoomIn','aria-label="Zoom in"')}${btn('Full Screen','fullscreen')}${btn('Undo','undo',past.length?'':'disabled')}${btn('Redo','redo',future.length?'':'disabled')}</div><figcaption>${esc(config.disclaimer)}</figcaption></figure>
+  <div class="stack"><section class="card controls">${picker()}<div class="row"><b>${methodNames[d.method]}</b>${btn('i','info',`class="info" aria-label="About ${methodNames[d.method]}" data-value="${d.method}"`)}</div>
+  <label class="field">Preview Size<select id="size">${options(sizes,size,sizeLabel)}</select></label><label class="check"><input id="shared" type="checkbox" ${d.shared?'checked':''}>Apply Design to All Sizes</label>
+  ${positions[area]?`<label class="field">Print Position<select id="position" ${!l?'disabled':''}>${options([...positions[area],'Custom'],l?.position||positions[area][0])}</select></label>`:`<p>Print Position · ${areaNames[area]}</p>`}</section>
+  <section class="card artwork"><h2>Your Artwork</h2><div class="drop" id="drop">Drag &amp; drop PNG or JPG<br><label class="file">Browse Files<input type="file" data-file="add" multiple accept="image/png,image/jpeg"></label></div>${btn('Add Text','text')}
+  <h3>Artwork Requirements</h3><small>${esc(method.guidance)}</small><small>${esc(config.guidelines)}</small>${btn('View Full Artwork Guidelines','guidelines','class="link"')}<details open><summary>Important Artwork Notice</summary><small>${esc(config.notice)}</small></details>
+  ${layers().length?`<h3>Layers</h3><div class="layers">${layers().map((o,i)=>btn((o.type==='image'?`<img src="${url(assets[o.processed||o.asset].blob)}" alt=""> `:'')+esc(o.type==='image'?assets[o.asset].name:o.text||'Text') ,'select',`data-value="${o.id}" aria-label="Select layer ${i+1}" aria-pressed="${o.id===selected}"`)).join('')}</div>`:''}
+  ${editorControls(l)}</section></div></div><div class="bottom-grid">${discounts(q)}${quantities()}</div>
+  <section class="card order"><h2>Order Summary</h2>${summary(q)}<details><summary>Additional Instructions</summary><textarea id="note" placeholder="Add any special instructions for your order.">${esc(d.note)}</textarea></details><p class="warning" id="errors">${esc(q.errors.join('\n'))}</p><label class="check"><input type="checkbox" id="approve" ${approved?'checked':''} ${q.errors.length?'disabled':''}>${approvalText}</label>
+  ${btn('Add to Cart — '+money(q.total),'cart',`class="primary wide" ${!approved||q.errors.length?'disabled':''}`)}</section>`;
+}
+function render(){
+  reconcile(); const q=quote(catalog,config,d), oldRail=$('.rail')?.scrollTop||0;
+  const railX=$('.areas')?.scrollLeft||0;const expand=$('.mock')?.classList.contains('expanded');
+  $('#steps').innerHTML=page==='cart'?'Cart':`<${page==='product'?'strong':'span'}>Product</${page==='product'?'strong':'span'}> &nbsp; / &nbsp; <${page==='studio'?'strong':'span'}>Design Studio</${page==='studio'?'strong':'span'}>${cart.length?' &nbsp; / &nbsp; <button class="link" id="open-cart">Cart</button>':''}`;
+  if($('#open-cart'))$('#open-cart').onclick=()=>{if(!busy)navigate('cart');};
+  app.innerHTML=page==='product'?product(q):page==='studio'?studio(q):cartPage();
+  app.setAttribute('aria-busy','false');app.inert=busy;
+  if($('.rail'))$('.rail').scrollTop=oldRail;
+  if($('.areas'))$('.areas').scrollLeft=railX;
+  if(page==='studio'){if(expand)$('.mock').classList.add('expanded');paint().catch(e=>notify(e.message));}
+}
+
+function overlay(stage,f){
+  stage.querySelectorAll('.boundary,.selected-box,.guide').forEach(el=>el.remove());
+  const rect=(className,x,y,w,h)=>{
+    const el=document.createElement('div');el.className=className;
+    Object.assign(el.style,{left:100*(f.x+(x-w/2)*f.inch)/f.width+'%',top:100*(f.y+(y-h/2)*f.inch)/f.height+'%',width:100*w*f.inch/f.width+'%',height:100*h*f.inch/f.height+'%'});
+    stage.append(el);return el;
+  };
+  rect('boundary',0,0,f.limit.w,f.limit.h);
+  const l=layer();stage.classList.toggle('editing',!!l);
+  if(!l)return;
+  const box=rect('selected-box',l.x,l.y,l.w,l.h);
+  box.style.transform='rotate('+l.rotation+'deg)';
+  if(!fits(l,f.limit))box.style.borderColor='#b64123';
+  for(const [x,y] of [[-1,-1],[-1,1],[1,-1],[1,1]]){
+    const el=document.createElement('span');el.className='handle';el.dataset.corner=x+','+y;
+    el.style.cssText=`left:${x<0?0:100}%;top:${y<0?0:100}%;transform:translate(-50%,-50%);cursor:${x===y?'nwse':'nesw'}-resize`;
+    box.append(el);
+  }
+  if(gesture&&Math.abs(l.x)<.001){const line=rect('guide v',0,0,0,f.limit.h);line.style.height=100*f.limit.h*f.inch/f.height+'%';}
+  if(gesture&&Math.abs(l.y)<.001)rect('guide h',0,0,f.limit.w,0);
+}
+async function paint(){
+  const token=++paintId,stage=$('.stage');
+  if(!stage)return;
+  const f=await frame(catalog,config,d,size,area), c=await proof(f,structuredClone(layers()),assets);
+  if(token!==paintId||!stage.isConnected)return;
+  frameNow=f;
+  stage.style.width=`${zoom*100}%`;
+  // Keep the entire garment visible at 100% on narrow screens.
+  stage.style.maxWidth=`min(${zoom*800}px, ${zoom*52*f.width/f.height}vh)`;
+  stage.style.aspectRatio=f.width+'/'+f.height;
+  const target=stage.querySelector('canvas');
+  target.width=c.width;target.height=c.height;target.getContext('2d').drawImage(c,0,0);
+  overlay(stage,f);
+}
+function point(e,stage,f){
+  const rect=stage.getBoundingClientRect();
+  return {x:((e.clientX-rect.left)*f.width/rect.width-f.x)/f.inch,y:((e.clientY-rect.top)*f.height/rect.height-f.y)/f.inch};
+}
+function localPoint(x,y,rotation){
+  const rad=-rotation*Math.PI/180;
+  return {x:x*Math.cos(rad)-y*Math.sin(rad),y:x*Math.sin(rad)+y*Math.cos(rad)};
+}
+app.addEventListener('pointerdown',e=>{
+  const stage=e.target.closest('.stage'), f=frameNow;
+  if(!stage||!f||gesture||e.button!==0)return;
+  const p=point(e,stage,f),corner=e.target.dataset.corner?.split(',').map(Number);
+  const hit=corner?layer():[...layers()].reverse().find(l=>{
+    const local=localPoint(p.x-l.x,p.y-l.y,l.rotation);
+    return Math.abs(local.x)<=l.w/2&&Math.abs(local.y)<=l.h/2;
+  });
+  if(!hit)return;
+  selected=hit.id;const before=snapshot();
+  mutateLayers(()=>{});
+  gesture={id:e.pointerId,stage,p,f,corner,before,original:{...layer()},moved:false};
+  stage.setPointerCapture(e.pointerId);e.preventDefault();overlay(stage,f);
+});
+app.addEventListener('pointermove',e=>{
+  if(!gesture||gesture.id!==e.pointerId)return;
+  const {stage,p,f,corner,original}=gesture, next=point(e,stage,f);
+  const dx=next.x-p.x,dy=next.y-p.y,l=layer();
+  if(!gesture.moved&&Math.hypot(dx,dy)<.03)return;
+  gesture.moved=true;
+  if(corner){
+    const delta=localPoint(dx,dy,original.rotation);
+    l.w=Math.max(.05,original.w+2*delta.x*corner[0]);
+    l.h=l.lock?l.w*original.h/original.w:Math.max(.05,original.h+2*delta.y*corner[1]);
+  }else{
+    const snap=n=>Math.abs(n)<.14?0:n;
+    l.x=snap(original.x+dx);l.y=snap(original.y+dy);
+  }
+  l.position='Custom';paint().catch(e=>notify(e.message));
+});
+function endGesture(e){
+  if(!gesture||gesture.id!==e.pointerId)return;
+  const {before,moved}=gesture;gesture=null;
+  if(e.type==='pointercancel'){d=before;}
+  else if(moved){past.push(before);if(past.length>35)past.shift();future=[];changed();}
+  render();
+}
+app.addEventListener('pointerup',endGesture);app.addEventListener('pointercancel',endGesture);
+function initialLayer(type,ratio){
+  const limit=limits(catalog,config,size,area);
+  const w=Math.min(6,limit.w*.8,limit.h*.65*ratio);
+  return {id:crypto.randomUUID(),type,w,h:w/ratio,x:0,y:0,rotation:0,lock:true,position:positions[area]?.[0]||areaNames[area]};
+}
+function positionLayer(l,value){
+  if(value==='Custom')return;
+  const limit=limits(catalog,config,size,area),ext=extent(l);
+  const maxX=Math.max(0,(limit.w-ext.w)/2),maxY=Math.max(0,(limit.h-ext.h)/2);
+  l.x=value==='Left Chest'?maxX:value==='Right Chest'?-maxX:0;
+  l.y=/Chest|Upper|Neck/.test(value)?-maxY*(value==='Back Neck'?1:.72):0;
+  l.position=value;
+}
+function setQty(s,value,typing=false){
+  if(!Number.isSafeInteger(value)||value<0){render();notify('Enter a whole quantity of zero or more.');return;}
+  if(d.qty[s]===value)return;
+  remember();
+  if(value>0&&!d.qty[s]&&!d.shared&&!d.perSize[s])d.perSize[s]=structuredClone(composition());
+  d.qty[s]=value;changed();
+  if(!typing){render();return;}
+  // Keep the active input (and its caret) while refreshing both pricing and stock feedback.
+  const input=app.querySelector('[data-qty="'+s+'"]'),oldCell=input.closest('.quantity');
+  const holder=document.createElement('div');holder.innerHTML=quantities();
+  const newCell=holder.querySelector('[data-qty="'+s+'"]').closest('.quantity');
+  newCell.querySelector('input').replaceWith(input);oldCell.replaceWith(newCell);input.focus({preventScroll:true});
+  const q=quote(catalog,config,d);app.querySelector('.tiers').parentElement.outerHTML=discounts(q);
+  updateEstimate(q);
+}
+function updateEstimate(q){
+  $('[data-summary]').outerHTML=summary(q);
+  if(page==='studio'){
+    $('#errors').textContent=q.errors.join('\n');$('#approve').checked=false;$('#approve').disabled=!!q.errors.length;
+    const add=$('[data-act=cart]');add.disabled=true;add.textContent='Add to Cart — '+money(q.total);
+    $('[data-act=undo]').disabled=false;$('[data-act=redo]').disabled=true;
+  }
+}
+async function lock(work){
+  if(busy)return;busy=true;app.inert=true;
+  try{await work();}finally{busy=false;app.inert=false;}
+}
+async function upload(files,replace){
+  const loaded=[];
+  for(const file of files){
+    if(!['image/png','image/jpeg'].includes(file.type)||file.size>32*1024*1024)throw Error('Choose a PNG or JPEG up to 32 MB.');
+    const blob=new Blob([await file.arrayBuffer()],{type:file.type});
+    const img=await image(url(blob));
+    if(img.naturalWidth*img.naturalHeight>24000000)throw Error('Choose an image up to 24 megapixels.');
+    const id=crypto.randomUUID();
+    loaded.push({id,blob,name:file.name,px:img.naturalWidth,py:img.naturalHeight});
+  }
+  if(!loaded.length)return;
+  edit(()=>mutateLayers(list=>{
+    for(const asset of loaded){
+      assets[asset.id]=asset;
+      const old=replace?layer():null;
+      const entry=old||initialLayer('image',asset.px/asset.py);
+      if(old){delete old.processed;if(old.lock)old.h=old.w*asset.py/asset.px;}
+      Object.assign(entry,{asset:asset.id,px:asset.px,py:asset.py});
+      if(!old)list.push(entry);selected=entry.id;
+    }
+  }));
+}
+function assetSubset(){
+  const keep={};
+  for(const comp of [d.areas,...Object.values(d.perSize)]){
+    for(const l of Object.values(comp).flat())for(const key of [l.asset,l.processed,l.font]){
+      if(key&&assets[key])keep[key]=assets[key];
+    }
+  }
+  return keep;
+}
+function navigate(to){page=to;render();window.scrollTo(0,0);}
+async function save(){await record(timeKey,{design:d,assets:assetSubset(),size,area,page});notify('Design saved on this device.');}
+function cartPage(){
+  return `<div class="title"><h1>Cart</h1>${btn('Return to Design Studio','return')}</div>${cart.map(order=>`<article class="card"><h2>${esc(order.model)} · ${esc(colorLabel(order.color))} · ${methodNames[order.method]}</h2><p>Design ${esc(order.designId)} · Revision ${order.revision}</p>${order.lines.map(line=>`<section class="cart-line"><b>${esc(sizeLabel(line.size))} × ${line.quantity}</b> · ${money(line.unitCents)} / shirt${line.areas.map(a=>`<div>${areaNames[a.area]}<div class="cart-files">${a.files.map(f=>`<a href="${url(f.blob)}" download="${esc(f.name)}">${esc(f.label)}</a>`).join('')}</div></div>`).join('')}</section>`).join('')}${summary(order.quote)}<a href="${url(order.metadata)}" download="design-${esc(order.designId)}.json">Download order details</a></article>`).join('')}`;
+}
+async function checkout(){
+  const q=quote(catalog,config,d);
+  if(!approved||approved.revision!==d.revision||q.errors.length)throw Error(q.errors[0]||'Review the artwork first.');
+  const manifest={}, lines=[];
+  for(const line of q.lines){
+    manifest[line.variantId]={};
+    const areas=[];
+    for(const [a,ls] of Object.entries(layersFor(d,line.size))){
+      if(!ls.length)continue;
+      notify('Preparing '+sizeLabel(line.size)+' '+areaNames[a]+' files…');
+      const f=await frame(catalog,config,d,line.size,a);
+      const prefix=[model,d.color,line.size,a,d.id,d.revision].join('-').replaceAll(' ','-');
+      const files=[], originals=[...new Set(ls.filter(l=>l.type==='image').map(l=>l.asset))];
+      for(const id of originals)files.push({id,name:id+'-'+assets[id].name,blob:assets[id].blob,label:'Original · '+assets[id].name});
+      for(const id of new Set(ls.map(l=>l.font).filter(id=>assets[id]))){
+        const font=assets[id];files.push({id,name:id+'-'+(font.filename||font.name),blob:font.blob,label:'Font · '+font.name});
+      }
+      files.push({name:prefix+'-proof.png',blob:await blobOf(await proof(f,ls,assets)),label:'Garment proof'});
+      if(d.method==='dtf')files.push({name:prefix+'-300dpi.png',blob:await production(ls,assets),label:'Production PNG'});
+      manifest[line.variantId][a]={proof:files.find(v=>v.label==='Garment proof').name,production:files.find(v=>v.label==='Production PNG')?.name,originals};
+      areas.push({area:a,files,placement:ls.map(l=>({...l,fontName:assets[l.font]?.name||l.font,originalName:assets[l.asset]?.name})),bounds:bounds(ls)});
+    }
+    lines.push({...line,productId:model,color:d.color,method:d.method,designId:d.id,revision:d.revision,
+      approval:approved,discountPercent:q.percent,instructions:d.note,areas});
+  }
+  const response=await request('order',{design:d,approved,files:manifest,total:q.total});
+  const order={...response,model,color:d.color,method:d.method,revision:d.revision,designId:d.id,note:d.note,approval:approved,lines};
+  const metadata={...order,lines:lines.map(line=>({...line,areas:line.areas.map(a=>({...a,files:a.files.map(({blob,...f})=>f)}))}))};
+  order.metadata=new Blob([JSON.stringify(metadata,null,2)],{type:'application/json'});
+  cart=await record('cart',order,true);navigate('cart');notify('Added to cart.');
+}
+function showInfo(id,full=false){
+  const m=config.methods[id];
+  modal(`<h2>${full?'Artwork Guidelines':'About '+methodNames[id]}</h2>${m.image?`<img alt="${esc(methodNames[id])} print example" src="${esc(m.image)}">`:''}<p>${esc(m.description)}</p>${full?`<h3>Artwork Requirements</h3><p>${esc(config.guidelines)}</p><h3>Important Artwork Notice</h3><p>${esc(config.notice)}</p>`:''}`);
+}
+async function action(name,value,el){
+  const l=layer();
+  switch(name){
+    case 'customize': case 'return':navigate('studio');break;
+    case 'back':navigate('product');break;
+    case 'qty':setQty(el.dataset.size,(d.qty[el.dataset.size]||0)+Number(value));break;
+    case 'colors':allColors=!allColors;render();break;
+    case 'color':
+      if(d.color!==value)edit(()=>{d.color=value;if(reason(config,d.method,value)){const valid=Object.keys(methodNames).find(id=>!reason(config,id,value));if(valid)d.method=valid;}});
+      break;
+    case 'method':if(!reason(config,value,d.color)&&d.method!==value)edit(()=>d.method=value);break;
+    case 'chart':modal(`<h2>Size Chart</h2><p>Garment measurements in inches</p><table><tr><th>Size</th><th>Chest width</th><th>Length</th></tr>${sizes.map(s=>`<tr><td>${esc(sizeLabel(s))}</td><td>${catalog.sizes[s].chestIn}</td><td>${catalog.sizes[s].lengthIn}</td></tr>`).join('')}</table>`);break;
+    case 'guidelines':showInfo(d.method,true);break;
+    case 'info':showInfo(value);break;
+    case 'area':area=value;selected=null;zoom=1;render();break;
+    case 'select':selected=value;render();break;
+    case 'text':{
+      const font=Object.keys(availableFonts())[0];
+      if(!font)throw Error('No studio fonts are currently available.');
+      edit(()=>mutateLayers(list=>{
+      if(library[font])assets[font]=library[font];
+      const entry={...initialLayer('text',4),text:'Your text',color:'#183c40',font,align:'center'};
+      list.push(entry);selected=entry.id;
+    }));$('[data-field=text]').focus();$('[data-field=text]').select();break;}
+    case 'center':case 'reset':case 'duplicate':case 'delete':case 'restore':
+      if(l)edit(()=>mutateLayers(list=>{
+        const obj=layer();
+        if(name==='delete')list.splice(list.indexOf(obj),1);
+        if(name==='duplicate'){const copy={...obj,id:crypto.randomUUID()};list.push(copy);selected=copy.id;}
+        if(name==='center')Object.assign(obj,{x:0,y:0,position:'Custom'});
+        if(name==='restore')delete obj.processed;
+        if(name==='reset'){const defaults=initialLayer(obj.type,obj.type==='image'?obj.px/obj.py:4);Object.assign(obj,{...defaults,id:obj.id});}
+      }));break;
+    case 'background':await lock(async()=>{
+      const source=assets[l.asset],blob=await removeBackground(source.blob), id=crypto.randomUUID();
+      modal(`<h2>Remove Background</h2><div class="comparison"><figure><figcaption>Original</figcaption><img alt="Original artwork" src="${url(source.blob)}"></figure><figure><figcaption>After removal</figcaption><img alt="Artwork with transparent background" src="${url(blob)}"></figure></div>${btn('Use transparent version','accept-bg','id="accept-bg"')}`);
+      $('#accept-bg').onclick=()=>{edit(()=>mutateLayers(()=>{assets[id]={id,name:source.name,blob};layer().processed=id;}));dialog.close();};
+    });break;
+    case 'zoomIn':case 'zoomOut':zoom=Math.min(3,Math.max(.5,zoom+(name==='zoomIn'?.25:-.25)));$('#zoom-level').textContent=Math.round(zoom*100)+'%';await paint();break;
+    case 'fullscreen':$('.mock').classList.toggle('expanded');el.textContent=$('.mock').classList.contains('expanded')?'Exit Full Screen':'Full Screen';break;
+    case 'undo':case 'redo':{
+      const [from,to]=name==='undo'?[past,future]:[future,past];if(!from.length)break;
+      const revision=d.revision;to.push(snapshot());d=from.pop();d.revision=revision;changed();render();break;
+    }
+    case 'save':await lock(save);break;
+    case 'cart':await lock(checkout);break;
+    case 'viewcart':navigate('cart');break;
+  }
+}
+function handle(fn){Promise.resolve().then(fn).catch(e=>notify(e.message||String(e)));}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!busy)handle(()=>action(b.dataset.act,b.dataset.value,b));});
+app.addEventListener('change',e=>handle(async()=>{
+  const el=e.target;
+  if(el.dataset.qty){setQty(el.dataset.qty,Number(el.value));return;}
+  if(el.dataset.file){await lock(()=>upload([...el.files],el.dataset.file==='replace'));el.value='';return;}
+  if(el.id==='size'){size=el.value;selected=null;render();return;}
+  if(el.id==='shared'){
+    if(el.checked&&Object.keys(d.perSize).length){
+      el.checked=false;
+      modal(`<h2>Apply this size to all sizes?</h2><p>The ${esc(sizeLabel(size))} layout will be used for every shirt. Undo restores the individual layouts.</p><button id="confirm-shared">Use this layout for all sizes</button>`);
+      $('#confirm-shared').onclick=()=>{edit(()=>{d.areas=structuredClone(composition());d.perSize={};d.shared=true;});dialog.close();};
+    }else edit(()=>{if(!el.checked)d.perSize=Object.fromEntries(sizes.filter(s=>d.qty[s]||s===size).map(s=>[s,structuredClone(d.areas)]));d.shared=el.checked;});
+    return;
+  }
+  if(el.id==='approve'){approved=el.checked?{revision:d.revision,text:approvalText}:null;render();return;}
+  if(el.id==='note'){if(el.value!==d.note)edit(()=>d.note=el.value);return;}
+  if(el.id==='position'){edit(()=>mutateLayers(()=>positionLayer(layer(),el.value)));return;}
+  const key=el.dataset.field;if(!key||key==='text'||key==='color')return;
+  if(el.type==='number'){
+    if(!validMeasurement(el)){el.value=Number(layer()[key].toFixed(3));notify('Enter a valid print measurement.');}
+    return;
+  }
+  const value=el.type==='checkbox'?el.checked:el.value;
+  edit(()=>mutateLayers(()=>{
+    const l=layer();
+    if(key==='font'&&library[value])assets[value]=library[value];
+    l[key]=value;if(['x','y'].includes(key))l.position='Custom';
+  }));
+}));
+function validMeasurement(el){
+  const n=el.valueAsNumber;
+  return Number.isFinite(n)&&Math.abs(n)<=1000&&(!['w','h'].includes(el.dataset.field)||n>0);
+}
+app.addEventListener('focusin',e=>{if(e.target.dataset.field||e.target.id==='note')e.target.dataset.started='';});
+app.addEventListener('input',e=>{
+  const el=e.target,key=el.dataset.field;
+  if(el.dataset.qty){
+    const qty=Number(el.value);
+    if(Number.isSafeInteger(qty)&&qty>=0)setQty(el.dataset.qty,qty,true);
+    return;
+  }
+  const measurement=key&&el.type==='number';
+  if(measurement&&!validMeasurement(el))return;
+  if(!measurement&&!['text','color'].includes(key)&&el.id!=='note')return;
+  if(!el.dataset.started){remember();el.dataset.started='1';}
+  changed();
+  if(el.id==='note')d.note=el.value;
+  else mutateLayers(()=>{
+    const l=layer();
+    if(measurement){
+      const other=key==='w'?'h':key==='h'?'w':null;
+      if(other&&l.lock){
+        l[other]*=el.valueAsNumber/l[key];
+        $('[data-field='+other+']').value=Number(l[other].toFixed(3));
+      }
+      l[key]=el.valueAsNumber;
+      if(key==='x'||key==='y'){l.position='Custom';if($('#position'))$('#position').value='Custom';}
+      if(l.type==='image')$('.controls [data-quality]').textContent=quality(l,currentMethod());
+    }else l[key]=el.value;
+  });
+  updateEstimate(quote(catalog,config,d));
+  if(key==='text'){const chip=$('.layers [aria-pressed=true]');if(chip)chip.textContent=el.value||'Text';}
+  paint().catch(e=>notify(e.message));
+});
+for(const type of ['dragover','dragleave','drop'])app.addEventListener(type,e=>{
+  const drop=e.target.closest('#drop');if(!drop)return;e.preventDefault();drop.classList.toggle('over',type==='dragover');
+  if(type==='drop'&&!busy)handle(()=>lock(()=>upload([...e.dataTransfer.files],false)));
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('.mock.expanded')?.classList.remove('expanded');});
+try{
+  library=await record('fonts')||{};
+  disabledFonts=await record('disabled-fonts')||[];
+  if(location.pathname==='/operator'){
+    const {operator}=await import('./operator.mjs');await operator({app,config,catalog,request,library,disabledFonts,esc,notify,model});
+  }else{
+    const saved=await record(timeKey);
+    if(saved){d=saved.design;assets=saved.assets;area=saved.area;size=saved.size;page=saved.page==='studio'?'studio':'product';}
+    cart=await record('cart')||[];render();
+  }
+}catch(e){
+  if(location.pathname!=='/operator')render();
+  notify('Local storage could not be opened. '+e.message);
+}

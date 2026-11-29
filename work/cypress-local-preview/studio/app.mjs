@@ -1,9 +1,11 @@
 import {areaNames, methodNames, reason, layersFor, approvalText, sizeLabel, colorLabel, bounds, extent, limits, fits, quality, quote, stockFor} from './rules.mjs';
-import {url, image, record, builtins, frame, proof, production, blobOf, removeBackground} from './media.mjs';
+import {url, image, record, builtins, textLayout, frame, proof, production, blobOf, removeBackground} from './media.mjs';
 
 const $=s=>document.querySelector(s);
 const app=$('#app'), dialog=$('#dialog'), message=$('#message');
-const model=new URLSearchParams(location.search).get('sleeves')==='long'?'6014':'C1717';
+const query=new URLSearchParams(location.search);
+const model=query.get('product')||(query.get('sleeves')==='long'?'6014':'C1717');
+let modelView=false;
 const api='/studio-api/'+model+'/';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function request(action,data) {
@@ -22,11 +24,11 @@ const money=cents=>new Intl.NumberFormat('en-US',{style:'currency',currency:cata
 const btn=(label,act,attrs='')=>`<button type="button" data-act="${act}" ${attrs}>${label}</button>`;
 const options=(items,current,display=v=>v)=>items.map(v=>`<option value="${esc(v)}" ${v===current?'selected':''}>${esc(display(v))}</option>`).join('');
 let library={}, disabledFonts=[], assets={}, page='product', size=sizes.includes('Medium')?'Medium':sizes[0], area=config.areas[0], selected=null, allColors=false, zoom=1;
-let d={id:crypto.randomUUID(),revision:1,color:model==='6014'?catalog.palette[0].name:'Pepper',method:'dtf',shared:true,areas:{},perSize:{},qty:{},note:''};
+let d={id:crypto.randomUUID(),revision:1,color:model==='C1717'?'Pepper':catalog.palette[0].name,method:'dtf',shared:true,areas:{},perSize:{},qty:{},note:''};
 let approved=null, cart=[], busy=false, past=[], future=[], frameNow=null, paintId=0, gesture=null;
 const composition=()=>layersFor(d,size), layers=()=>composition()[area]||[], layer=()=>layers().find(l=>l.id===selected);
 const timeKey='design-'+model;
-const fullTitle=model==='6014'?'Heavyweight Long Sleeve T-Shirt':'Adult Heavyweight T-Shirt';
+const fullTitle=catalog.title;
 function liveAreas(){return config.areas.filter(a=>catalog.colors[d.color][a]);}
 function currentMethod(){return config.methods[d.method];}
 function snapshot(){return structuredClone(d);}
@@ -39,6 +41,7 @@ function mutateLayers(fn){
 }
 function reconcile(){
   if(!liveAreas().includes(area))area=liveAreas()[0];
+  if(!catalog.colors[d.color][area]?.modelView)modelView=false;
   if(!layers().some(l=>l.id===selected))selected=layers().at(-1)?.id??null;
 }
 function picker(){
@@ -52,7 +55,7 @@ function methodButtons(){
   }).join('')}</div></section>`;
 }
 function quantities(){
-  return `<section class="card"><div class="title" style="margin:0 0 8px"><h2>Sizes &amp; Quantities</h2>${btn('Size chart','chart','class="link"')}</div><div class="quantities">${sizes.map(s=>{
+  return `<section class="card"><div class="title" style="margin:0 0 8px"><h2>Sizes &amp; Quantities</h2>${catalog.accessory?'':btn('Size chart','chart','class="link"')}</div><div class="quantities">${sizes.map(s=>{
     const stock=stockFor(config,catalog.variants.find(v=>v.o[0]===d.color&&v.o[1]===s));
     const qty=d.qty[s]||0;
     return `<div class="quantity"><b>${esc(sizeLabel(s))}</b><div class="stepper">${btn('−','qty',`data-size="${s}" data-value="-1" aria-label="Decrease ${s}" ${qty?'':'disabled'}`)}<input aria-label="${s} quantity" type="number" min="0" max="${stock}" step="1" inputmode="numeric" data-qty="${s}" value="${qty}" ${stock||qty?'':'disabled'}>${btn('+','qty',`data-size="${s}" data-value="1" aria-label="Increase ${s}" ${qty>=stock?'disabled':''}`)}</div>${stock?'':'<small>Out of stock</small>'}${qty>stock?`<small class="warning">Only ${stock} available</small>`:''}</div>`;
@@ -63,42 +66,47 @@ function discounts(q){
   return `<section class="card"><h2>Bulk Order Discounts</h2><div class="tiers">${config.tiers.map((t,i)=>`<div class="tier ${q.quantity>=t.min&&(!config.tiers[i+1]||q.quantity<config.tiers[i+1].min)?'active':''}"><b>${t.min}${config.tiers[i+1]?'–'+(config.tiers[i+1].min-1):'+'} PCS</b>${t.percent?t.percent+'% OFF':'No discount'}</div>`).join('')}</div><p class="hint">${next&&next.percent?`Add ${next.min-q.quantity} more ${next.min-q.quantity===1?'item':'items'} to unlock ${next.percent}% OFF!`:q.quantity?'Highest discount reached.':'Select your quantities.'}</p></section>`;
 }
 function summary(q){
-  const values=[['Total Quantity',q.quantity+' PCS'],['Garments',money(q.garments)],['Print Charges',money(q.print)],['Additional Print Charges',money(q.additional)],['Size Surcharges',money(q.surcharge)],['Subtotal',money(q.subtotal)],[`Bulk Discount (${q.percent}%)`,'−'+money(q.savings)],['Total Savings',money(q.savings)],['Average Price Per Shirt',money(q.quantity?q.total/q.quantity:0)]];
-  return `<div data-summary><dl class="summary">${values.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><div class="total"><b>Order Total</b><b data-total>${money(q.total)}</b></div><small>Before tax</small></div>`;
+  const values=[['Total Quantity',q.quantity+' PCS'],['Garments',money(q.garments)],['Print Charges',money(q.print)],['Additional Print Charges',money(q.additional)],['Size Surcharges',money(q.surcharge)],['Subtotal',money(q.subtotal)],[`Bulk Discount (${q.percent}%)`,'−'+money(q.savings)],['Total Savings',money(q.savings)],['Average price per item',money(q.quantity?q.total/q.quantity:0)]];
+  const rows=pairs=>pairs.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
+  return `<div data-summary><dl class="summary">${rows([values[0],['Average per item',values.at(-1)[1]],values[6]])}</dl><div class="total"><b>Order Total</b><b data-total>${money(q.total)}</b></div><small>Before tax</small><details><summary>Price breakdown</summary><dl class="summary">${rows(values.slice(1,6))}</dl></details></div>`;
 }
 function product(q){
   const color=catalog.palette.find(c=>c.name===d.color);
-  return `<div class="title"><div><small>Comfort Colors · ${model}</small><h1>${fullTitle}</h1></div><a href="${model==='6014'?'/':'/?sleeves=long'}">${model==='6014'?'Short sleeve':'Long sleeve'} shirt</a></div><div class="product"><div class="stack"><div class="gallery"><div class="rail" aria-label="Color gallery">${catalog.palette.map(c=>btn(`<img src="${esc(c.src)}" alt="" loading="lazy">`,'color',`class="thumb" data-value="${esc(c.name)}" aria-label="Show ${esc(colorLabel(c.name))}" aria-pressed="${c.name===d.color}"`)).join('')}</div><figure class="photo"><img src="${esc(color.src)}" alt="${esc(colorLabel(color.name))} ${fullTitle}"><figcaption>${esc(colorLabel(color.name))} · Front</figcaption></figure></div>${methodButtons()}</div><div class="stack"><section class="card"><p>Garment-dyed cotton · Unisex</p>${picker()}</section>${quantities()}${discounts(q)}<div class="card">${summary(q)}${btn('Customize It →','customize','class="primary wide"')}</div></div></div>`;
+  return `<div class="title"><div><small>${esc(catalog.brand)} · ${model}</small><h1>${fullTitle}</h1></div><label class="field">Product<select id="catalog-model">${options(catalog.navigation.map(p=>p.id),model,id=>id+" · "+catalog.navigation.find(p=>p.id===id).title)}</select></label></div><div class="product"><div class="stack"><div class="gallery"><div class="rail" aria-label="Color gallery">${catalog.palette.map(c=>btn(`<img src="${esc(c.src)}" alt="" loading="lazy">`,'color',`class="thumb" data-value="${esc(c.name)}" aria-label="Show ${esc(colorLabel(c.name))}" aria-pressed="${c.name===d.color}"`)).join('')}</div><figure class="photo"><img src="${esc(color.src)}" alt="${esc(colorLabel(color.name))} ${fullTitle}"><figcaption>${esc(colorLabel(color.name))} · Front</figcaption></figure></div>${methodButtons()}</div><div class="stack"><section class="card"><p>Starting at ${money(currentMethod().baseCents+(config.colorCents[d.color]||0)+Math.min(...sizes.map(s=>config.surcharges[s]||0)))} per item before decoration</p>${picker()}</section>${quantities()}${discounts(q)}<div class="card">${summary(q)}${btn('Customize It →','customize','class="primary wide"')}</div></div></div>`;
 }
 const numeric=(label,key,value,attrs='')=>`<label class="field">${label}<input type="number" data-field="${key}" value="${Number(value.toFixed(3))}" step="0.01" ${attrs}></label>`;
 function availableFonts(){
   return {...Object.fromEntries(Object.entries(builtins).filter(([name])=>!disabledFonts.includes(name))),
     ...Object.fromEntries(Object.values(library).map(a=>[a.id,a.name]))};
 }
+const metrics=document.createElement('canvas').getContext('2d');
+const fontPoints=l=>7200*textLayout(metrics,l).scale;
 function editorControls(l){
   if(!l)return '';
   const text=l.type==='text',fontList=availableFonts();
   if(text&&!fontList[l.font])fontList[l.font]=assets[l.font]?.name||l.font;
-  return `<div class="controls">${text?`<label class="field">Your text<textarea rows="2" data-field="text">${esc(l.text)}</textarea></label><div class="fields"><label class="field">Font<select data-field="font">${options(Object.keys(fontList),l.font,k=>fontList[k])}</select></label><label class="field">Color<input type="color" data-field="color" value="${esc(l.color)}"></label><label class="field">Alignment<select data-field="align">${options(['left','center','right'],l.align)}</select></label></div>`:`<p data-quality>${esc(quality(l,currentMethod()))}</p><div class="buttons"><label class="file">Replace Design<input type="file" data-file="replace" accept="image/png,image/jpeg"></label>${btn('Remove Background','background')}${l.processed?btn('Restore Original','restore'):''}</div>`}
+  return `<div class="controls">${text?`<label class="field">Your text<textarea rows="2" data-field="text">${esc(l.text)}</textarea></label><div class="fields"><label class="field">Font<select data-field="font">${options(Object.keys(fontList),l.font,k=>fontList[k])}</select></label><label class="field">Color<input type="color" data-field="color" value="${esc(l.color)}"></label><label class="field">Alignment<select data-field="align">${options(['left','center','right'],l.align)}</select></label><label class="field">Font size (pt)<input id="font-points" type="number" step=".1" min=".1" value="${fontPoints(l).toFixed(1)}"></label>${numeric("Letter spacing (em)","tracking",l.tracking??0,'min="0" max="1"')}${numeric("Line spacing","leading",l.leading??1,'min=".5" max="3"')}</div>`:`<p data-quality>${esc(quality(l,currentMethod()))}</p><div class="buttons"><label class="file">Replace Design<input type="file" data-file="replace" accept="image/png,image/jpeg"></label>${btn('Remove Background','background')}${l.processed?btn('Restore Original','restore'):''}</div>`}
   <div class="fields">${numeric('Width (in)','w',l.w,'min=".01"')}${numeric('Height (in)','h',l.h,'min=".01"')}${numeric('Horizontal (in)','x',l.x)}${numeric('Vertical (in)','y',l.y)}${numeric('Rotation (°)','rotation',l.rotation)}</div>
   <label class="check"><input data-field="lock" type="checkbox" ${l.lock?'checked':''}>Lock aspect ratio</label>
   <div class="buttons">${btn('Center Design','center')}${btn('Reset Placement','reset')}${btn('Duplicate','duplicate')}${btn('Delete','delete')}</div></div>`;
 }
-const positions={front:['Full Front','Left Chest','Right Chest','Center Chest'],back:['Full Back','Upper Back','Back Neck']};
+const sleevePositions=Object.fromEntries(catalog.expected.filter(k=>k.includes('-')).map(k=>[k,['Center']]));
+const positions=catalog.accessory?{front:['Center'],back:['Center']}:{...sleevePositions,front:['Full Front','Left Chest','Right Chest','Center Chest'],back:['Full Back','Upper Back','Back Neck']};
 function studio(q){
   const l=layer(), method=currentMethod();
+  if(!area)return `<section class="card">${picker()}<p>No photographed print area is enabled for this color. Choose another color or adjust studio settings.</p>${btn('← Product','back')}</section>`;
   return `<div class="title"><div><small>${model} · ${esc(colorLabel(d.color))}</small><h1>Design Studio</h1></div><div class="buttons">${btn('← Product','back')}${btn('Save Design','save')}</div></div>
-  <div class="studio"><nav class="areas" aria-label="Print areas">${liveAreas().map(a=>btn(`<img src="${esc(catalog.colors[d.color][a].image)}" alt="">${areaNames[a]}${composition()[a]?.length?' ✓':''}`,'area',`class="area" data-value="${a}" aria-pressed="${a===area}"`)).join('')}</nav>
-  <figure class="mock card"><div class="viewport"><div class="stage"><canvas aria-label="Garment design"></canvas></div></div><div class="buttons">${btn('−','zoomOut','aria-label="Zoom out"')}<span id="zoom-level">${Math.round(zoom*100)}%</span>${btn('+','zoomIn','aria-label="Zoom in"')}${btn('Full Screen','fullscreen')}${btn('Undo','undo',past.length?'':'disabled')}${btn('Redo','redo',future.length?'':'disabled')}</div><figcaption>${esc(config.disclaimer)}</figcaption></figure>
-  <div class="stack"><section class="card controls">${picker()}<div class="row"><b>${methodNames[d.method]}</b>${btn('i','info',`class="info" aria-label="About ${methodNames[d.method]}" data-value="${d.method}"`)}</div>
-  <label class="field">Preview Size<select id="size">${options(sizes,size,sizeLabel)}</select></label><label class="check"><input id="shared" type="checkbox" ${d.shared?'checked':''}>Apply Design to All Sizes</label>
-  ${positions[area]?`<label class="field">Print Position<select id="position" ${!l?'disabled':''}>${options([...positions[area],'Custom'],l?.position||positions[area][0])}</select></label>`:`<p>Print Position · ${areaNames[area]}</p>`}</section>
+  <div class="studio"><nav class="areas" aria-label="Print areas">${liveAreas().map(a=>btn(`<img src="${esc(catalog.colors[d.color][a].image)}" alt="">${areaNames[a]}${composition()[a]?.length?' ✓':''}`,'area',`class="area" data-value="${a}" aria-pressed="${a===area}"`)).join('')}${catalog.expected.filter(a=>!catalog.colors[d.color][a]).map(a=>`<button type="button" class="area" disabled>${areaNames[a]} · Photo unavailable</button>`).join('')}</nav>
+  <figure class="mock card"><div class="preview-bar"><div class="buttons">${btn("Product View","view",`data-value="product" aria-pressed="${!modelView}"`)}${btn("Model View","view",`data-value="model" aria-pressed="${modelView}" ${catalog.colors[d.color][area]?.modelView?"":"disabled"}`)}</div><label class="field">Preview Size<select id="size">${options(sizes,size,sizeLabel)}</select></label></div>${catalog.colors[d.color][area]?.modelView?"":"<small>Model photo unavailable for this view.</small>"}<div class="viewport"><div class="stage"><canvas aria-label="Garment design"></canvas></div></div><div class="buttons">${btn('−','zoomOut','aria-label="Zoom out"')}<span id="zoom-level">${Math.round(zoom*100)}%</span>${btn('+','zoomIn','aria-label="Zoom in"')}${btn('Full Screen','fullscreen')}${btn('Undo','undo',past.length?'':'disabled')}${btn('Redo','redo',future.length?'':'disabled')}</div><figcaption>${esc(config.disclaimer)}</figcaption></figure>
+  <div class="stack"><section class="card controls">${picker()}${methodButtons()}
+  <label class="check"><input id="shared" type="checkbox" ${d.shared?'checked':''}>Apply Design to All Sizes</label>
+  ${positions[area]?`<div><b>Print Position</b><div class="buttons">${positions[area].map(v=>btn(v,"position",`data-value="${v}" aria-pressed="${l?.position===v}" ${l?"":"disabled"}`)).join("")}</div></div>`:`<p>Print Position · ${areaNames[area]}</p>`}</section>
   <section class="card artwork"><h2>Your Artwork</h2><div class="drop" id="drop">Drag &amp; drop PNG or JPG<br><label class="file">Browse Files<input type="file" data-file="add" multiple accept="image/png,image/jpeg"></label></div>${btn('Add Text','text')}
-  <h3>Artwork Requirements</h3><small>${esc(method.guidance)}</small><small>${esc(config.guidelines)}</small>${btn('View Full Artwork Guidelines','guidelines','class="link"')}<details open><summary>Important Artwork Notice</summary><small>${esc(config.notice)}</small></details>
+  <small>Use a high-resolution transparent PNG at 300 DPI at the intended print size.</small><details><summary>Artwork Requirements</summary><small>${esc(method.guidance)}</small><small>${esc(config.guidelines)}</small></details>${btn('View Full Artwork Guidelines','guidelines','class="link"')}<details><summary>Important Artwork Notice</summary><small>${esc(config.notice)}</small></details>
   ${layers().length?`<h3>Layers</h3><div class="layers">${layers().map((o,i)=>btn((o.type==='image'?`<img src="${url(assets[o.processed||o.asset].blob)}" alt=""> `:'')+esc(o.type==='image'?assets[o.asset].name:o.text||'Text') ,'select',`data-value="${o.id}" aria-label="Select layer ${i+1}" aria-pressed="${o.id===selected}"`)).join('')}</div>`:''}
-  ${editorControls(l)}</section></div></div><div class="bottom-grid">${discounts(q)}${quantities()}</div>
+  ${editorControls(l)}</section></div></div>${discounts(q)}<div class="bottom-grid">${quantities()}
   <section class="card order"><h2>Order Summary</h2>${summary(q)}<details><summary>Additional Instructions</summary><textarea id="note" placeholder="Add any special instructions for your order.">${esc(d.note)}</textarea></details><p class="warning" id="errors">${esc(q.errors.join('\n'))}</p><label class="check"><input type="checkbox" id="approve" ${approved?'checked':''} ${q.errors.length?'disabled':''}>${approvalText}</label>
-  ${btn('Add to Cart — '+money(q.total),'cart',`class="primary wide" ${!approved||q.errors.length?'disabled':''}`)}</section>`;
+  ${btn('Add to Cart — '+money(q.total),'cart',`class="primary wide" ${!approved||q.errors.length?'disabled':''}`)}</section></div>`;
 }
 function render(){
   reconcile(); const q=quote(catalog,config,d), oldRail=$('.rail')?.scrollTop||0;
@@ -134,9 +142,10 @@ function overlay(stage,f){
   if(gesture&&Math.abs(l.y)<.001)rect('guide h',0,0,f.limit.w,0);
 }
 async function paint(){
+  frameNow=null;
   const token=++paintId,stage=$('.stage');
   if(!stage)return;
-  const f=await frame(catalog,config,d,size,area), c=await proof(f,structuredClone(layers()),assets);
+  const f=await frame(catalog,config,d,size,area,modelView), c=await proof(f,structuredClone(layers()),assets);
   if(token!==paintId||!stage.isConnected)return;
   frameNow=f;
   stage.style.width=`${zoom*100}%`;
@@ -145,7 +154,9 @@ async function paint(){
   stage.style.aspectRatio=f.width+'/'+f.height;
   const target=stage.querySelector('canvas');
   target.width=c.width;target.height=c.height;target.getContext('2d').drawImage(c,0,0);
-  overlay(stage,f);
+  if(!modelView)overlay(stage,f);
+  const points=$('#font-points');
+  if(points&&layer()?.type==='text'&&document.activeElement!==points)points.value=fontPoints(layer()).toFixed(1);
 }
 function point(e,stage,f){
   const rect=stage.getBoundingClientRect();
@@ -156,6 +167,7 @@ function localPoint(x,y,rotation){
   return {x:x*Math.cos(rad)-y*Math.sin(rad),y:x*Math.sin(rad)+y*Math.cos(rad)};
 }
 app.addEventListener('pointerdown',e=>{
+  if(modelView)return;
   const stage=e.target.closest('.stage'), f=frameNow;
   if(!stage||!f||gesture||e.button!==0)return;
   const p=point(e,stage,f),corner=e.target.dataset.corner?.split(',').map(Number);
@@ -267,7 +279,7 @@ function assetSubset(){
 function navigate(to){page=to;render();window.scrollTo(0,0);}
 async function save(){await record(timeKey,{design:d,assets:assetSubset(),size,area,page});notify('Design saved on this device.');}
 function cartPage(){
-  return `<div class="title"><h1>Cart</h1>${btn('Return to Design Studio','return')}</div>${cart.map(order=>`<article class="card"><h2>${esc(order.model)} · ${esc(colorLabel(order.color))} · ${methodNames[order.method]}</h2><p>Design ${esc(order.designId)} · Revision ${order.revision}</p>${order.lines.map(line=>`<section class="cart-line"><b>${esc(sizeLabel(line.size))} × ${line.quantity}</b> · ${money(line.unitCents)} / shirt${line.areas.map(a=>`<div>${areaNames[a.area]}<div class="cart-files">${a.files.map(f=>`<a href="${url(f.blob)}" download="${esc(f.name)}">${esc(f.label)}</a>`).join('')}</div></div>`).join('')}</section>`).join('')}${summary(order.quote)}<a href="${url(order.metadata)}" download="design-${esc(order.designId)}.json">Download order details</a></article>`).join('')}`;
+  return `<div class="title"><h1>Cart</h1>${btn('Return to Design Studio','return')}</div>${cart.map(order=>`<article class="card"><h2>${esc(order.model)} · ${esc(colorLabel(order.color))} · ${methodNames[order.method]}</h2><p>Design ${esc(order.designId)} · Revision ${order.revision}</p>${order.lines.map(line=>`<section class="cart-line"><b>${esc(sizeLabel(line.size))} × ${line.quantity}</b> · ${money(line.unitCents)} / item${line.areas.map(a=>`<div>${areaNames[a.area]}<div class="cart-files">${a.files.map(f=>`<a href="${url(f.blob)}" download="${esc(f.name)}">${esc(f.label)}</a>`).join('')}</div></div>`).join('')}</section>`).join('')}${summary(order.quote)}<a href="${url(order.metadata)}" download="design-${esc(order.designId)}.json">Download order details</a></article>`).join('')}`;
 }
 async function checkout(){
   const q=quote(catalog,config,d);
@@ -315,7 +327,9 @@ async function action(name,value,el){
       if(d.color!==value)edit(()=>{d.color=value;if(reason(config,d.method,value)){const valid=Object.keys(methodNames).find(id=>!reason(config,id,value));if(valid)d.method=valid;}});
       break;
     case 'method':if(!reason(config,value,d.color)&&d.method!==value)edit(()=>d.method=value);break;
-    case 'chart':modal(`<h2>Size Chart</h2><p>Garment measurements in inches</p><table><tr><th>Size</th><th>Chest width</th><th>Length</th></tr>${sizes.map(s=>`<tr><td>${esc(sizeLabel(s))}</td><td>${catalog.sizes[s].chestIn}</td><td>${catalog.sizes[s].lengthIn}</td></tr>`).join('')}</table>`);break;
+    case 'position':if(layer())edit(()=>mutateLayers(()=>positionLayer(layer(),value)));break;
+    case 'view':modelView=value==='model';render();break;
+    case 'chart':modal(`<h2>Size Chart</h2><p>Garment measurements in inches</p><table><tr><th>Size</th><th>Chest width</th><th>Length</th></tr>${sizes.map(s=>`<tr><td>${esc(sizeLabel(s))}</td><td>${catalog.sizes[s].chestIn}</td><td>${catalog.sizes[s].lengthIn??'Pending'}</td></tr>`).join('')}</table>`);break;
     case 'guidelines':showInfo(d.method,true);break;
     case 'info':showInfo(value);break;
     case 'area':area=value;selected=null;zoom=1;render();break;
@@ -370,10 +384,17 @@ app.addEventListener('change',e=>handle(async()=>{
   }
   if(el.id==='approve'){approved=el.checked?{revision:d.revision,text:approvalText}:null;render();return;}
   if(el.id==='note'){if(el.value!==d.note)edit(()=>d.note=el.value);return;}
+  if(el.id==='font-points'){
+    const n=el.valueAsNumber,l=layer();
+    if(l?.type==='text'&&Number.isFinite(n)&&n>0&&n<=7200){
+      const ratio=n/fontPoints(l);edit(()=>mutateLayers(()=>{l.w*=ratio;l.h*=ratio;}));
+    }else render();
+    return;
+  }
   if(el.id==='position'){edit(()=>mutateLayers(()=>positionLayer(layer(),el.value)));return;}
   const key=el.dataset.field;if(!key||key==='text'||key==='color')return;
   if(el.type==='number'){
-    if(!validMeasurement(el)){el.value=Number(layer()[key].toFixed(3));notify('Enter a valid print measurement.');}
+    if(!validMeasurement(el)){el.value=Number((layer()[key]??(key==='leading'?1:0)).toFixed(3));notify('Enter a valid print measurement.');}
     return;
   }
   const value=el.type==='checkbox'?el.checked:el.value;
@@ -385,7 +406,7 @@ app.addEventListener('change',e=>handle(async()=>{
 }));
 function validMeasurement(el){
   const n=el.valueAsNumber;
-  return Number.isFinite(n)&&Math.abs(n)<=1000&&(!['w','h'].includes(el.dataset.field)||n>0);
+  return el.validity.rangeOverflow===false&&el.validity.rangeUnderflow===false&&Number.isFinite(n)&&Math.abs(n)<=1000&&(!['w','h'].includes(el.dataset.field)||n>0);
 }
 app.addEventListener('focusin',e=>{if(e.target.dataset.field||e.target.id==='note')e.target.dataset.started='';});
 app.addEventListener('input',e=>{
@@ -423,6 +444,7 @@ for(const type of ['dragover','dragleave','drop'])app.addEventListener(type,e=>{
   if(type==='drop'&&!busy)handle(()=>lock(()=>upload([...e.dataTransfer.files],false)));
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('.mock.expanded')?.classList.remove('expanded');});
+app.addEventListener('change',e=>{if(e.target.id==='catalog-model')location.href='/?product='+encodeURIComponent(e.target.value);});
 try{
   Object.assign(config,await record('settings-'+model));
   library=await record('fonts')||{};
@@ -433,7 +455,7 @@ try{
     const saved=await record(timeKey);
     const settingsLink=document.createElement('a');
     settingsLink.textContent='Studio settings';
-    settingsLink.href='/operator'+(model==='6014'?'?sleeves=long':'');
+    settingsLink.href='/operator?product='+encodeURIComponent(model);
     const footer=document.createElement('footer');footer.className='wrap';
     footer.append(settingsLink);app.after(footer);
     if(saved){d=saved.design;assets=saved.assets;area=saved.area;size=saved.size;page=saved.page==='studio'?'studio':'product';}

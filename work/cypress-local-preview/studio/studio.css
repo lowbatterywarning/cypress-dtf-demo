@@ -8,3 +8,7 @@ h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(1.65rem,2.6vw,2.6rem);line-height:
 @media(max-width:900px){.studio{grid-template-columns:72px minmax(0,1fr) minmax(230px,.8fr);gap:7px}.product{gap:12px}.method-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.mast{min-height:55px;gap:9px}.mast img{width:116px}.mast>span{display:none}.wrap{padding-left:12px;padding-right:12px}.product,.studio,.bottom-grid{display:flex;flex-direction:column;gap:12px}.product>*,.studio>*,.bottom-grid>*{width:100%}.studio .mock{order:-2}.studio .areas{order:-1;display:flex;overflow:auto}.area{min-width:80px}.area img{height:40px}.photo img,.rail{height:310px}.gallery{grid-template-columns:52px 1fr;gap:6px}.title{margin:14px 0}.method-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mock .viewport{max-height:58vh}.quantities{grid-template-columns:repeat(3,minmax(0,1fr))}.stepper button{min-height:42px}.tier{min-width:52px}.mock .buttons button{font-size:.84rem}.handle{width:22px;height:22px}.title .buttons{gap:4px}.card{padding:12px}}
 @media(min-width:721px){.mock:not(.expanded){position:sticky;top:12px}}
+
+.preview-bar{display:flex;align-items:end;justify-content:space-between;gap:.65rem;flex-wrap:wrap}.preview-bar .field{max-width:12rem}.bottom-grid{align-items:start}.studio+.card{margin-block:1rem}.card .card{box-shadow:none}.title select{max-width:min(21rem,85vw)}
+
+.rail{scrollbar-width:thin}.order{width:100%}.info{min-width:32px}.preview-bar{margin-bottom:.45rem}

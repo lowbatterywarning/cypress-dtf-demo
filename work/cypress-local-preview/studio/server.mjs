@@ -13,8 +13,9 @@ const descriptions = {
 };
 const artwork = 'Please upload high-resolution artwork, preferably a transparent PNG at 300 DPI at the intended print size. Low-resolution artwork may result in blurry or pixelated prints.';
 export function defaults(catalog) {
-  const areas = Object.keys(catalog.colors[Object.keys(catalog.colors)[0]]).filter(a=>areaNames[a]);
+  const areas = [...new Set(Object.values(catalog.colors).flatMap(Object.keys))].filter(a=>areaNames[a]);
   const limits = Object.fromEntries(areas.map(a=>[a, a.endsWith('cuff')?[2.5,1.35]:a.endsWith('sleeve')?(catalog.model==='6014'?[3.15,12]:[4,4]):[10,12]]));
+  for(const a of areas) if(catalog.printLimits?.[a]) limits[a]=catalog.printLimits[a];
   const methods = Object.fromEntries(Object.keys(methodNames).map(id=>{
     const entry = catalog.methods[id], rates = entry?.rates || {};
     const base = rates.garmentCents ?? 1200;
@@ -31,7 +32,7 @@ function validate(c,catalog) {
   const check=(valid,msg)=>{if(!valid) throw Error(msg);};
   const amount=n=>Number.isSafeInteger(n)&&n>=0&&n<=100000;
   const nonempty=s=>typeof s==='string'&&!!s.trim();
-  const areas=Object.keys(catalog.colors[Object.keys(catalog.colors)[0]]);
+  const areas=defaults(catalog).areas;
   check(Object.keys(c.limits).every(key=>areas.includes(key)), 'Unknown print area.');
   check(Array.isArray(c.areas)&&c.areas.length&&c.areas.every(a=>areas.includes(a)), 'Choose supported print areas.');
   for(const a of areas) check(Array.isArray(c.limits[a])&&c.limits[a].length===2&&c.limits[a].every((n,i)=>Number.isFinite(n)&&n>0&&n<=defaults(catalog).limits[a][i]),'Print limits must fit the configured garment area: '+a);

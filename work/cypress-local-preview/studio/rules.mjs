@@ -66,7 +66,7 @@ export function quote(catalog, config, design) {
     if (!areas.length) result.errors.push('Add artwork or text for size '+sizeLabel(size)+'.');
     let first = 0, extra = 0;
     for (const [index,[area,layers]] of areas.entries()) {
-      if (!config.areas.includes(area)) {
+      if (!config.areas.includes(area) || !catalog.colors[design.color]?.[area]) {
         result.errors.push('Unavailable print area: '+area+'.');
         continue;
       }
@@ -90,7 +90,7 @@ export function quote(catalog, config, design) {
     result.surcharge += qty*surcharge;
     result.lines.push({variantId:variant.id, size, quantity:qty, unitCents:base+first+extra+surcharge});
   }
-  if (!result.quantity) result.errors.push('Choose at least one shirt.');
+  if (!result.quantity) result.errors.push('Choose at least one item.');
   const tier = config.tiers.filter(t => t.min<=result.quantity).at(-1);
   result.percent = tier?.percent || 0;
   result.subtotal = result.garments+result.surcharge+result.print+result.additional;

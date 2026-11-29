@@ -1,0 +1,1125 @@
+{
+  "112FP": {
+    "Black": {
+      "front": {
+        "image": "/revision-photos/112FP/black/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.57,
+        "photoWidthIn": 10,
+        "source": "https://jiffyimg.imgix.net/045f4f0c6baf59.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+      }
+    },
+    "Navy": {
+      "front": {
+        "image": "/revision-photos/112FP/navy/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.57,
+        "photoWidthIn": 10,
+        "source": "https://jiffyimg.imgix.net/d8e186fa22a436.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+      }
+    },
+    "White": {
+      "front": {
+        "image": "/revision-photos/112FP/white/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.57,
+        "photoWidthIn": 10,
+        "source": "https://jiffyimg.imgix.net/20c17b4cc29524.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+      }
+    }
+  },
+  "18000": {
+    "Black": {
+      "front": {
+        "image": "/revision-photos/18000/black/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.4118,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffy.imgix.net/145073_18000_426C_036_G2023_SD_F_15600.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/18000/black/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/145073_18000_426C_036_G2023_SD_F_15600.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      },
+      "left-sleeve": {
+        "image": "/revision-photos/18000/black/left-sleeve.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 7.82,
+        "source": "https://jiffy.imgix.net/145073_18000_426C_036_G2023_SD_F_15600.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+      },
+      "right-sleeve": {
+        "image": "/revision-photos/18000/black/right-sleeve.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 7.82,
+        "source": "https://jiffy.imgix.net/145073_18000_426C_036_G2023_SD_F_15600.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+      },
+      "back": {
+        "image": "/revision-photos/18000/black/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.377,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffy.imgix.net/145071_18000_426C_036_G2023_SD_B_15572.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/18000/black/back-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/145071_18000_426C_036_G2023_SD_B_15572.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Navy": {
+      "front": {
+        "image": "/revision-photos/18000/navy/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.4118,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffyimg.imgix.net/145096_18000_533C_032_G2023_SD_F_15600.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/18000/navy/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/145096_18000_533C_032_G2023_SD_F_15600.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      },
+      "left-sleeve": {
+        "image": "/revision-photos/18000/navy/left-sleeve.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 7.82,
+        "source": "https://jiffyimg.imgix.net/145096_18000_533C_032_G2023_SD_F_15600.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+      },
+      "right-sleeve": {
+        "image": "/revision-photos/18000/navy/right-sleeve.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 7.82,
+        "source": "https://jiffyimg.imgix.net/145096_18000_533C_032_G2023_SD_F_15600.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+      },
+      "back": {
+        "image": "/revision-photos/18000/navy/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.377,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffyimg.imgix.net/145094_18000_533C_032_G2023_SD_B_15572.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/18000/navy/back-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/145094_18000_533C_032_G2023_SD_B_15572.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Sand": {
+      "front": {
+        "image": "/revision-photos/18000/sand/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.4118,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffy.imgix.net/145131_18000_7528C_038_G2023_SD_F_15381.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/18000/sand/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/145131_18000_7528C_038_G2023_SD_F_15381.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      },
+      "left-sleeve": {
+        "image": "/revision-photos/18000/sand/left-sleeve.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 7.82,
+        "source": "https://jiffy.imgix.net/145131_18000_7528C_038_G2023_SD_F_15381.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+      },
+      "right-sleeve": {
+        "image": "/revision-photos/18000/sand/right-sleeve.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 7.82,
+        "source": "https://jiffy.imgix.net/145131_18000_7528C_038_G2023_SD_F_15381.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+      },
+      "back": {
+        "image": "/revision-photos/18000/sand/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.377,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffy.imgix.net/145133_18000_7528C_038_G2023_SD_B_15333.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/18000/sand/back-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/145133_18000_7528C_038_G2023_SD_B_15333.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    }
+  },
+  "18500": {
+    "Black": {
+      "front": {
+        "image": "/revision-photos/18500/black/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.3782,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffy.imgix.net/145268_18500_426C_036_G2023_SD_F_19774.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/18500/black/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/145268_18500_426C_036_G2023_SD_F_19774.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      },
+      "left-sleeve": {
+        "image": "/revision-photos/18500/black/left-sleeve.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 7.82,
+        "source": "https://jiffy.imgix.net/145268_18500_426C_036_G2023_SD_F_19774.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+      },
+      "right-sleeve": {
+        "image": "/revision-photos/18500/black/right-sleeve.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 7.82,
+        "source": "https://jiffy.imgix.net/145268_18500_426C_036_G2023_SD_F_19774.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+      },
+      "back": {
+        "image": "/revision-photos/18500/black/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.377,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffy.imgix.net/145266_18500_426C_036_G2023_SD_B_19703.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/18500/black/back-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/145266_18500_426C_036_G2023_SD_B_19703.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Navy": {
+      "front": {
+        "image": "/revision-photos/18500/navy/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.3782,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffy.imgix.net/145302_18500_533C_032_G2023_SD_F_19739.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/18500/navy/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/145302_18500_533C_032_G2023_SD_F_19739.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      },
+      "left-sleeve": {
+        "image": "/revision-photos/18500/navy/left-sleeve.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 7.82,
+        "source": "https://jiffy.imgix.net/145302_18500_533C_032_G2023_SD_F_19739.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+      },
+      "right-sleeve": {
+        "image": "/revision-photos/18500/navy/right-sleeve.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 7.82,
+        "source": "https://jiffy.imgix.net/145302_18500_533C_032_G2023_SD_F_19739.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+      },
+      "back": {
+        "image": "/revision-photos/18500/navy/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.377,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffyimg.imgix.net/145298_18500_533C_032_G2023_SD_B_19703.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/18500/navy/back-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/145298_18500_533C_032_G2023_SD_B_19703.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Sand": {
+      "front": {
+        "image": "/revision-photos/18500/sand/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.3782,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffy.imgix.net/145350_18500_7528C_038_G2023_SD_F_20335.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/18500/sand/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/145350_18500_7528C_038_G2023_SD_F_20335.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      },
+      "left-sleeve": {
+        "image": "/revision-photos/18500/sand/left-sleeve.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 7.82,
+        "source": "https://jiffy.imgix.net/145350_18500_7528C_038_G2023_SD_F_20335.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+      },
+      "right-sleeve": {
+        "image": "/revision-photos/18500/sand/right-sleeve.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 7.82,
+        "source": "https://jiffy.imgix.net/145350_18500_7528C_038_G2023_SD_F_20335.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+      },
+      "back": {
+        "image": "/revision-photos/18500/sand/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.377,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffy.imgix.net/145354_18500_7528C_038_G2023_SD_B_20266.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/18500/sand/back-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/145354_18500_7528C_038_G2023_SD_B_20266.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    }
+  },
+  "C1717": {
+    "Bay": {
+      "front": {
+        "modelView": {
+          "image": "/revision-photos/C1717/bay/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/32b7042ce63e28.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      },
+      "back": {
+        "image": "/revision-photos/C1717/bay/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.377,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffy.imgix.net/09a70b8518df0c.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/C1717/bay/back-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/09a70b8518df0c.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Berry": {
+      "front": {
+        "modelView": {
+          "image": "/revision-photos/C1717/berry/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/ed63f9e97d3f7c.png?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      },
+      "back": {
+        "image": "/revision-photos/C1717/berry/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.377,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffyimg.imgix.net/3C2D1515F1A18D.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/C1717/berry/back-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/3C2D1515F1A18D.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Black": {
+      "front": {
+        "modelView": {
+          "image": "/revision-photos/C1717/black/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/bf58fc83f4dbf8.png?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      },
+      "back": {
+        "image": "/revision-photos/C1717/black/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.377,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffyimg.imgix.net/35331548abfd09.png?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/C1717/black/back-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/35331548abfd09.png?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Blossom": {
+      "front": {
+        "modelView": {
+          "image": "/revision-photos/C1717/blossom/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/177018_1717_2036C_C2022_SD_F_045.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      },
+      "back": {
+        "image": "/revision-photos/C1717/blossom/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.377,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffy.imgix.net/177015_1717_2036C_C2022_SD_B_013.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/C1717/blossom/back-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/177015_1717_2036C_C2022_SD_B_013.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Blue Jean": {
+      "front": {
+        "modelView": {
+          "image": "/revision-photos/C1717/blue-jean/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/9115dd94bca0e4.png?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      },
+      "back": {
+        "image": "/revision-photos/C1717/blue-jean/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.377,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffy.imgix.net/570bffa3a4cca7.png?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/C1717/blue-jean/back-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/570bffa3a4cca7.png?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Burnt Orange": {
+      "front": {
+        "modelView": {
+          "image": "/revision-photos/C1717/burnt-orange/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/176994_1717_1505C_C2022_SD_F_027.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      },
+      "back": {
+        "image": "/revision-photos/C1717/burnt-orange/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.377,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffy.imgix.net/176993_1717_1505C_C2022_SD_B_011.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/C1717/burnt-orange/back-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/176993_1717_1505C_C2022_SD_B_011.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Butter": {
+      "front": {
+        "modelView": {
+          "image": "/revision-photos/C1717/butter/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/520cd5574180ee.png?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      },
+      "back": {
+        "image": "/revision-photos/C1717/butter/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.377,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffyimg.imgix.net/4839caf407369f.png?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/C1717/butter/back-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/4839caf407369f.png?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Chambray": {
+      "front": {
+        "modelView": {
+          "image": "/revision-photos/C1717/chambray/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/177266_1717_544C_C2022_SD_F_045.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      },
+      "back": {
+        "image": "/revision-photos/C1717/chambray/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.377,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffy.imgix.net/177264_1717_544C_C2022_SD_B_013.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/C1717/chambray/back-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/177264_1717_544C_C2022_SD_B_013.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Crimson": {
+      "front": {
+        "modelView": {
+          "image": "/revision-photos/C1717/crimson/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/b7db4fab6f1028.png?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      },
+      "back": {
+        "image": "/revision-photos/C1717/crimson/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.377,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffy.imgix.net/3BB4A95AEC8EDA.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/C1717/crimson/back-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/3BB4A95AEC8EDA.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Crunchberry": {
+      "front": {
+        "modelView": {
+          "image": "/revision-photos/C1717/crunchberry/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/b0afdc647bd86a.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Espresso": {
+      "front": {
+        "modelView": {
+          "image": "/revision-photos/C1717/espresso/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/75aea377e9031d.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      },
+      "back": {
+        "image": "/revision-photos/C1717/espresso/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.377,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffyimg.imgix.net/08602c633f4c60.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/C1717/espresso/back-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/08602c633f4c60.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Flo Blue": {
+      "front": {
+        "modelView": {
+          "image": "/revision-photos/C1717/flo-blue/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/3C2417B02D911B.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      },
+      "back": {
+        "image": "/revision-photos/C1717/flo-blue/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.377,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffyimg.imgix.net/3C1DA4CEB059F3.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/C1717/flo-blue/back-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/3C1DA4CEB059F3.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Granite": {
+      "front": {
+        "modelView": {
+          "image": "/revision-photos/C1717/granite/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/177203_1717_430C_C2022_SD_F_019.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Graphite": {
+      "front": {
+        "modelView": {
+          "image": "/revision-photos/C1717/graphite/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/f6b95ca49cad1e.png?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      },
+      "back": {
+        "image": "/revision-photos/C1717/graphite/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.377,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffy.imgix.net/e54925bdf4bb86.png?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/C1717/graphite/back-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/e54925bdf4bb86.png?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Island Green": {
+      "front": {
+        "modelView": {
+          "image": "/revision-photos/C1717/island-green/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/99f18c70bcc3d4.png?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Ivory": {
+      "front": {
+        "modelView": {
+          "image": "/revision-photos/C1717/ivory/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/fe6b0b8f9fea57.png?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      },
+      "back": {
+        "image": "/revision-photos/C1717/ivory/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.377,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffyimg.imgix.net/8fda79e59423f1.png?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/C1717/ivory/back-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/8fda79e59423f1.png?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Light green": {
+      "front": {
+        "modelView": {
+          "image": "/revision-photos/C1717/light-green/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/fa53424d089bff.png?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Moss": {
+      "front": {
+        "modelView": {
+          "image": "/revision-photos/C1717/moss/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/1a02009a34a345.png?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      },
+      "back": {
+        "image": "/revision-photos/C1717/moss/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.377,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffy.imgix.net/461ca915eecacc.png?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/C1717/moss/back-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/461ca915eecacc.png?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Mystic Blue": {
+      "front": {
+        "modelView": {
+          "image": "/revision-photos/C1717/mystic-blue/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/16cc08d762aaf8.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Neon Pink": {
+      "front": {
+        "modelView": {
+          "image": "/revision-photos/C1717/neon-pink/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/177034_1717_212C_C2022_SD_F_001.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      },
+      "back": {
+        "image": "/revision-photos/C1717/neon-pink/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.377,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffy.imgix.net/177031_1717_212C_C2022_SD_B_023.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/C1717/neon-pink/back-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/177031_1717_212C_C2022_SD_B_023.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Orchid": {
+      "front": {
+        "modelView": {
+          "image": "/revision-photos/C1717/orchid/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/5639ed070fa00e.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      },
+      "back": {
+        "image": "/revision-photos/C1717/orchid/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.377,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffyimg.imgix.net/a8e8cdd9df3739.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/C1717/orchid/back-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/a8e8cdd9df3739.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Pepper": {
+      "front": {
+        "modelView": {
+          "image": "/revision-photos/C1717/pepper/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/1d252c6de8698a.png?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      },
+      "back": {
+        "image": "/revision-photos/C1717/pepper/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.377,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffyimg.imgix.net/3C171F03B5D46D.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/C1717/pepper/back-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/3C171F03B5D46D.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Violet": {
+      "front": {
+        "modelView": {
+          "image": "/revision-photos/C1717/violet/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/854789086daa8e.png?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      },
+      "back": {
+        "image": "/revision-photos/C1717/violet/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.377,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffyimg.imgix.net/09899d0d39ed2e.png?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/C1717/violet/back-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/09899d0d39ed2e.png?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Watermelon": {
+      "front": {
+        "modelView": {
+          "image": "/revision-photos/C1717/watermelon/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/5f37ed2617e23f.png?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      },
+      "back": {
+        "image": "/revision-photos/C1717/watermelon/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.377,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffyimg.imgix.net/7ad5c98898368e.png?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/C1717/watermelon/back-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/7ad5c98898368e.png?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "White": {
+      "front": {
+        "modelView": {
+          "image": "/revision-photos/C1717/white/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/174446_1717_01W_000C_C2022_F_039.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      },
+      "back": {
+        "image": "/revision-photos/C1717/white/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.377,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffy.imgix.net/174447_1717_01W_000C_C2022_B_032.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/C1717/white/back-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/174447_1717_01W_000C_C2022_B_032.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    },
+    "Yam": {
+      "front": {
+        "modelView": {
+          "image": "/revision-photos/C1717/yam/front-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.51,
+          "photoWidthIn": 46,
+          "source": "https://jiffy.imgix.net/174459_1717_44P_167C_C2022_F_022.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      },
+      "back": {
+        "image": "/revision-photos/C1717/yam/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.377,
+        "photoWidthIn": 32.2,
+        "source": "https://jiffyimg.imgix.net/174465_1717_44P_167C_C2022_B_011.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress",
+        "modelView": {
+          "image": "/revision-photos/C1717/yam/back-model.jpg",
+          "centerX": 0.5,
+          "centerY": 0.49,
+          "photoWidthIn": 46,
+          "source": "https://jiffyimg.imgix.net/174465_1717_44P_167C_C2022_B_011.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        }
+      }
+    }
+  },
+  "Q800": {
+    "Black": {
+      "front": {
+        "image": "/revision-photos/Q800/black/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.68,
+        "photoWidthIn": 24,
+        "source": "https://jiffyimg.imgix.net/c7a360625db75f.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+      },
+      "back": {
+        "image": "/revision-photos/Q800/black/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.68,
+        "photoWidthIn": 24,
+        "source": "https://jiffyimg.imgix.net/7fb7c078c193ad.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+      }
+    },
+    "Natural": {
+      "front": {
+        "image": "/revision-photos/Q800/natural/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.68,
+        "photoWidthIn": 24,
+        "source": "https://jiffy.imgix.net/5b71c7378d3ad5.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+      },
+      "back": {
+        "image": "/revision-photos/Q800/natural/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.68,
+        "photoWidthIn": 24,
+        "source": "https://jiffy.imgix.net/a8ac12115ebf59.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+      }
+    },
+    "Navy": {
+      "front": {
+        "image": "/revision-photos/Q800/navy/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.68,
+        "photoWidthIn": 24,
+        "source": "https://jiffy.imgix.net/1cfc0148960cd8.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+      },
+      "back": {
+        "image": "/revision-photos/Q800/navy/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.68,
+        "photoWidthIn": 24,
+        "source": "https://jiffyimg.imgix.net/7098d01fe4c9a0.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+      }
+    }
+  },
+  "6886": {
+    "Gold / White": {
+      "front": {
+        "image": "/revision-photos/6886/gold-white/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_245_front.jpg"
+      },
+      "back": {
+        "image": "/revision-photos/6886/gold-white/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_245_back.jpg"
+      }
+    },
+    "Purple / White": {
+      "front": {
+        "image": "/revision-photos/6886/purple-white/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_450_front.jpg"
+      },
+      "back": {
+        "image": "/revision-photos/6886/purple-white/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_450_back.jpg"
+      }
+    },
+    "Columbia Blue / White": {
+      "front": {
+        "image": "/revision-photos/6886/columbia-blue-white/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_293_front.jpg"
+      },
+      "back": {
+        "image": "/revision-photos/6886/columbia-blue-white/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_293_back.jpg"
+      }
+    },
+    "Navy / White": {
+      "front": {
+        "image": "/revision-photos/6886/navy-white/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_301_front.jpg"
+      },
+      "back": {
+        "image": "/revision-photos/6886/navy-white/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_301_back.jpg"
+      }
+    },
+    "Dark Green / White": {
+      "front": {
+        "image": "/revision-photos/6886/dark-green-white/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_438_front.jpg"
+      },
+      "back": {
+        "image": "/revision-photos/6886/dark-green-white/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_438_back.jpg"
+      }
+    },
+    "Royal / White": {
+      "front": {
+        "image": "/revision-photos/6886/royal-white/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_280_front.jpg"
+      },
+      "back": {
+        "image": "/revision-photos/6886/royal-white/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_280_back.jpg"
+      }
+    },
+    "Maroon / White": {
+      "front": {
+        "image": "/revision-photos/6886/maroon-white/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_380_front.jpg"
+      },
+      "back": {
+        "image": "/revision-photos/6886/maroon-white/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_380_back.jpg"
+      }
+    },
+    "Black / White": {
+      "front": {
+        "image": "/revision-photos/6886/black-white/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_420_front.jpg"
+      },
+      "back": {
+        "image": "/revision-photos/6886/black-white/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_420_back.jpg"
+      }
+    },
+    "Graphite / White": {
+      "front": {
+        "image": "/revision-photos/6886/graphite-white/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_R04_front.jpg"
+      },
+      "back": {
+        "image": "/revision-photos/6886/graphite-white/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_R04_back.jpg"
+      }
+    },
+    "Orange / White": {
+      "front": {
+        "image": "/revision-photos/6886/orange-white/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_320_front.jpg"
+      },
+      "back": {
+        "image": "/revision-photos/6886/orange-white/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_320_back.jpg"
+      }
+    },
+    "Scarlet / White": {
+      "front": {
+        "image": "/revision-photos/6886/scarlet-white/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_408_front.jpg"
+      },
+      "back": {
+        "image": "/revision-photos/6886/scarlet-white/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_408_back.jpg"
+      }
+    },
+    "White / Graphite": {
+      "front": {
+        "image": "/revision-photos/6886/white-graphite/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_751_front.jpg"
+      },
+      "back": {
+        "image": "/revision-photos/6886/white-graphite/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_751_back.jpg"
+      }
+    }
+  }
+}

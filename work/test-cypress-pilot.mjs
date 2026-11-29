@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { readFile, writeFile, mkdtemp } from 'node:fs/promises';
+import { readFile, writeFile, mkdtemp, readdir } from 'node:fs/promises';
+import { reviseCatalogs } from './revision-02/catalog.mjs';
 import { fileURLToPath } from 'node:url';
 import http from 'node:http';
 import path from 'node:path';
@@ -759,10 +760,19 @@ if (preview && !process.argv.includes('--legacy')) {
     catalogs[model.model] = { ...model, palette: long ? c6014Colors : c1717Colors,
       variants: variants.map(v => ({ ...v, stock: v.a ? 100 : 0 })) };
   }
-  studioHandler = await studioApi(catalogs, process.env.CYPRESS_STUDIO_SETTINGS_DIR || path.join(work, '.studio-settings'), publicOrigin);
+  reviseCatalogs(catalogs);
+  const photoDir=path.join(work,'revision-02/photos');
+  for(const file of await readdir(photoDir,{recursive:true})){
+    if(file.endsWith('.jpg')) routes['/revision-photos/'+file.split(path.sep).join('/')] = ['image/jpeg',await readFile(path.join(photoDir,file))];
+  }
+  studioHandler = await studioApi(catalogs, process.env.CYPRESS_STUDIO_SETTINGS_DIR || path.join(work, '.revision-02-settings'), publicOrigin);
   const studioDir = path.join(previewDir, 'studio');
   const shell = ['text/html', await readFile(path.join(studioDir, 'index.html'))];
   for (const route of ['/', '/?sleeves=short', '/?sleeves=long', '/operator', '/operator?sleeves=long']) routes[route] = shell;
+  for(const id of Object.keys(catalogs)){
+    routes['/?product='+id]=shell;
+    routes['/operator?product='+id]=shell;
+  }
   for (const name of ['app.mjs','media.mjs','rules.mjs','operator.mjs','studio.css']) {
     routes['/studio/'+name] = [name.endsWith('.css') ? 'text/css' : 'text/javascript', await readFile(path.join(studioDir,name))];
   }

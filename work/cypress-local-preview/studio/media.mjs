@@ -2,7 +2,7 @@ import {bounds,limits} from './rules.mjs';
 
 export function database() {
   return new Promise((resolve,reject)=>{
-    const request=indexedDB.open('cypress-design-studio',1);
+    const request=indexedDB.open('cypress-design-studio-revision-02',1);
     request.onupgradeneeded=()=>request.result.createObjectStore('records');
     request.onsuccess=()=>resolve(request.result);
     request.onerror=()=>reject(request.error);
@@ -47,15 +47,28 @@ export async function loadFont(asset) {
   await fonts.get(asset.id);
 }
 export const builtins={'Poppins':'Poppins', 'Georgia':'Georgia', 'Courier New':'Courier New', 'Whisper':'Whisper'};
-export async function frame(catalog,config,design,size,area) {
-  const view=catalog.colors[design.color][area], photo=await image(view.image);
+export async function frame(catalog,config,design,size,area,onModel=false) {
+  const productView=catalog.colors[design.color][area];
+  const view=onModel?productView.modelView:productView, photo=await image(view.image);
   const width=800, height=width*photo.naturalHeight/photo.naturalWidth;
   const garment=catalog.sizes[size];
   const inch=width/(view.photoWidthIn ? view.photoWidthIn*(garment.sleevePreviewScale||1) : garment.chestIn/view.chestFraction);
   const limit=limits(catalog,config,size,area);
   const centerX=view.centerX??view.fabric.reduce((sum,p)=>sum+p[0],0)/view.fabric.length;
-  const centerY=view.collarY!=null ? (view.collarY*height+(3+limit.h/2)*inch)/height : (Math.min(...view.fabric.map(p=>p[1]))+Math.max(...view.fabric.map(p=>p[1])))/2;
+  const centerY=view.centerY ?? (view.collarY!=null ? (view.collarY*height+(3+limit.h/2)*inch)/height : (Math.min(...view.fabric.map(p=>p[1]))+Math.max(...view.fabric.map(p=>p[1])))/2);
   return {photo,width,height,inch,x:width*centerX,y:height*centerY,limit};
+}
+export function textLayout(ctx,l) {
+    const lines=l.text.split('\n');
+    ctx.font='100px "'+l.font+'"';
+    ctx.letterSpacing=((l.tracking??0)*100)+"px";
+    const width=Math.max(1,...lines.map(t=>ctx.measureText(t).width));
+    // Use the same font metrics and line box in the editor, proof and print.
+    const metric=ctx.measureText('Mg');
+    const ascent=metric.fontBoundingBoxAscent||100, descent=metric.fontBoundingBoxDescent||25;
+    const lineHeight=(ascent+descent)*(l.leading??1);
+    const scale=Math.min(l.w/width,l.h/(ascent+descent+lineHeight*(lines.length-1)));
+    return {lines,ascent,descent,lineHeight,scale};
 }
 export async function drawLayer(ctx,l,assets) {
   const bitmap=l.type==='image'?await image(url(assets[l.processed||l.asset].blob)):null;
@@ -66,18 +79,12 @@ export async function drawLayer(ctx,l,assets) {
   ctx.save(); ctx.translate(l.x,l.y); ctx.rotate(l.rotation*Math.PI/180);
   if(bitmap)ctx.drawImage(bitmap,-l.w/2,-l.h/2,l.w,l.h);
   else{
-    const lines=l.text.split('\n');
-    ctx.font='100px "'+l.font+'"'; ctx.textBaseline='alphabetic'; ctx.fillStyle=l.color;
-    const width=Math.max(1,...lines.map(t=>ctx.measureText(t).width));
-    // Use the same font metrics and line box in the editor, proof and print.
-    const metric=ctx.measureText('Mg');
-    const ascent=metric.fontBoundingBoxAscent||100, descent=metric.fontBoundingBoxDescent||25;
-    const lineHeight=ascent+descent;
-    const scale=Math.min(l.w/width,l.h/(lineHeight*lines.length));
+    const {lines,ascent,descent,lineHeight,scale}=textLayout(ctx,l);
+    ctx.textBaseline='alphabetic'; ctx.fillStyle=l.color;
     ctx.textAlign=l.align;
     ctx.scale(scale,scale);
     const anchor=l.align==='center'?0:(l.align==='left'?-1:1)*l.w/(2*scale);
-    lines.forEach((line,i)=>ctx.fillText(line,anchor,(i-lines.length/2)*lineHeight+ascent));
+    lines.forEach((line,i)=>ctx.fillText(line,anchor,(i-(lines.length-1)/2)*lineHeight+(ascent-descent)/2));
   }
   ctx.restore();
 }

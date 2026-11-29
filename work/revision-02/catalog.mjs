@@ -1,0 +1,54 @@
+import photographs from './views.json' with {type:'json'};
+// Center and scale coordinates refer to the verified source photo, in image fractions.
+// Limits and fixture variants are for merchant review; they do not authorize production.
+const wearSizes={Small:18,Medium:20.25,Large:22,'X large':24,'2XL':26,'3XL':28};
+const products=[
+  {model:'18000',brand:'Gildan',title:'Heavy Blend Crewneck Sweatshirt',limit:[9,10],sizes:wearSizes,base:1800},
+  {model:'18500',brand:'Gildan',title:'Heavy Blend Hoodie',limit:[8,6],sizes:wearSizes,base:2200},
+  {model:'Q800',brand:'Q-Tees',title:'Promotional Tote',limit:[10,10],sizes:{'One Size':20.25},base:600},
+  {model:'112FP',brand:'Richardson',title:'Five-Panel Trucker Cap',limit:[3.5,1.8],sizes:{'Adjustable':20.25},base:1000},
+  {model:'6886',brand:'Augusta Sportswear',title:'Match-Up Basketball Jersey',limit:[6,9],sizes:wearSizes,base:1600}
+];
+export function reviseCatalogs(catalogs){
+  for(const [id,c] of Object.entries(catalogs)){
+    const long=id==='6014';
+    c.title=long?'Heavyweight Long Sleeve T-Shirt':'Adult Heavyweight T-Shirt';c.brand='Comfort Colors';
+    c.expected=['front','back','left-sleeve','right-sleeve',...(long?['left-cuff','right-cuff']:[])];
+    for(const [color,views] of Object.entries(c.colors)){
+      const name=views.front.image.split('/').pop();
+      if(!long){
+        delete views.back;
+        const verified=photographs.C1717[color];
+        if(verified?.front?.modelView)views.front.modelView=verified.front.modelView;
+        if(verified?.back)views.back=verified.back;
+      }
+      for(const side of c.expected.filter(k=>k.includes('-'))){
+        const cuff=side.endsWith('cuff');
+        views[side]={image:'/revision-photos/'+id+'/'+side+'/'+name,centerX:.55,centerY:.5,photoWidthIn:cuff?4:long?6:5};
+      }
+      if(long&&color==='Watermelon')views.front.modelView={image:'/photos/6014/watermelon.jpg',centerX:.51,centerY:.47,photoWidthIn:43};
+    }
+    if(!long){
+      c.sizes={...Object.fromEntries(Object.entries(wearSizes).map(([size,chestIn])=>[size,{chestIn}])),...c.sizes};
+      for(const color of c.palette) for(const size of Object.keys(c.sizes)){
+        if(!c.variants.some(v=>v.o[0]===color.name&&v.o[1]===size))
+          c.variants.push({id:'C1717-'+color.name+'-'+size,o:[color.name,size],stock:100});
+      }
+    }
+    c.printLimits={'left-sleeve':long?[2.2,8]:[2,2],'right-sleeve':long?[2.2,8]:[2,2],'left-cuff':[1.6,.68],'right-cuff':[1.6,.68]};
+  }
+  const template=catalogs.C1717;
+  for(const p of products){
+    const colors=photographs[p.model];
+    const hexes={Black:'#242424',Navy:'#203652',White:'#f8f8f6',Natural:'#d6cbb0',Sand:'#baaa93',Gold:'#dfad29',Purple:'#733888','Columbia Blue':'#88b0d0','Dark Green':'#235438',Royal:'#285cac',Maroon:'#74283b',Graphite:'#646870',Orange:'#ee772f',Scarlet:'#b92a35'};
+    const palette=Object.entries(colors).map(([name,views])=>({name,src:views.front.image,hex:hexes[name.split(' / ')[0]]}));
+    const sizes=Object.fromEntries(Object.entries(p.sizes).map(([size,chestIn])=>[size,{chestIn}]));
+    const methods={dtf:{rates:{garmentCents:p.base,placements:{front:300}}},embroidery:{rates:{garmentCents:p.base,placements:{front:500}}}};
+    catalogs[p.model]={model:p.model,title:p.title,brand:p.brand,fixture:true,currency:template.currency,bulkDiscounts:template.bulkDiscounts,
+      methods,sizes,expected:p.model==='112FP'?['front']:['front','back',...(['18000','18500'].includes(p.model)?['left-sleeve','right-sleeve']:[])],
+      accessory:['Q800','112FP'].includes(p.model),printLimits:{front:p.limit,back:p.limit,'left-sleeve':[1.75,2.25],'right-sleeve':[1.75,2.25]},palette,
+      colors,variants:palette.flatMap(({name})=>Object.keys(sizes).map(size=>({id:p.model+'-'+name+'-'+size,o:[name,size],stock:100})))};
+  }
+  const navigation=['C1717','6014','18000','18500','Q800','112FP','6886'].map(id=>({id,title:catalogs[id].title}));
+  for(const c of Object.values(catalogs))c.navigation=navigation;
+}

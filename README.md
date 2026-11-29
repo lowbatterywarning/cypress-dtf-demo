@@ -1,3 +1,7 @@
+# Revision 02 comparison demo
+
+See the [Revision 02 review guide](work/revision-02/REVIEW.md) for the seven-product catalog, photo coverage, test commands, and separate deployment. This branch uses port 43174 for side-by-side review when launched as documented. The sections below describe the original two-shirt demo.
+
 # Cypress DTF hosted demos
 
 The Docker image sets `CYPRESS_STUDIO_PUBLIC_ORIGIN=https://cypress-demo.zamfara.org` for hosted mode. The proxy must preserve the public Host header. Cart requests require the exact configured HTTPS Origin and Host. The public demo settings page at `/operator` stores garment settings and fonts in each visitor’s browser. Refresh the shopper page to apply changes. Clearing site data restores defaults. Settings writes require the same HTTPS Origin and Host as cart requests. Leave this variable unset for local HTTP development. Run `node --test work/test-studio-origin.mjs` to check both modes without contacting the public site.

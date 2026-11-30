@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { readFile, writeFile, mkdtemp, readdir } from 'node:fs/promises';
@@ -762,8 +763,24 @@ if (preview && !process.argv.includes('--legacy')) {
   }
   reviseCatalogs(catalogs);
   const photoDir=path.join(work,'revision-02/photos');
+  const versionedPhotos=new Map();
   for(const file of await readdir(photoDir,{recursive:true})){
-    if(file.endsWith('.jpg')) routes['/revision-photos/'+file.split(path.sep).join('/')] = ['image/jpeg',await readFile(path.join(photoDir,file))];
+    if(!file.endsWith('.jpg'))continue;
+    const url='/revision-photos/'+file.split(path.sep).join('/');
+    const bytes=await readFile(path.join(photoDir,file));
+    const digest=createHash('sha256').update(bytes).digest('hex');
+    const versioned=url.slice(0,-4)+'.'+digest+'.jpg';
+    routes[url]=routes[versioned]=['image/jpeg',bytes];
+    versionedPhotos.set(url,versioned);
+  }
+  for(const catalog of Object.values(catalogs)){
+    for(const color of catalog.palette)color.src=versionedPhotos.get(color.src)??color.src;
+    for(const views of Object.values(catalog.colors)){
+      for(const view of Object.values(views)){
+        for(const photo of [view,view.modelView].filter(Boolean))
+          photo.image=versionedPhotos.get(photo.image)??photo.image;
+      }
+    }
   }
   studioHandler = await studioApi(catalogs, process.env.CYPRESS_STUDIO_SETTINGS_DIR || path.join(work, '.revision-02-settings'), publicOrigin);
   const studioDir = path.join(previewDir, 'studio');
@@ -785,7 +802,9 @@ const server = http.createServer((req, res) => {
   const route = routes[req.url] || photoRoutes.get(req.url) || sleeveRoutes.get(req.url) || shortBackRoutes.get(req.url) ||
     (req.url.endsWith('.svg') ? ['image/svg+xml', shirt(req.url)] : null);
   if (!route) return res.writeHead(404).end();
-  res.writeHead(200, { 'Content-Type': route[0] }).end(route[1]);
+  const headers={ 'Content-Type':route[0] };
+  if(pathname.startsWith('/revision-photos/') && /\.[0-9a-f]{64}\.jpg$/.test(pathname))headers['Cache-Control']='public, max-age=31536000, immutable';
+  res.writeHead(200, headers).end(route[1]);
 });
 const host = preview ? process.env.CYPRESS_PREVIEW_HOST || '127.0.0.1' : '127.0.0.1';
 const port = preview ? Number(process.env.CYPRESS_PREVIEW_PORT || 43171) : 0;

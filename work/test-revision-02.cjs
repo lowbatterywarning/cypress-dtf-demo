@@ -29,7 +29,12 @@ async function main() {
         if(width===1440){
           const urls=new Set(Object.values(catalog.colors).flatMap(views=>Object.values(views).flatMap(v=>[v.image,v.modelView?.image].filter(Boolean))));
           for(const url of urls){
-            const r=await fetch(origin+url);assert.equal(r.status,200,url);assert.match(r.headers.get('content-type'),/^image\/jpeg/,url);await r.arrayBuffer();
+            const r=await fetch(origin+url);assert.equal(r.status,200,url);assert.match(r.headers.get('content-type'),/^image\/jpeg/,url);const bytes=await r.arrayBuffer();
+            if(url.startsWith('/revision-photos/')){
+              const digest=require('node:crypto').createHash('sha256').update(Buffer.from(bytes)).digest('hex');
+              assert.ok(url.endsWith('.'+digest+'.jpg'),url);
+              assert.match(r.headers.get('cache-control'),/immutable/);
+            }
           }
         }
         assert.equal(await page.locator('#catalog-model').inputValue(),model);

@@ -3,20 +3,35 @@ import {methodNames,areaNames} from './rules.mjs';
 export async function operator({app,catalog,config,request,library,disabledFonts,esc,notify,model}){
   let method='dtf';
   const draft=structuredClone(config);draft.stock??={};
-  const json=value=>esc(JSON.stringify(value,null,2));
-  const input=(key,label,value,type='text')=>`<label class="field">${label}<input name="${key}" type="${type}" value="${esc(value)}"></label>`;
+  const sizes=Object.keys(catalog.sizes), areas=Object.keys(draft.limits);
+  let color=catalog.palette[0].name;
+  const input=(key,label,value,type='text',attrs='')=>`<label class="field">${esc(label)}<input name="${esc(key)}" type="${type}" value="${esc(value)}" ${attrs}></label>`;
+  const number=(key,label,value,attrs='min="0" step="1" required')=>input(key,label,value,'number',attrs);
+  const price=(key,label,cents)=>number(key,label+' ($)',((cents??0)/100).toFixed(2),'min="0" max="1000" step=".01" required');
+  function colorFields(){
+    return price('color-price','Extra charge for '+color,draft.colorCents[color])+
+      '<p>Leave stock blank to use the catalog quantity. Enter 0 for out of stock.</p><div class="fields">'+
+      sizes.map(size=>number('stock-'+size,size+' stock',draft.stock[color]?.[size]??'','min="0" step="1" max="100000"')).join('')+'</div>';
+  }
+  function tierRow(t,i){
+    const fixed=i===0?' readonly':'';
+    return `<div class="fields discount-row">${number('tier-min','Minimum quantity',t.min,'min="1" required'+fixed)}${number('tier-percent','Discount (%)',t.percent,'min="0" max="100" step="any" required'+fixed)}${i?'<button type="button" data-remove-tier>Remove tier</button>':''}</div>`;
+  }
   const textbox=(key,label,value)=>`<label class="field">${label}<textarea name="${key}" rows="3">${esc(value)}</textarea></label>`;
   function render(){
     const m=draft.methods[method];
     app.innerHTML=`<div class="operator"><div class="title"><h1>Studio settings</h1><a href="/?product=${model}">Open product</a></div><p>Changes apply only to this browser. Refresh the product page after saving. · ${model} &nbsp; ${catalog.navigation.filter(p=>p.id!==model).map(p=>`<a href="/operator?product=${p.id}">${esc(p.id)}</a>`).join(" · ")}</p>
     <form id="settings" class="stack"><section class="card controls"><h2>Print methods</h2><select aria-label="Print method settings" id="method-admin">${Object.entries(methodNames).map(([key,v])=>`<option value="${key}" ${method===key?'selected':''}>${v}</option>`).join('')}</select><label class="check"><input type="checkbox" name="enabled" ${m.enabled?'checked':''}>Offer this method</label>
-    ${textbox('description','Method description, fabric restrictions and warnings',m.description)}${textbox('guidance','Short artwork requirements',m.guidance)}${textbox('colors','Approved colors, one per line (empty allows all eligible colors)',m.colors.join('\n'))}
-    <div class="fields">${input('baseCents','Garment base (cents)',m.baseCents,'number')}${input('squareInchCents','Print per square inch (cents)',m.squareInchCents,'number')}${input('highPpi','High quality PPI',m.highPpi,'number')}${input('lowPpi','Review threshold PPI',m.lowPpi,'number')}</div>
-    <label class="field">Print charge by area (cents)<textarea name="charges" rows="4">${json(m.charges)}</textarea></label>
+    ${textbox('description','Method description, fabric restrictions and warnings',m.description)}${textbox('guidance','Short artwork requirements',m.guidance)}<details><summary>Approved colors</summary><p>${method==='sublimation'?'Select the eligible light colors.':'Leave all unchecked to allow every eligible color.'}</p><div class="row">${catalog.palette.map(({name})=>`<label><input type="checkbox" name="colors" value="${esc(name)}" ${m.colors.includes(name)?'checked':''}>${esc(name)}</label>`).join('')}</div></details>
+    <div class="fields">${price('baseCents','Base garment price',m.baseCents)}${price('squareInchCents','Price per square inch',m.squareInchCents)}${input('highPpi','High quality PPI',m.highPpi,'number')}${input('lowPpi','Review threshold PPI',m.lowPpi,'number')}</div>
+    <h3>Print charge by placement</h3><div class="fields">${areas.map(a=>price('charge-'+a,areaNames[a],m.charges[a])).join('')}</div>
     <label class="file">Upload example photo<input type="file" id="example" accept="image/png,image/jpeg,image/webp"></label> ${m.image?'<button type="button" id="clear-photo">Remove photo</button><img alt="Current method example" style="max-width:140px;display:block" src="'+esc(m.image)+'">':''}</section>
     <section class="card controls"><h2>Garment and pricing</h2>${input('polyester','Polyester content (%)',draft.polyester,'number')}
     <b>Print areas</b><div class="row">${Object.keys(draft.limits).map(a=>`<label><input type="checkbox" name="area" value="${a}" ${draft.areas.includes(a)?'checked':''}>${areaNames[a]}</label>`).join('')}</div>
-    ${[['limits','Maximum print width and height (inches)'],['surcharges','Size surcharges (cents)'],['colorCents','Color surcharges (cents)'],['stock','Stock overrides by color and size, e.g. {"Ivory":{"Medium":0}}'],['tiers','Bulk discount tiers']].map(([k,label])=>`<label class="field">${label}<textarea name="${k}" rows="5">${json(draft[k])}</textarea></label>`).join('')}
+    <h3>Maximum print dimensions</h3>${areas.map(a=>`<div><strong>${esc(areaNames[a])}</strong><div class="fields">${number('width-'+a,'Width (in)',draft.limits[a][0],'min=".001" step="any" required')}${number('height-'+a,'Height (in)',draft.limits[a][1],'min=".001" step="any" required')}</div></div>`).join('')}
+    <h3>Extra charge by size</h3><div class="fields">${sizes.map(size=>price('size-'+size,size,draft.surcharges[size])).join('')}</div>
+    <h3>Color pricing and stock</h3><label class="field">Garment color<select id="stock-color">${catalog.palette.map(({name})=>`<option ${name===color?'selected':''}>${esc(name)}</option>`).join('')}</select></label><div id="color-fields">${colorFields()}</div>
+    <h3>Bulk discounts</h3><div id="tier-list">${draft.tiers.map(tierRow).join('')}</div><button type="button" id="add-tier">Add discount tier</button>
     ${textbox('guidelines','General artwork guidelines',draft.guidelines)}${textbox('notice','Important artwork notice',draft.notice)}${textbox('disclaimer','Mockup disclaimer',draft.disclaimer)}</section>
     <button class="primary" type="submit">Save garment settings</button></form>
     <section class="card controls"><h2>Studio fonts</h2><p>Available to designs on this browser. Saved designs keep their selected font.</p>
@@ -24,13 +39,27 @@ export async function operator({app,catalog,config,request,library,disabledFonts
     <label class="file">Add TTF or OTF<input id="font-file" type="file" accept=".ttf,.otf"></label>${Object.values(library).map(f=>`<div class="row">${esc(f.name)} <button data-font-remove="${f.id}">Remove font</button></div>`).join('')}</section></div>`;
     app.setAttribute('aria-busy','false');
   }
+  function collectColor(form){
+    const cents=Math.round(Number(form.get('color-price'))*100);
+    if(cents)draft.colorCents[color]=cents;else delete draft.colorCents[color];
+    const stock={};
+    for(const size of sizes){const v=form.get('stock-'+size);if(v!=='')stock[size]=Number(v);}
+    if(Object.keys(stock).length)draft.stock[color]=stock;else delete draft.stock[color];
+  }
   function collect(){
     const form=new FormData(app.querySelector('#settings')),m=draft.methods[method];
     for(const k of ['description','guidance'])m[k]=form.get(k).trim();
-    m.enabled=form.has('enabled');m.colors=form.get('colors').split('\n').map(s=>s.trim()).filter(Boolean);
-    for(const k of ['baseCents','squareInchCents','highPpi','lowPpi'])m[k]=Number(form.get(k));
-    m.charges=JSON.parse(form.get('charges'));
-    for(const k of ['tiers','limits','surcharges','colorCents','stock'])draft[k]=JSON.parse(form.get(k));
+    m.enabled=form.has('enabled');m.colors=form.getAll('colors');
+    for(const k of ['baseCents','squareInchCents'])m[k]=Math.round(Number(form.get(k))*100);
+    for(const k of ['highPpi','lowPpi'])m[k]=Number(form.get(k));
+    for(const a of areas){
+      m.charges[a]=Math.round(Number(form.get('charge-'+a))*100);
+      draft.limits[a]=[Number(form.get('width-'+a)),Number(form.get('height-'+a))];
+    }
+    for(const size of sizes)draft.surcharges[size]=Math.round(Number(form.get('size-'+size))*100);
+    collectColor(form);
+    const percentages=form.getAll('tier-percent');
+    draft.tiers=form.getAll('tier-min').map((v,i)=>({min:Number(v),percent:Number(percentages[i])}));
     for(const k of ['guidelines','notice','disclaimer'])draft[k]=form.get(k).trim();
     draft.polyester=Number(form.get('polyester')); draft.areas=form.getAll('area');
   }
@@ -40,6 +69,12 @@ export async function operator({app,catalog,config,request,library,disabledFonts
   }
   app.addEventListener('submit',e=>{e.preventDefault();task(async()=>{collect();await request('settings',draft);await record('settings-'+model,draft);notify('Garment settings saved.');});});
   app.addEventListener('change',e=>{
+    if(e.target.id==='stock-color'){
+      const fields=app.querySelector('#color-fields');
+      for(const el of fields.querySelectorAll('input'))if(!el.reportValidity()){e.target.value=color;return;}
+      collectColor(new FormData(app.querySelector('#settings')));
+      color=e.target.value;fields.innerHTML=colorFields();return;
+    }
     if(!['method-admin','example','font-file'].includes(e.target.id)&&!e.target.dataset.builtin)return;
     task(async()=>{
     const el=e.target;
@@ -62,6 +97,13 @@ export async function operator({app,catalog,config,request,library,disabledFonts
     }
   });});
   app.addEventListener('click',e=>{
+    if(e.target.id==='add-tier'){
+      const rows=app.querySelectorAll('.discount-row'),last=rows[rows.length-1];
+      const min=Number(last.querySelector('[name=tier-min]').value)+1;
+      const percent=Number(last.querySelector('[name=tier-percent]').value);
+      last.insertAdjacentHTML('afterend',tierRow({min,percent},rows.length));return;
+    }
+    if(e.target.hasAttribute('data-remove-tier')){e.target.closest('.discount-row').remove();return;}
     if(e.target.id!=='clear-photo'&&!e.target.dataset.fontRemove)return;
     task(async()=>{
     if(e.target.id==='clear-photo'){collect();draft.methods[method].image='';render();}

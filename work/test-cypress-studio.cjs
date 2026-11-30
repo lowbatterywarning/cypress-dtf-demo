@@ -110,8 +110,14 @@ async function main(){
         await admin.locator('#font-file').setInputFiles(path.join(__dirname,'cypress-theme-pilot/assets/Whisper-Regular.ttf'));
         await admin.getByText('Font added.',{exact:true}).waitFor();
         await admin.locator('[name=guidance]').fill('Local studio requirement');
-        await admin.locator('[name=stock]').fill('{"Pepper":{"Medium":0}}');
+        await admin.locator('#stock-color').selectOption('Pepper');
+        await admin.getByLabel('Medium stock',{exact:true}).fill('0');
+        await admin.getByLabel('Extra charge for Pepper ($)',{exact:true}).fill('2.35');
+        await admin.locator('#add-tier').click();await admin.locator('[data-remove-tier]').last().click();
         await admin.getByRole('button',{name:'Save garment settings'}).click();await admin.getByText('Garment settings saved.').waitFor();
+        await admin.reload();await admin.locator("#stock-color").selectOption("Pepper");
+        assert.equal(await admin.getByLabel("Extra charge for Pepper ($)",{exact:true}).inputValue(),"2.35");
+        assert.equal(await admin.getByLabel("Medium stock",{exact:true}).inputValue(),"0");
         const otherVisitor=await browser.newContext();
         try{
           const other=await otherVisitor.newPage();

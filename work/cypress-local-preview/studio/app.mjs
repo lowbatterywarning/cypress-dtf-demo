@@ -45,8 +45,12 @@ function reconcile(){
   if(!layers().some(l=>l.id===selected))selected=layers().at(-1)?.id??null;
 }
 function picker(){
-  const colors=catalog.palette.filter((c,i)=>allColors||i<10||c.name===d.color);
-  return `<div><b>Garment Color</b> · <span data-current-color>${esc(colorLabel(d.color))}</span><div class="swatches">${colors.map(c=>btn(`<i style="--swatch:${esc(c.hex)}"></i>`,'color',`class="swatch" data-value="${esc(c.name)}" title="${esc(colorLabel(c.name))}" aria-label="${esc(colorLabel(c.name))}" aria-pressed="${c.name===d.color}"`)).join('')}</div>${btn(allColors?'Show fewer colors':'Show all colors','colors','class="link"')}</div>`;
+  const collapsed=catalog.palette.filter((c,i)=>i<10||c.name===d.color);
+  const colors=allColors?catalog.palette:collapsed;
+  const toggle=collapsed.length<catalog.palette.length
+    ?btn(allColors?'Show fewer colors':'Show all colors','colors',`class="link" aria-expanded="${allColors}"`)
+    :'';
+  return `<div><b>Garment Color</b> · <span data-current-color>${esc(colorLabel(d.color))}</span><div class="swatches">${colors.map(c=>btn(`<i style="--swatch:${esc(c.hex)}"></i>`,'color',`class="swatch" data-value="${esc(c.name)}" title="${esc(colorLabel(c.name))}" aria-label="${esc(colorLabel(c.name))}" aria-pressed="${c.name===d.color}"`)).join('')}</div>${toggle}</div>`;
 }
 function methodButtons(){
   return `<section class="card"><h2>Choose Print Method</h2><div class="method-grid">${Object.entries(methodNames).map(([id,name])=>{

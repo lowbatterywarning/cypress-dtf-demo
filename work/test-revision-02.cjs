@@ -38,8 +38,25 @@ async function main() {
           }
         }
         assert.equal(await page.locator('#catalog-model').inputValue(),model);
+        async function checkColorToggle(){
+          const swatches=page.locator('.swatch');
+          const visible=await swatches.count();
+          const toggle=act('colors');
+          if(visible===catalog.palette.length){
+            assert.equal(await toggle.count(),0,model+' already shows every color');
+          }else{
+            assert.equal(await toggle.innerText(),'Show all colors');
+            await toggle.click();
+            assert.equal(await swatches.count(),catalog.palette.length);
+            assert.equal(await toggle.innerText(),'Show fewer colors');
+            await toggle.click();
+            assert.equal(await swatches.count(),visible);
+          }
+        }
+        await checkColorToggle();
         const qty=page.locator('[data-qty]').first();await qty.fill('1');await qty.press('Tab');
         await act('customize').click();
+        await checkColorToggle();
         const colors=page.locator('.swatch');
         const fleece=['18000','18500'].includes(model);
         if(fleece){

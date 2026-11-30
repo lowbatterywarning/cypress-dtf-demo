@@ -23,6 +23,26 @@ async function main() {
       const page=await context.newPage();
       page.on('pageerror',err=>errors.push(err.message));page.setDefaultTimeout(6000);
       for(const model of ['C1717','6014','18000','18500','Q800','112FP','6886']){
+        if(width===1440&&['C1717','6014','18000','18500'].includes(model)){
+          await page.goto(origin+'/operator?product='+model);
+          for(const side of ['left','right']){
+            const placements=[['sleeve',model==='C1717'?[4,4]:[3.15,15.75]]];
+            if(model==='6014')placements.push(['cuff',[2.5,1.5]]);
+            for(const [area,dims] of placements){
+              for(const [i,key] of ['width','height'].entries()){
+                const field=page.locator('[name="'+key+'-'+side+'-'+area+'"]');
+                assert.equal(await field.inputValue(),String(dims[i]));
+                assert.equal(await field.getAttribute('placeholder'),String(dims[i]));
+              }
+            }
+          }
+          const field=page.locator('[name="width-left-sleeve"]');
+          for(const value of ['1','']){
+            await field.fill(value);await page.getByRole('button',{name:'Save garment settings'}).click();
+            await page.getByText('Garment settings saved.').waitFor();await page.reload();
+            assert.equal(await field.inputValue(),value||await field.getAttribute('placeholder'));
+          }
+        }
         await page.goto(origin+'/?product='+model);
         const act=id=>page.locator('[data-act="'+id+'"]');
         const catalog=(await (await fetch(origin+'/studio-api/'+model+'/catalog')).json()).catalog;

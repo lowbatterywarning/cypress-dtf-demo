@@ -1,6 +1,6 @@
 import {record,loadFont,builtins} from './media.mjs';
 import {methodNames,areaNames} from './rules.mjs';
-export async function operator({app,catalog,config,request,library,disabledFonts,esc,notify,model}){
+export async function operator({app,catalog,config,defaultLimits,request,library,disabledFonts,esc,notify,model}){
   let method='dtf';
   const draft=structuredClone(config);draft.stock??={};
   const sizes=Object.keys(catalog.sizes), areas=Object.keys(draft.limits);
@@ -12,6 +12,11 @@ export async function operator({app,catalog,config,request,library,disabledFonts
     return price('color-price','Extra charge for '+color,draft.colorCents[color])+
       '<p>Leave stock blank to use the catalog quantity. Enter 0 for out of stock.</p><div class="fields">'+
       sizes.map(size=>number('stock-'+size,size+' stock',draft.stock[color]?.[size]??'','min="0" step="1" max="100000"')).join('')+'</div>';
+  }
+  function dimension(area,key,index){
+    const limit=defaultLimits[area][index];
+    return number(key+'-'+area,(index?'Height':'Width')+' (in)',draft.limits[area][index],
+      `min=".001" max="${limit}" step="any" placeholder="${limit}"`);
   }
   function tierRow(t,i){
     const fixed=i===0?' readonly':'';
@@ -28,7 +33,7 @@ export async function operator({app,catalog,config,request,library,disabledFonts
     <label class="file">Upload example photo<input type="file" id="example" accept="image/png,image/jpeg,image/webp"></label> ${m.image?'<button type="button" id="clear-photo">Remove photo</button><img alt="Current method example" style="max-width:140px;display:block" src="'+esc(m.image)+'">':''}</section>
     <section class="card controls"><h2>Garment and pricing</h2>${number('polyester','Polyester content (%)',draft.polyester,'min="0" max="100" step="any" required')}
     <b>Print areas</b><div class="row">${Object.keys(draft.limits).map(a=>`<label><input type="checkbox" name="area" value="${a}" ${draft.areas.includes(a)?'checked':''}>${areaNames[a]}</label>`).join('')}</div>
-    <h3>Maximum print dimensions</h3>${areas.map(a=>`<div><strong>${esc(areaNames[a])}</strong><div class="fields">${number('width-'+a,'Width (in)',draft.limits[a][0],'min=".001" step="any" required')}${number('height-'+a,'Height (in)',draft.limits[a][1],'min=".001" step="any" required')}</div></div>`).join('')}
+    <h3>Maximum print dimensions</h3><p>Clear a measurement to use its default.</p>${areas.map(a=>`<div><strong>${esc(areaNames[a])}</strong> <small>${catalog.placementGuides?.[a]?.provisional?'Provisional default':'Default'} · ${defaultLimits[a].join(' × ')} in</small><div class="fields">${dimension(a,'width',0)}${dimension(a,'height',1)}</div></div>`).join('')}
     <h3>Extra charge by size</h3><div class="fields">${sizes.map(size=>price('size-'+size,size,draft.surcharges[size])).join('')}</div>
     <h3>Color pricing and stock</h3><label class="field">Garment color<select id="stock-color">${catalog.palette.map(({name})=>`<option ${name===color?'selected':''}>${esc(name)}</option>`).join('')}</select></label><div id="color-fields">${colorFields()}</div>
     <h3>Bulk discounts</h3><div id="tier-list">${draft.tiers.map(tierRow).join('')}</div><button type="button" id="add-tier">Add discount tier</button>
@@ -60,7 +65,7 @@ export async function operator({app,catalog,config,request,library,disabledFonts
     for(const k of ['highPpi','lowPpi'])m[k]=Number(form.get(k));
     for(const a of areas){
       m.charges[a]=Math.round(Number(form.get('charge-'+a))*100);
-      draft.limits[a]=[Number(form.get('width-'+a)),Number(form.get('height-'+a))];
+      draft.limits[a]=['width','height'].map((key,i)=>Number(form.get(key+'-'+a)||defaultLimits[a][i]));
     }
     for(const size of sizes)draft.surcharges[size]=Math.round(Number(form.get('size-'+size))*100);
     collectColor(form);

@@ -486,11 +486,12 @@ for(const type of ['dragover','dragleave','drop'])app.addEventListener(type,e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setExpanded(false);});
 app.addEventListener('change',e=>{if(e.target.id==='catalog-model')location.href='/?product='+encodeURIComponent(e.target.value);});
 try{
+  const defaultLimits=structuredClone(config.limits);
   Object.assign(config,await record('settings-'+model));
   library=await record('fonts')||{};
   disabledFonts=await record('disabled-fonts')||[];
   if(location.pathname==='/operator'){
-    const {operator}=await import('./operator.mjs');await operator({app,config,catalog,request,library,disabledFonts,esc,notify,model});
+    const {operator}=await import('./operator.mjs');await operator({app,config,catalog,defaultLimits,request,library,disabledFonts,esc,notify,model});
   }else{
     const saved=await record(timeKey);
     const settingsLink=document.createElement('a');

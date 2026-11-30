@@ -77,7 +77,7 @@ async function main(){
         await measure('w',4);await page.getByText('Quality Warning / Review Required · 150 × 150 PPI').waitFor();
         await act('background').click();await page.getByText('Use transparent version').click();
         await act('restore').click();assert.equal(await act('restore').count(),0);await act('undo').click();await act('restore').waitFor();
-        await page.locator('#shared').uncheck();await page.locator('#size').selectOption('Large');await measure('w',6);
+        await page.locator('#shared').uncheck();await page.locator('[data-act=editSize][data-value=Large]').click();assert.equal(await page.locator('#size').inputValue(),'Large');await measure('w',6);
         await qty('3XL',1);await page.locator('#size').selectOption('3XL');assert.equal(await field('w').inputValue(),'6');
         await qty('3XL',0);await page.locator('#size').selectOption('Large');
         await page.getByText(/Low Resolution.*100 × 100 PPI/).waitFor();await act('save').click();

@@ -57,6 +57,16 @@ async function main() {
         const qty=page.locator('[data-qty]').first();await qty.fill('1');await qty.press('Tab');
         await act('customize').click();
         await checkColorToggle();
+        assert.ok((await page.locator('.title small').innerText()).includes(catalog.title));
+        if(model==='6886'){
+          const white=page.locator('.swatch[data-value="White / Graphite"]');
+          await white.click();await page.locator('.swatch').first().click();await white.click();
+          assert.equal(await white.getAttribute('aria-pressed'),'true');
+        }
+        if(model==='112FP'){
+          await page.locator('.swatch[data-value=White]').click();
+          assert.deepEqual(await page.locator('.area img').first().evaluate(async im=>{await im.decode();return [im.naturalWidth,im.naturalHeight];}),[640,800]);
+        }
         const colors=page.locator('.swatch');
         const fleece=['18000','18500'].includes(model);
         if(fleece){

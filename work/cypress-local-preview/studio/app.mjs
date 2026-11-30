@@ -45,7 +45,7 @@ function reconcile(){
   if(!layers().some(l=>l.id===selected))selected=layers().at(-1)?.id??null;
 }
 function picker(){
-  const collapsed=catalog.palette.filter((c,i)=>i<10||c.name===d.color);
+  const collapsed=catalog.palette.length<=12?catalog.palette:catalog.palette.filter((c,i)=>i<10||c.name===d.color);
   const colors=allColors?catalog.palette:collapsed;
   const toggle=collapsed.length<catalog.palette.length
     ?btn(allColors?'Show fewer colors':'Show all colors','colors',`class="link" aria-expanded="${allColors}"`)
@@ -96,10 +96,15 @@ function editorControls(l){
 }
 const sleevePositions=Object.fromEntries(catalog.expected.filter(k=>k.includes('-')).map(k=>[k,['Center']]));
 const positions=catalog.accessory?{front:['Center'],back:['Center']}:{...sleevePositions,front:['Full Front','Left Chest','Right Chest','Center Chest'],back:['Full Back','Upper Back','Back Neck']};
+function sizeDesigns(){
+  const ordered=sizes.filter(s=>d.qty[s]>0);
+  if(ordered.length<2)return '<div id="size-designs"></div>';
+  return `<div id="size-designs"><strong>${d.shared?'Preview ordered sizes':'Edit a size design'}</strong><div class="buttons">${ordered.map(s=>btn(esc(sizeLabel(s))+' × '+d.qty[s],'editSize',`data-value="${esc(s)}" aria-pressed="${size===s}"`)).join('')}</div><small>${d.shared?'Edits apply to all sizes. Turn off sharing to style each size separately.':'Editing '+esc(sizeLabel(size))+' only.'}</small></div>`;
+}
 function studio(q){
   const l=layer(), method=currentMethod();
   if(!area)return `<section class="card">${picker()}<p>No photographed print area is enabled for this color. Choose another color or adjust studio settings.</p>${btn('← Product','back')}</section>`;
-  const title=`<div class="title"><div><small>${model} · ${esc(colorLabel(d.color))}</small><h1>Design Studio</h1></div><div class="buttons">${btn('← Product','back')}${btn('Save Design','save')}</div></div>`;
+  const title=`<div class="title"><div><small>${esc(catalog.brand)} ${esc(fullTitle)} · ${model} · ${esc(colorLabel(d.color))}</small><h1>Design Studio</h1></div><div class="buttons">${btn('← Product','back')}${btn('Save Design','save')}</div></div>`;
   const nav='<nav class="areas" aria-label="Print areas">'+liveAreas().map(a=>{
     const photo=catalog.colors[d.color][a];
     const thumb=photo?`<img src="${esc(photo.image)}" alt="">`:'<small>Waiting for photo</small>';
@@ -111,7 +116,7 @@ function studio(q){
   return `${title}<div class="studio">${nav}
   <figure class="mock card"><div class="preview-bar"><div class="buttons">${btn("Product View","view",`data-value="product" aria-pressed="${!modelView}"`)}${btn("Model View","view",`data-value="model" aria-pressed="${modelView}" ${catalog.colors[d.color][area]?.modelView?"":"disabled"}`)}</div><label class="field">Preview Size<select id="size">${options(sizes,size,sizeLabel)}</select></label></div>${catalog.colors[d.color][area]?.modelView?"":"<small>Model View · Waiting for photo.</small>"}<div class="viewport"><div class="stage"><canvas aria-label="Garment design"></canvas></div></div><div class="buttons">${btn('−','zoomOut','aria-label="Zoom out"')}<span id="zoom-level">${Math.round(zoom*100)}%</span>${btn('+','zoomIn','aria-label="Zoom in"')}${btn('Full Screen','fullscreen')}${btn('Undo','undo',past.length?'':'disabled')}${btn('Redo','redo',future.length?'':'disabled')}</div><figcaption>${esc(config.disclaimer)}</figcaption></figure>
   <div class="stack"><section class="card controls">${picker()}${methodButtons()}
-  <label class="check"><input id="shared" type="checkbox" ${d.shared?'checked':''}>Apply Design to All Sizes</label>
+  <label class="check"><input id="shared" type="checkbox" ${d.shared?'checked':''}>Apply Design to All Sizes</label>${sizeDesigns()}
   ${positions[area]?`<div><b>Print Position</b><div class="buttons">${positions[area].map(v=>btn(v,"position",`data-value="${v}" aria-pressed="${l?.position===v}" ${l?"":"disabled"}`)).join("")}</div></div>`:`<p>Print Position · ${areaNames[area]}</p>`}</section>
   <section class="card artwork"><h2>Your Artwork</h2><div class="drop" id="drop">Drag &amp; drop PNG or JPG<br><label class="file">Browse Files<input type="file" data-file="add" multiple accept="image/png,image/jpeg"></label></div>${btn('Add Text','text')}
   <small>Use a high-resolution transparent PNG at 300 DPI at the intended print size.</small><details><summary>Artwork Requirements</summary><small>${esc(method.guidance)}</small><small>${esc(config.guidelines)}</small></details>${btn('View Full Artwork Guidelines','guidelines','class="link"')}<details><summary>Important Artwork Notice</summary><small>${esc(config.notice)}</small></details>
@@ -243,6 +248,7 @@ function setQty(s,value,typing=false){
   const newCell=holder.querySelector('[data-qty="'+s+'"]').closest('.quantity');
   newCell.querySelector('input').replaceWith(input);oldCell.replaceWith(newCell);input.focus({preventScroll:true});
   const q=quote(catalog,config,d);app.querySelector('.tiers').parentElement.outerHTML=discounts(q);
+  if($('#size-designs'))$('#size-designs').outerHTML=sizeDesigns();
   updateEstimate(q);
 }
 function updateEstimate(q){
@@ -345,6 +351,7 @@ async function action(name,value,el){
     case 'guidelines':showInfo(d.method,true);break;
     case 'info':showInfo(value);break;
     case 'clearPending':if(!catalog.colors[d.color][area])edit(()=>mutateLayers(list=>list.splice(0)));break;
+    case 'editSize':size=value;selected=null;render();break;
     case 'area':area=value;selected=null;zoom=1;render();break;
     case 'select':selected=value;render();break;
     case 'text':{

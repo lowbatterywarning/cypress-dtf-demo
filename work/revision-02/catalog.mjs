@@ -41,7 +41,7 @@ export function reviseCatalogs(catalogs){
   for(const p of products){
     const colors=photographs[p.model];
     const hexes={Black:'#242424',Navy:'#203652',White:'#f8f8f6',Natural:'#d6cbb0',Sand:'#baaa93',Gold:'#dfad29',Purple:'#733888','Columbia Blue':'#88b0d0','Dark Green':'#235438',Royal:'#285cac',Maroon:'#74283b',Graphite:'#646870',Orange:'#ee772f',Scarlet:'#b92a35'};
-    const palette=Object.entries(colors).map(([name,views])=>({name,src:views.front.image,hex:hexes[name.split(' / ')[0]]}));
+    const palette=Object.entries(colors).map(([name,views])=>({name,src:views.front.image,hex:views.front.swatch??hexes[name.split(' / ')[0]]}));
     const sizes=Object.fromEntries(Object.entries(p.sizes).map(([size,chestIn])=>[size,{chestIn}]));
     const methods={dtf:{rates:{garmentCents:p.base,placements:{front:300}}},embroidery:{rates:{garmentCents:p.base,placements:{front:500}}}};
     catalogs[p.model]={model:p.model,title:p.title,brand:p.brand,fixture:true,currency:template.currency,bulkDiscounts:template.bulkDiscounts,

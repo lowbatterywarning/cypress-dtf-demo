@@ -6,7 +6,7 @@ Use the product dropdown to compare seven Cypress catalog examples. Product View
 | --- | --- | --- |
 | Comfort Colors C1717 tee | Color-specific fronts and sleeve crops, 21 photographed backs and 26 front model views | Matching back and model photos for the remaining colors |
 | Comfort Colors 6014 long sleeve | Front, back, sleeves and cuffs, Watermelon front model | Other matching model views and dedicated cuff close-ups |
-| Gildan 18000 sweatshirt and 18500 hoodie | Black, Navy and Sand. Cropped front/back product photos, corresponding full model views where supplied, and sleeve crops | Flat-lays and measured sleeve close-ups |
+| Gildan 18000 sweatshirt and 18500 hoodie | 38 crewneck colors and 47 hoodie colors. SanMar flat fronts and backs, sleeve close-ups from the matching flat front, and separately photographed model views | Merchant-confirmed print measurements |
 | Q-Tees Q800 tote | Front and back in Black, Navy and Natural | Lifestyle/model views |
 | Richardson 112FP cap | Front in Black, Navy and White | Worn views and additional approved print areas |
 | Augusta 6886 jersey | Front and back in 12 colorways | Worn views |

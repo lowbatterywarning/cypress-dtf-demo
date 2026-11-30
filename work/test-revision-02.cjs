@@ -36,7 +36,20 @@ async function main() {
         const qty=page.locator('[data-qty]').first();await qty.fill('1');await qty.press('Tab');
         await act('customize').click();
         const colors=page.locator('.swatch');
-        for(const idx of [1,0]){
+        const fleece=['18000','18500'].includes(model);
+        if(fleece){
+          assert.equal(catalog.palette.length,model==='18000'?38:47);
+          await act('colors').click();
+          assert.equal(await colors.count(),catalog.palette.length);
+          for(const swatch of catalog.palette){
+            const views=catalog.colors[swatch.name];
+            assert.match(swatch.hex,/^#[0-9a-f]{6}$/i);
+            assert.match(views.front.source,/flatfront/i);
+            assert.match(views.back.source,/flatback/i);
+            for(const sleeve of ['left-sleeve','right-sleeve'])assert.equal(views[sleeve].source,views.front.source);
+          }
+        }
+        for(const idx of fleece?[catalog.palette.length-1,0]:[1,0]){
           await colors.nth(idx).click();
           const name=await colors.nth(idx).getAttribute('data-value');
           for(const key of Object.keys(catalog.colors[name])){

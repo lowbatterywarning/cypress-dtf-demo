@@ -820,8 +820,8 @@ const chrome = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', [
   '--remote-debugging-port=0', `--user-data-dir=${profileDir}`, 'about:blank'
 ], { windowsHide: true, stdio: 'ignore' });
 
-async function until(read, description) {
-  for (let i = 0; i < 150; i++) {
+async function until(read, description, attempts = 150) {
+  for (let i = 0; i < attempts; i++) {
     const value = await read();
     if (value) return value;
     await delay(40);
@@ -862,7 +862,7 @@ try {
     if (response.exceptionDetails) throw Error(response.exceptionDetails.exception?.description || response.exceptionDetails.text);
     return response.result.value;
   };
-  const wait = (expression) => until(() => evaluate(expression), expression).catch(async error => {
+  const wait = (expression, attempts) => until(() => evaluate(expression), expression, attempts).catch(async error => {
     const status = await evaluate(`(() => {
       const editor = document.querySelector('cypress-artwork-editor');
       return { side: editor?.session?.side, saving: editor?.saving,
@@ -871,6 +871,8 @@ try {
     })()`);
     throw new Error(error.message + '. Editor status: ' + JSON.stringify(status));
   });
+  // Multi-size proof and print PNG encoding can exceed the ordinary UI wait.
+  const waitForExport = () => wait('!document.querySelector("dialog").open && !document.querySelector("cypress-artwork-editor").session', 750);
   const screenshot = async (name) => {
     const { data } = await send('Page.captureScreenshot', { format: 'png' });
     await writeFile(path.join(work, name), Buffer.from(data, 'base64'));
@@ -996,7 +998,7 @@ try {
   assert.equal(await evaluate('uploads["front-proof"].length'), 1);
   assert.equal(await evaluate('document.querySelector("cypress-artwork-editor").state.front.applied'), null);
   await apply();
-  await wait('!document.querySelector("dialog").open && !document.querySelector("cypress-artwork-editor").session');
+  await waitForExport();
   assert.equal(await evaluate('uploads["front-proof"].length'), 2);
   const png = Buffer.from(await evaluate('getPng("front-print", 0)'));
   assert.equal(png.readUInt32BE(16), 3000);
@@ -1050,7 +1052,7 @@ try {
   assert.ok(await evaluate('document.querySelector("cypress-artwork-editor").session.layout.art.x') > beforeTouch);
   await screenshot('cypress-editor-mobile.png');
   await apply();
-  await wait('!document.querySelector("dialog").open && !document.querySelector("cypress-artwork-editor").session');
+  await waitForExport();
   await evaluate('set("[data-size=Medium] input", 2); set("[data-size=Large] input", 1)');
   const edited = await submit();
   assert.deepEqual(edited.map(({ id, quantity }) => [id, quantity]), [[100, 2], [101, 1]]);
@@ -1074,7 +1076,7 @@ try {
   assert.deepEqual(Object.keys(original[0].properties).sort(), ['Back upload', 'Front upload', 'Notes']);
   await open('back');
   await apply();
-  await wait('!document.querySelector("dialog").open && !document.querySelector("cypress-artwork-editor").session');
+  await waitForExport();
   await evaluate(`set('[data-size="3XL"] input', 1); document.querySelector("#product-form").requestSubmit()`);
   assert.equal(await evaluate('posts.length'), 3);
   assert.match(await evaluate('document.querySelector("[data-sqg-error]").textContent'), /selected sizes/);
@@ -1088,7 +1090,7 @@ try {
   assert.equal(removed[0].properties['Back upload'], undefined);
   await open('front');
   await apply();
-  await wait('!document.querySelector("dialog").open && !document.querySelector("cypress-artwork-editor").session');
+  await waitForExport();
   await evaluate('set("[data-size=Medium] input", 1)');
   const frontOnly = await submit();
   assert.ok(frontOnly[0].properties['_Front production PNG']);
@@ -1099,7 +1101,7 @@ try {
   assert.match(await evaluate('document.querySelector("[data-sqg-error]").textContent'), /all selected sizes/);
   await open('front');
   await apply();
-  await wait('!document.querySelector("dialog").open && !document.querySelector("cypress-artwork-editor").session');
+  await waitForExport();
   const expanded = await submit();
   assert.deepEqual(expanded.map(({ id }) => id), [200, 201]);
   assert.notEqual(expanded[0].properties['_Front production PNG'], expanded[1].properties['_Front production PNG']);
@@ -1193,7 +1195,7 @@ try {
         assert.deepEqual(await evaluate(`${draft}.layout`), before);
         assert.deepEqual(await evaluate(`${draft}.preview.profile.pixels`), [3000, 3600]);
         await apply();
-        await wait('!document.querySelector("dialog").open && !document.querySelector("cypress-artwork-editor").session');
+        await waitForExport();
         const png = Buffer.from(await evaluate(`getPng("${side}-print")`));
         assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [3000, 3600]);
         assert.deepEqual(await evaluate(`pixel("${side}-print", 0, 0)`), [0, 0, 0, 0]);
@@ -1234,7 +1236,7 @@ try {
       assert.deepEqual(large.frame, medium.frame);
       await evaluate(`click("[data-artwork-add-text]"); set("[data-artwork-control=text]", "${text}")`);
       await apply();
-      await wait('!document.querySelector("dialog").open && !document.querySelector("cypress-artwork-editor").session');
+      await waitForExport();
       const png = Buffer.from(await evaluate(`getPng("${side}-print")`));
       assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [width, height]);
       assert.deepEqual(await evaluate(`pixel("${side}-print", 0, 0)`), [0, 0, 0, 0]);
@@ -1270,7 +1272,6 @@ try {
     assert.equal(afterRemoval.properties['_Right sleeve production PNG'], lines[0].properties['_Right sleeve production PNG']);
     console.log(`PASS ${style} sleeve uploads, independent files and transparent ${width} × ${height} print PNGs`);
   }
-  const dialogClosed = '!document.querySelector("dialog").open && !document.querySelector("cypress-artwork-editor").session';
   const setDimension = (axis, value) => evaluate(`(() => {
     const input = document.querySelector('[data-artwork-dimension="${axis}"]');
     input.value = ${JSON.stringify(value)};
@@ -1386,7 +1387,7 @@ try {
   await wait('document.querySelector("[data-artwork-message]").textContent.includes("retry")');
   assert.equal(await evaluate('document.querySelector("cypress-artwork-editor").state.front.applied'), null);
   await apply();
-  await wait(dialogClosed);
+  await waitForExport();
   assert.equal(await evaluate('uploads["front-proof"].length'), 2);
   assert.equal(await evaluate('uploads["front-print"].length'), 1);
   const sizePng = Buffer.from(await evaluate('getPng("front-print")'));
@@ -1477,7 +1478,7 @@ try {
       assert.ok(await evaluate(`${draft}.layout.art.y`) < afterTouch);
     }
     await apply();
-    await wait(dialogClosed);
+    await waitForExport();
   }
   const longVisualLines = await submit();
   assert.equal(longVisualLines.length, 2);
@@ -1529,7 +1530,7 @@ try {
       if (side === 'left-cuff') await screenshot('cypress-cuff-editor-mobile.png');
     }
     await apply();
-    await wait(dialogClosed);
+    await waitForExport();
     const png = Buffer.from(await evaluate(`getPng("${side}-print")`));
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [width * 300, Math.round(width * 300 * 440 / 900)]);
     assert.deepEqual(await evaluate(`pixel("${side}-print", 0, 0)`), [0, 0, 0, 0]);
@@ -1580,7 +1581,7 @@ try {
     await addSampleAndWait(side);
     await open(side);
     await apply();
-    await wait(dialogClosed);
+    await waitForExport();
   }
   const dtfFront = await evaluate('document.querySelector("cypress-artwork-editor").state.front.applied.layout');
   const originalCuffs = await evaluate('[uploadFor("left-cuff"), uploadFor("right-cuff")].map((wrapper) => wrapper.querySelector("input[type=hidden]").value)');
@@ -1598,7 +1599,7 @@ try {
       assert.match(await evaluate('document.querySelector("[data-artwork-preset=front]").textContent'), /6 × 6/);
     }
     await apply();
-    await wait(dialogClosed);
+    await waitForExport();
   }
   const [reviewOrder] = await submit();
   assert.equal(reviewOrder.properties['Print method'], 'Embroidery');

@@ -29,7 +29,7 @@ let approved=null, cart=[], busy=false, past=[], future=[], frameNow=null, paint
 const composition=()=>layersFor(d,size), layers=()=>composition()[area]||[], layer=()=>layers().find(l=>l.id===selected);
 const timeKey='design-'+model;
 const fullTitle=catalog.title;
-function liveAreas(){return config.areas.filter(a=>catalog.colors[d.color][a]);}
+function liveAreas(){return config.areas;}
 function currentMethod(){return config.methods[d.method];}
 function snapshot(){return structuredClone(d);}
 function remember(){past.push(snapshot());if(past.length>35)past.shift();future=[];}
@@ -99,9 +99,17 @@ const positions=catalog.accessory?{front:['Center'],back:['Center']}:{...sleeveP
 function studio(q){
   const l=layer(), method=currentMethod();
   if(!area)return `<section class="card">${picker()}<p>No photographed print area is enabled for this color. Choose another color or adjust studio settings.</p>${btn('← Product','back')}</section>`;
-  return `<div class="title"><div><small>${model} · ${esc(colorLabel(d.color))}</small><h1>Design Studio</h1></div><div class="buttons">${btn('← Product','back')}${btn('Save Design','save')}</div></div>
-  <div class="studio"><nav class="areas" aria-label="Print areas">${liveAreas().map(a=>btn(`<img src="${esc(catalog.colors[d.color][a].image)}" alt="">${areaNames[a]}${composition()[a]?.length?' ✓':''}`,'area',`class="area" data-value="${a}" aria-pressed="${a===area}"`)).join('')}${catalog.expected.filter(a=>!catalog.colors[d.color][a]).map(a=>`<button type="button" class="area" disabled>${areaNames[a]} · Photo unavailable</button>`).join('')}</nav>
-  <figure class="mock card"><div class="preview-bar"><div class="buttons">${btn("Product View","view",`data-value="product" aria-pressed="${!modelView}"`)}${btn("Model View","view",`data-value="model" aria-pressed="${modelView}" ${catalog.colors[d.color][area]?.modelView?"":"disabled"}`)}</div><label class="field">Preview Size<select id="size">${options(sizes,size,sizeLabel)}</select></label></div>${catalog.colors[d.color][area]?.modelView?"":"<small>Model photo unavailable for this view.</small>"}<div class="viewport"><div class="stage"><canvas aria-label="Garment design"></canvas></div></div><div class="buttons">${btn('−','zoomOut','aria-label="Zoom out"')}<span id="zoom-level">${Math.round(zoom*100)}%</span>${btn('+','zoomIn','aria-label="Zoom in"')}${btn('Full Screen','fullscreen')}${btn('Undo','undo',past.length?'':'disabled')}${btn('Redo','redo',future.length?'':'disabled')}</div><figcaption>${esc(config.disclaimer)}</figcaption></figure>
+  const title=`<div class="title"><div><small>${model} · ${esc(colorLabel(d.color))}</small><h1>Design Studio</h1></div><div class="buttons">${btn('← Product','back')}${btn('Save Design','save')}</div></div>`;
+  const nav='<nav class="areas" aria-label="Print areas">'+liveAreas().map(a=>{
+    const photo=catalog.colors[d.color][a];
+    const thumb=photo?`<img src="${esc(photo.image)}" alt="">`:'<small>Waiting for photo</small>';
+    return btn(thumb+areaNames[a]+(composition()[a]?.length?' ✓':''),'area',`class="area" data-value="${a}" aria-pressed="${a===area}"`);
+  }).join('')+'</nav>';
+  if(!catalog.colors[d.color][area]){
+    return `${title}<div class="studio">${nav}<section class="mock card pending-photo"><h2>Waiting for photo</h2><p>${esc(colorLabel(d.color))} · ${areaNames[area]}</p></section><div class="card">${picker()}<label class="field">Preview Size<select id="size">${options(sizes,size,sizeLabel)}</select></label>${layers().length?btn("Remove saved artwork from this placement","clearPending"):""}</div></div>`;
+  }
+  return `${title}<div class="studio">${nav}
+  <figure class="mock card"><div class="preview-bar"><div class="buttons">${btn("Product View","view",`data-value="product" aria-pressed="${!modelView}"`)}${btn("Model View","view",`data-value="model" aria-pressed="${modelView}" ${catalog.colors[d.color][area]?.modelView?"":"disabled"}`)}</div><label class="field">Preview Size<select id="size">${options(sizes,size,sizeLabel)}</select></label></div>${catalog.colors[d.color][area]?.modelView?"":"<small>Model View · Waiting for photo.</small>"}<div class="viewport"><div class="stage"><canvas aria-label="Garment design"></canvas></div></div><div class="buttons">${btn('−','zoomOut','aria-label="Zoom out"')}<span id="zoom-level">${Math.round(zoom*100)}%</span>${btn('+','zoomIn','aria-label="Zoom in"')}${btn('Full Screen','fullscreen')}${btn('Undo','undo',past.length?'':'disabled')}${btn('Redo','redo',future.length?'':'disabled')}</div><figcaption>${esc(config.disclaimer)}</figcaption></figure>
   <div class="stack"><section class="card controls">${picker()}${methodButtons()}
   <label class="check"><input id="shared" type="checkbox" ${d.shared?'checked':''}>Apply Design to All Sizes</label>
   ${positions[area]?`<div><b>Print Position</b><div class="buttons">${positions[area].map(v=>btn(v,"position",`data-value="${v}" aria-pressed="${l?.position===v}" ${l?"":"disabled"}`)).join("")}</div></div>`:`<p>Print Position · ${areaNames[area]}</p>`}</section>
@@ -336,6 +344,7 @@ async function action(name,value,el){
     case 'chart':modal(`<h2>Size Chart</h2><p>Garment measurements in inches</p><table><tr><th>Size</th><th>Chest width</th><th>Length</th></tr>${sizes.map(s=>`<tr><td>${esc(sizeLabel(s))}</td><td>${catalog.sizes[s].chestIn}</td><td>${catalog.sizes[s].lengthIn??'Pending'}</td></tr>`).join('')}</table>`);break;
     case 'guidelines':showInfo(d.method,true);break;
     case 'info':showInfo(value);break;
+    case 'clearPending':if(!catalog.colors[d.color][area])edit(()=>mutateLayers(list=>list.splice(0)));break;
     case 'area':area=value;selected=null;zoom=1;render();break;
     case 'select':selected=value;render();break;
     case 'text':{

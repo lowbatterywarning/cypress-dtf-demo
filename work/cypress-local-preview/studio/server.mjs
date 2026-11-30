@@ -13,7 +13,7 @@ const descriptions = {
 };
 const artwork = 'Please upload high-resolution artwork, preferably a transparent PNG at 300 DPI at the intended print size. Low-resolution artwork may result in blurry or pixelated prints.';
 export function defaults(catalog) {
-  const areas = [...new Set(Object.values(catalog.colors).flatMap(Object.keys))].filter(a=>areaNames[a]);
+  const areas = [...new Set([...Object.values(catalog.colors).flatMap(Object.keys),...(catalog.expected||[])])].filter(a=>areaNames[a]);
   const limits = Object.fromEntries(areas.map(a=>[a, a.endsWith('cuff')?[2.5,1.35]:a.endsWith('sleeve')?(catalog.model==='6014'?[3.15,12]:[4,4]):[10,12]]));
   for(const a of areas) if(catalog.printLimits?.[a]) limits[a]=catalog.printLimits[a];
   const methods = Object.fromEntries(Object.keys(methodNames).map(id=>{

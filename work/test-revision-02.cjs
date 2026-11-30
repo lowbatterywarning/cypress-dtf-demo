@@ -68,12 +68,17 @@ async function main() {
             assert.match(swatch.hex,/^#[0-9a-f]{6}$/i);
             assert.match(views.front.source,/flatfront/i);
             assert.match(views.back.source,/flatback/i);
-            for(const sleeve of ['left-sleeve','right-sleeve'])assert.equal(views[sleeve].source,views.front.source);
+            for(const sleeve of ['left-sleeve','right-sleeve'])assert.equal(views[sleeve],undefined);
           }
         }
         for(const idx of fleece?[catalog.palette.length-1,0]:[1,0]){
           await colors.nth(idx).click();
           const name=await colors.nth(idx).getAttribute('data-value');
+          for(const key of catalog.expected.filter(k=>!catalog.colors[name][k])){
+            await page.locator('[data-act=area][data-value="'+key+'"]').click();
+            await page.getByRole('heading',{name:'Waiting for photo'}).waitFor();
+            assert.equal(await page.locator('.stage canvas,[data-file=add],.boundary').count(),0);
+          }
           for(const key of Object.keys(catalog.colors[name])){
             const view=page.locator('[data-act=area][data-value="'+key+'"]');
             assert.equal(await view.locator('img').getAttribute('src'),catalog.colors[name][key].image);

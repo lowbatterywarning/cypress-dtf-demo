@@ -1,30 +1,195 @@
 {
-  "112FP": {
-    "Black": {
+  "6886": {
+    "Gold / White": {
       "front": {
-        "image": "/revision-photos/112FP/black/front.jpg",
+        "image": "/revision-photos/6886/gold-white/front.jpg",
         "centerX": 0.5,
-        "centerY": 0.57,
-        "photoWidthIn": 10,
-        "source": "https://jiffyimg.imgix.net/045f4f0c6baf59.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_245_front.jpg"
+      },
+      "back": {
+        "image": "/revision-photos/6886/gold-white/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_245_back.jpg"
       }
     },
-    "Navy": {
+    "Purple / White": {
       "front": {
-        "image": "/revision-photos/112FP/navy/front.jpg",
+        "image": "/revision-photos/6886/purple-white/front.jpg",
         "centerX": 0.5,
-        "centerY": 0.57,
-        "photoWidthIn": 10,
-        "source": "https://jiffyimg.imgix.net/d8e186fa22a436.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_450_front.jpg"
+      },
+      "back": {
+        "image": "/revision-photos/6886/purple-white/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_450_back.jpg"
       }
     },
-    "White": {
+    "Columbia Blue / White": {
       "front": {
-        "image": "/revision-photos/112FP/white/front.jpg",
+        "image": "/revision-photos/6886/columbia-blue-white/front.jpg",
         "centerX": 0.5,
-        "centerY": 0.57,
-        "photoWidthIn": 10,
-        "source": "https://jiffyimg.imgix.net/20c17b4cc29524.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_293_front.jpg"
+      },
+      "back": {
+        "image": "/revision-photos/6886/columbia-blue-white/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_293_back.jpg"
+      }
+    },
+    "Navy / White": {
+      "front": {
+        "image": "/revision-photos/6886/navy-white/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_301_front.jpg"
+      },
+      "back": {
+        "image": "/revision-photos/6886/navy-white/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_301_back.jpg"
+      }
+    },
+    "Dark Green / White": {
+      "front": {
+        "image": "/revision-photos/6886/dark-green-white/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_438_front.jpg"
+      },
+      "back": {
+        "image": "/revision-photos/6886/dark-green-white/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_438_back.jpg"
+      }
+    },
+    "Royal / White": {
+      "front": {
+        "image": "/revision-photos/6886/royal-white/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_280_front.jpg"
+      },
+      "back": {
+        "image": "/revision-photos/6886/royal-white/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_280_back.jpg"
+      }
+    },
+    "Maroon / White": {
+      "front": {
+        "image": "/revision-photos/6886/maroon-white/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_380_front.jpg"
+      },
+      "back": {
+        "image": "/revision-photos/6886/maroon-white/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_380_back.jpg"
+      }
+    },
+    "Black / White": {
+      "front": {
+        "image": "/revision-photos/6886/black-white/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_420_front.jpg"
+      },
+      "back": {
+        "image": "/revision-photos/6886/black-white/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_420_back.jpg"
+      }
+    },
+    "Graphite / White": {
+      "front": {
+        "image": "/revision-photos/6886/graphite-white/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_R04_front.jpg"
+      },
+      "back": {
+        "image": "/revision-photos/6886/graphite-white/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_R04_back.jpg"
+      }
+    },
+    "Orange / White": {
+      "front": {
+        "image": "/revision-photos/6886/orange-white/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_320_front.jpg"
+      },
+      "back": {
+        "image": "/revision-photos/6886/orange-white/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_320_back.jpg"
+      }
+    },
+    "Scarlet / White": {
+      "front": {
+        "image": "/revision-photos/6886/scarlet-white/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_408_front.jpg"
+      },
+      "back": {
+        "image": "/revision-photos/6886/scarlet-white/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_408_back.jpg"
+      }
+    },
+    "White / Graphite": {
+      "front": {
+        "image": "/revision-photos/6886/white-graphite/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_751_front.jpg"
+      },
+      "back": {
+        "image": "/revision-photos/6886/white-graphite/back.jpg",
+        "centerX": 0.5,
+        "centerY": 0.5,
+        "photoWidthIn": 23,
+        "source": "https://static.momentecbrands.com/product/6886_751_back.jpg"
       }
     }
   },
@@ -58,20 +223,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/hea/hb7/30423369842718/1200W_1610_Black-2-18000BlackModelBack4/1200W-1610-Black-2-18000BlackModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/black/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/ha2/h58/30423370629150/1200W_1610_Black-12-18000BlackFlatFront4/1200W-1610-Black-12-18000BlackFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/black/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/ha2/h58/30423370629150/1200W_1610_Black-12-18000BlackFlatFront4/1200W-1610-Black-12-18000BlackFlatFront4.jpg"
       }
     },
     "Navy": {
@@ -103,20 +254,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/hac/hc5/30390908289054/1200W_1610_Navy-2-18000NavyModelBack4/1200W-1610-Navy-2-18000NavyModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/navy/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h4f/hb1/30390908878878/1200W_1610_Navy-12-18000NavyFlatFront4/1200W-1610-Navy-12-18000NavyFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/navy/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h4f/hb1/30390908878878/1200W_1610_Navy-12-18000NavyFlatFront4/1200W-1610-Navy-12-18000NavyFlatFront4.jpg"
       }
     },
     "Sand": {
@@ -148,20 +285,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h9b/h5e/30390922248222/1200W_1610_Sand-2-18000SandModelBack4/1200W-1610-Sand-2-18000SandModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/sand/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h0a/h76/30390922903582/1200W_1610_Sand-12-18000SandFlatFront4/1200W-1610-Sand-12-18000SandFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/sand/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h0a/h76/30390922903582/1200W_1610_Sand-12-18000SandFlatFront4/1200W-1610-Sand-12-18000SandFlatFront4.jpg"
       }
     },
     "Ash": {
@@ -193,20 +316,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/hd5/h74/30423367876638/1200W_1610_Ash-2-18000AshModelBack4/1200W-1610-Ash-2-18000AshModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/ash/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/haf/hd7/30423368663070/1200W_1610_Ash-12-18000AshFlatFront4/1200W-1610-Ash-12-18000AshFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/ash/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/haf/hd7/30423368663070/1200W_1610_Ash-12-18000AshFlatFront4/1200W-1610-Ash-12-18000AshFlatFront4.jpg"
       }
     },
     "Cardinal Red": {
@@ -238,20 +347,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h09/hc9/30423371808798/1200W_1610_CardinalRd-2-18000CardinalRdModelBack4/1200W-1610-CardinalRd-2-18000CardinalRdModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/cardinal-red/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h6c/hd6/30423372595230/1200W_1610_CardinalRd-12-18000CardinalRdFlatFront4/1200W-1610-CardinalRd-12-18000CardinalRdFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/cardinal-red/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h6c/hd6/30423372595230/1200W_1610_CardinalRd-12-18000CardinalRdFlatFront4/1200W-1610-CardinalRd-12-18000CardinalRdFlatFront4.jpg"
       }
     },
     "Carolina Blue": {
@@ -283,20 +378,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h05/h66/30423373774878/1200W_1610_CarolinaBl-2-18000CarolinaBlModelBack4/1200W-1610-CarolinaBl-2-18000CarolinaBlModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/carolina-blue/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h3d/h06/30423374495774/1200W_1610_CarolinaBl-12-18000CarolinaBlFlatFront4/1200W-1610-CarolinaBl-12-18000CarolinaBlFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/carolina-blue/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h3d/h06/30423374495774/1200W_1610_CarolinaBl-12-18000CarolinaBlFlatFront4/1200W-1610-CarolinaBl-12-18000CarolinaBlFlatFront4.jpg"
       }
     },
     "Charcoal": {
@@ -328,20 +409,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h52/hb1/30390725378078/1200W_1610_Charcoal-2-18000CharcoalModelBack4/1200W-1610-Charcoal-2-18000CharcoalModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/charcoal/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hb4/ha0/30390725836830/1200W_1610_Charcoal-12-18000CharcoalFlatFront4/1200W-1610-Charcoal-12-18000CharcoalFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/charcoal/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hb4/ha0/30390725836830/1200W_1610_Charcoal-12-18000CharcoalFlatFront4/1200W-1610-Charcoal-12-18000CharcoalFlatFront4.jpg"
       }
     },
     "Cherry Red": {
@@ -373,20 +440,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h1d/h1b/30390727147550/1200W_1610_CherryRed-2-18000CherryRedModelBack4/1200W-1610-CherryRed-2-18000CherryRedModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/cherry-red/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h43/h8f/30390728458270/1200W_1610_CherryRed-12-18000CherryRedFlatFront4/1200W-1610-CherryRed-12-18000CherryRedFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/cherry-red/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h43/h8f/30390728458270/1200W_1610_CherryRed-12-18000CherryRedFlatFront4/1200W-1610-CherryRed-12-18000CherryRedFlatFront4.jpg"
       }
     },
     "Dark Chocolate": {
@@ -418,20 +471,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h40/h8b/30390731931678/1200W_1610_DkChoc-2-18000DkChocModelBack4/1200W-1610-DkChoc-2-18000DkChocModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/dark-chocolate/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hc8/hee/30390732783646/1200W_1610_DkChoc-12-18000DkChocFlatFront4/1200W-1610-DkChoc-12-18000DkChocFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/dark-chocolate/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hc8/hee/30390732783646/1200W_1610_DkChoc-12-18000DkChocFlatFront4/1200W-1610-DkChoc-12-18000DkChocFlatFront4.jpg"
       }
     },
     "Dark Heather": {
@@ -463,20 +502,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/hed/hf8/30390729441310/1200W_1610_DarkHthr-2-18000DarkHthrModelBack4/1200W-1610-DarkHthr-2-18000DarkHthrModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/dark-heather/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h4a/h10/30390730424350/1200W_1610_DarkHthr-12-18000DarkHthrFlatFront4/1200W-1610-DarkHthr-12-18000DarkHthrFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/dark-heather/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h4a/h10/30390730424350/1200W_1610_DarkHthr-12-18000DarkHthrFlatFront4/1200W-1610-DarkHthr-12-18000DarkHthrFlatFront4.jpg"
       }
     },
     "Fan Charcoal Heather": {
@@ -508,20 +533,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h38/hce/30367958564894/1200W_1610_FanCharHtr-2-18000FanCharHtrModelBack/1200W-1610-FanCharHtr-2-18000FanCharHtrModelBack.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/fan-charcoal-heather/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h9f/h67/30367959482398/1200W_1610_FanCharHtr-12-18000FanCharHtrFlatFront/1200W-1610-FanCharHtr-12-18000FanCharHtrFlatFront.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/fan-charcoal-heather/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h9f/h67/30367959482398/1200W_1610_FanCharHtr-12-18000FanCharHtrFlatFront/1200W-1610-FanCharHtr-12-18000FanCharHtrFlatFront.jpg"
       }
     },
     "Fan Dark Green": {
@@ -553,20 +564,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h53/h7c/30367962497054/1200W_1610_FanDkGreen-2-18000FanDkGreenModelBack/1200W-1610-FanDkGreen-2-18000FanDkGreenModelBack.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/fan-dark-green/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h7a/h19/30367963283486/1200W_1610_FanDkGreen-12-18000FanDkGreenFlatFront/1200W-1610-FanDkGreen-12-18000FanDkGreenFlatFront.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/fan-dark-green/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h7a/h19/30367963283486/1200W_1610_FanDkGreen-12-18000FanDkGreenFlatFront/1200W-1610-FanDkGreen-12-18000FanDkGreenFlatFront.jpg"
       }
     },
     "Fan Deep Royal": {
@@ -598,20 +595,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/hbc/haf/30367960465438/1200W_1610_FanDeepRoy-2-18000FanDeepRoyModelBack/1200W-1610-FanDeepRoy-2-18000FanDeepRoyModelBack.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/fan-deep-royal/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h4a/hbd/30367960858654/1200W_1610_FanDeepRoy-12-18000FanDeepRoyFlatFront/1200W-1610-FanDeepRoy-12-18000FanDeepRoyFlatFront.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/fan-deep-royal/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h4a/hbd/30367960858654/1200W_1610_FanDeepRoy-12-18000FanDeepRoyFlatFront/1200W-1610-FanDeepRoy-12-18000FanDeepRoyFlatFront.jpg"
       }
     },
     "Forest Green": {
@@ -643,20 +626,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/he1/ha3/30390733897758/1200W_1610_ForestGrn-2-18000ForestGrnModelBack4/1200W-1610-ForestGrn-2-18000ForestGrnModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/forest-green/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h27/h25/30390735568926/1200W_1610_ForestGrn-12-18000ForestGrnFlatFront4/1200W-1610-ForestGrn-12-18000ForestGrnFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/forest-green/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h27/h25/30390735568926/1200W_1610_ForestGrn-12-18000ForestGrnFlatFront4/1200W-1610-ForestGrn-12-18000ForestGrnFlatFront4.jpg"
       }
     },
     "Garnet": {
@@ -688,20 +657,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h70/hea/30390737109022/1200W_1610_Garnet-2-18000GarnetModelBack4/1200W-1610-Garnet-2-18000GarnetModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/garnet/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h11/hf8/30390737502238/1200W_1610_Garnet-12-18000GarnetFlatFront4/1200W-1610-Garnet-12-18000GarnetFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/garnet/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h11/hf8/30390737502238/1200W_1610_Garnet-12-18000GarnetFlatFront4/1200W-1610-Garnet-12-18000GarnetFlatFront4.jpg"
       }
     },
     "Gold": {
@@ -733,20 +688,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h2f/h2d/30390739730462/1200W_1610_Gold-2-18000GoldModelBack4/1200W-1610-Gold-2-18000GoldModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/gold/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h8e/hd9/30390740254750/1200W_1610_Gold-12-18000GoldFlatFront4/1200W-1610-Gold-12-18000GoldFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/gold/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h8e/hd9/30390740254750/1200W_1610_Gold-12-18000GoldFlatFront4/1200W-1610-Gold-12-18000GoldFlatFront4.jpg"
       }
     },
     "Graphite Heather": {
@@ -778,20 +719,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/hc9/hb9/30390741303326/1200W_1610_GphHeather-2-18000GphHeatherModelBack4/1200W-1610-GphHeather-2-18000GphHeatherModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/graphite-heather/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hbd/ha4/30390741958686/1200W_1610_GphHeather-12-18000GphHeatherFlatFront4/1200W-1610-GphHeather-12-18000GphHeatherFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/graphite-heather/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hbd/ha4/30390741958686/1200W_1610_GphHeather-12-18000GphHeatherFlatFront4/1200W-1610-GphHeather-12-18000GphHeatherFlatFront4.jpg"
       }
     },
     "Heather Dark Green": {
@@ -823,20 +750,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h0c/ha7/30390783311902/1200W_1610_HtrDkGreen-2-18000HtrDkGreenModelBack4/1200W-1610-HtrDkGreen-2-18000HtrDkGreenModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/heather-dark-green/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hc5/h3f/30390784294942/1200W_1610_HtrDkGreen-12-18000HtrDkGreenFlatFront4/1200W-1610-HtrDkGreen-12-18000HtrDkGreenFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/heather-dark-green/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hc5/h3f/30390784294942/1200W_1610_HtrDkGreen-12-18000HtrDkGreenFlatFront4/1200W-1610-HtrDkGreen-12-18000HtrDkGreenFlatFront4.jpg"
       }
     },
     "Heather Dark Maroon": {
@@ -868,20 +781,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h15/h9b/30390778396702/1200W_1610_HtDkMaroon-2-18000HtDkMaroonModelBack4/1200W-1610-HtDkMaroon-2-18000HtDkMaroonModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/heather-dark-maroon/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h72/hf1/30390779641886/1200W_1610_HtDkMaroon-12-18000HtDkMaroonFlatFront4/1200W-1610-HtDkMaroon-12-18000HtDkMaroonFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/heather-dark-maroon/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h72/hf1/30390779641886/1200W_1610_HtDkMaroon-12-18000HtDkMaroonFlatFront4/1200W-1610-HtDkMaroon-12-18000HtDkMaroonFlatFront4.jpg"
       }
     },
     "Heather Deep Royal": {
@@ -913,20 +812,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h11/h26/30390785146910/1200W_1610_HtrDpRoyal-2-18000HtrDpRoyalModelBack4/1200W-1610-HtrDpRoyal-2-18000HtrDpRoyalModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/heather-deep-royal/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h38/h9a/30390786457630/1200W_1610_HtrDpRoyal-12-18000HtrDpRoyalFlatFront4/1200W-1610-HtrDpRoyal-12-18000HtrDpRoyalFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/heather-deep-royal/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h38/h9a/30390786457630/1200W_1610_HtrDpRoyal-12-18000HtrDpRoyalFlatFront4/1200W-1610-HtrDpRoyal-12-18000HtrDpRoyalFlatFront4.jpg"
       }
     },
     "Heather Scarlet Red": {
@@ -958,20 +843,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h14/ha0/30390788030494/1200W_1610_HtrScarRed-2-18000HtrScarRedModelBack4/1200W-1610-HtrScarRed-2-18000HtrScarRedModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/heather-scarlet-red/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h95/h98/30390788292638/1200W_1610_HtrScarRed-12-18000HtrScarRedFlatFront4/1200W-1610-HtrScarRed-12-18000HtrScarRedFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/heather-scarlet-red/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h95/h98/30390788292638/1200W_1610_HtrScarRed-12-18000HtrScarRedFlatFront4/1200W-1610-HtrScarRed-12-18000HtrScarRedFlatFront4.jpg"
       }
     },
     "Heliconia": {
@@ -1003,20 +874,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/hb2/h27/30390743728158/1200W_1610_Heliconia-2-18000HeliconiaModelBack4/1200W-1610-Heliconia-2-18000HeliconiaModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/heliconia/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h8d/h37/30390777544734/1200W_1610_Heliconia-12-18000HeliconiaFlatFront4/1200W-1610-Heliconia-12-18000HeliconiaFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/heliconia/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h8d/h37/30390777544734/1200W_1610_Heliconia-12-18000HeliconiaFlatFront4/1200W-1610-Heliconia-12-18000HeliconiaFlatFront4.jpg"
       }
     },
     "Indigo Blue": {
@@ -1048,20 +905,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h69/hd3/30423376625694/1200W_1610_IndigoBlue-2-18000IndigoBlueModelBack4/1200W-1610-IndigoBlue-2-18000IndigoBlueModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/indigo-blue/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hbc/hc9/30423377412126/1200W_1610_IndigoBlue-12-18000IndigoBlueFlatFront4/1200W-1610-IndigoBlue-12-18000IndigoBlueFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/indigo-blue/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hbc/hc9/30423377412126/1200W_1610_IndigoBlue-12-18000IndigoBlueFlatFront4/1200W-1610-IndigoBlue-12-18000IndigoBlueFlatFront4.jpg"
       }
     },
     "Irish Green": {
@@ -1093,20 +936,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/ha5/h5b/30423378591774/1200W_1610_IrishGreen-2-18000IrishGreenModelBack4/1200W-1610-IrishGreen-2-18000IrishGreenModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/irish-green/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h7d/h36/30390789013534/1200W_1610_IrishGreen-12-18000IrishGreenFlatFront4/1200W-1610-IrishGreen-12-18000IrishGreenFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/irish-green/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h7d/h36/30390789013534/1200W_1610_IrishGreen-12-18000IrishGreenFlatFront4/1200W-1610-IrishGreen-12-18000IrishGreenFlatFront4.jpg"
       }
     },
     "Light Blue": {
@@ -1138,20 +967,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/hfd/hf5/30390790651934/1200W_1610_LightBlue-2-18000LightBlueModelBack4/1200W-1610-LightBlue-2-18000LightBlueModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/light-blue/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h39/haa/30390791372830/1200W_1610_LightBlue-12-18000LightBlueFlatFront4/1200W-1610-LightBlue-12-18000LightBlueFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/light-blue/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h39/haa/30390791372830/1200W_1610_LightBlue-12-18000LightBlueFlatFront4/1200W-1610-LightBlue-12-18000LightBlueFlatFront4.jpg"
       }
     },
     "Light Pink": {
@@ -1183,20 +998,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h72/h47/30390792159262/1200W_1610_LightPink-2-18000LightPinkModelBack4/1200W-1610-LightPink-2-18000LightPinkModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/light-pink/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hb3/h2c/30390793469982/1200W_1610_LightPink-12-18000LightPinkFlatFront4/1200W-1610-LightPink-12-18000LightPinkFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/light-pink/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hb3/h2c/30390793469982/1200W_1610_LightPink-12-18000LightPinkFlatFront4/1200W-1610-LightPink-12-18000LightPinkFlatFront4.jpg"
       }
     },
     "Maroon": {
@@ -1228,20 +1029,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h5d/h96/30390794453022/1200W_1610_Maroon-2-18000MaroonModelBack4/1200W-1610-Maroon-2-18000MaroonModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/maroon/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h66/hf2/30390795042846/1200W_1610_Maroon-12-18000MaroonFlatFront4/1200W-1610-Maroon-12-18000MaroonFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/maroon/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h66/hf2/30390795042846/1200W_1610_Maroon-12-18000MaroonFlatFront4/1200W-1610-Maroon-12-18000MaroonFlatFront4.jpg"
       }
     },
     "Military Green": {
@@ -1273,20 +1060,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h26/hbd/30390046556190/1200W_1610_MilGreen-2-18000MilGreenModelBack4/1200W-1610-MilGreen-2-18000MilGreenModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/military-green/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h4d/h5a/30390047342622/1200W_1610_MilGreen-12-18000MilGreenFlatFront4/1200W-1610-MilGreen-12-18000MilGreenFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/military-green/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h4d/h5a/30390047342622/1200W_1610_MilGreen-12-18000MilGreenFlatFront4/1200W-1610-MilGreen-12-18000MilGreenFlatFront4.jpg"
       }
     },
     "Neon Blue": {
@@ -1318,20 +1091,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/hdb/h53/30367964397598/1200W_1610_NeonBlue-2-18000NeonBlueModelBack/1200W-1610-NeonBlue-2-18000NeonBlueModelBack.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/neon-blue/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h85/hbd/30367965380638/1200W_1610_NeonBlue-12-18000NeonBlueFlatFront/1200W-1610-NeonBlue-12-18000NeonBlueFlatFront.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/neon-blue/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h85/hbd/30367965380638/1200W_1610_NeonBlue-12-18000NeonBlueFlatFront/1200W-1610-NeonBlue-12-18000NeonBlueFlatFront.jpg"
       }
     },
     "Orange": {
@@ -1363,20 +1122,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/he6/hc8/30390910648350/1200W_1610_Orange-2-18000OrangeModelBack4/1200W-1610-Orange-2-18000OrangeModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/orange/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hfe/hd7/30390911303710/1200W_1610_Orange-12-18000OrangeFlatFront4/1200W-1610-Orange-12-18000OrangeFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/orange/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hfe/hd7/30390911303710/1200W_1610_Orange-12-18000OrangeFlatFront4/1200W-1610-Orange-12-18000OrangeFlatFront4.jpg"
       }
     },
     "Purple": {
@@ -1408,20 +1153,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h77/h74/30390912155678/1200W_1610_Purple-2-18000PurpleModelBack4/1200W-1610-Purple-2-18000PurpleModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/purple/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hd8/h63/30390912614430/1200W_1610_Purple-12-18000PurpleFlatFront4/1200W-1610-Purple-12-18000PurpleFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/purple/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hd8/h63/30390912614430/1200W_1610_Purple-12-18000PurpleFlatFront4/1200W-1610-Purple-12-18000PurpleFlatFront4.jpg"
       }
     },
     "Red": {
@@ -1453,20 +1184,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h87/h65/30390914318366/1200W_1610_Red-2-18000RedModelBack4/1200W-1610-Red-2-18000RedModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/red/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/ha5/h7a/30390914973726/1200W_1610_Red-12-18000RedFlatFront4/1200W-1610-Red-12-18000RedFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/red/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/ha5/h7a/30390914973726/1200W_1610_Red-12-18000RedFlatFront4/1200W-1610-Red-12-18000RedFlatFront4.jpg"
       }
     },
     "Royal": {
@@ -1498,20 +1215,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h7d/he0/30390915825694/1200W_1610_Royal-2-18000RoyalModelBack4/1200W-1610-Royal-2-18000RoyalModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/royal/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h6f/h67/30390917005342/1200W_1610_Royal-12-18000RoyalFlatFront4/1200W-1610-Royal-12-18000RoyalFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/royal/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h6f/h67/30390917005342/1200W_1610_Royal-12-18000RoyalFlatFront4/1200W-1610-Royal-12-18000RoyalFlatFront4.jpg"
       }
     },
     "Safety Green": {
@@ -1543,20 +1246,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h0b/h02/30390926114846/1200W_1610_SftyGrn-2-18000SftyGrnModelBack4/1200W-1610-SftyGrn-2-18000SftyGrnModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/safety-green/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/he7/h1d/30390926966814/1200W_1610_SftyGrn-12-18000SftyGrnFlatFront4/1200W-1610-SftyGrn-12-18000SftyGrnFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/safety-green/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/he7/h1d/30390926966814/1200W_1610_SftyGrn-12-18000SftyGrnFlatFront4/1200W-1610-SftyGrn-12-18000SftyGrnFlatFront4.jpg"
       }
     },
     "Safety Pink": {
@@ -1588,20 +1277,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h92/h74/30390920282142/1200W_1610_SafetyPink-2-18000SafetyPinkModelBack4/1200W-1610-SafetyPink-2-18000SafetyPinkModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/safety-pink/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h36/h5d/30390920937502/1200W_1610_SafetyPink-12-18000SafetyPinkFlatFront4/1200W-1610-SafetyPink-12-18000SafetyPinkFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/safety-pink/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h36/h5d/30390920937502/1200W_1610_SafetyPink-12-18000SafetyPinkFlatFront4/1200W-1610-SafetyPink-12-18000SafetyPinkFlatFront4.jpg"
       }
     },
     "Sapphire": {
@@ -1633,20 +1308,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h35/hd1/30390924148766/1200W_1610_Sapphire-2-18000SapphireModelBack4/1200W-1610-Sapphire-2-18000SapphireModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/sapphire/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hd4/hbf/30390924673054/1200W_1610_Sapphire-12-18000SapphireFlatFront4/1200W-1610-Sapphire-12-18000SapphireFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/sapphire/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hd4/hbf/30390924673054/1200W_1610_Sapphire-12-18000SapphireFlatFront4/1200W-1610-Sapphire-12-18000SapphireFlatFront4.jpg"
       }
     },
     "Sport Grey": {
@@ -1678,20 +1339,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/hb9/hd9/30390928277534/1200W_1610_SportGrey-2-18000SportGreyModelBack4/1200W-1610-SportGrey-2-18000SportGreyModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/sport-grey/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hdd/hb8/30390929391646/1200W_1610_SportGrey-12-18000SportGreyFlatFront4/1200W-1610-SportGrey-12-18000SportGreyFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/sport-grey/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hdd/hb8/30390929391646/1200W_1610_SportGrey-12-18000SportGreyFlatFront4/1200W-1610-SportGrey-12-18000SportGreyFlatFront4.jpg"
       }
     },
     "White": {
@@ -1723,20 +1370,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h8e/h64/30390930505758/1200W_1610_White-2-18000WhiteModelBack4/1200W-1610-White-2-18000WhiteModelBack4.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18000/white/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h59/hc1/30390931161118/1200W_1610_White-12-18000WhiteFlatFront4/1200W-1610-White-12-18000WhiteFlatFront4.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18000/white/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.77,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h59/hc1/30390931161118/1200W_1610_White-12-18000WhiteFlatFront4/1200W-1610-White-12-18000WhiteFlatFront4.jpg"
       }
     }
   },
@@ -1770,20 +1403,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h7c/h2a/30390939910174/1200W_115_Black-2-18500BlackModelBack5/1200W-115-Black-2-18500BlackModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/black/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h53/h6f/30390941122590/1200W_115_Black-12-18500BlackFlatFront5/1200W-115-Black-12-18500BlackFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/black/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h53/h6f/30390941122590/1200W_115_Black-12-18500BlackFlatFront5/1200W-115-Black-12-18500BlackFlatFront5.jpg"
       }
     },
     "Navy": {
@@ -1815,20 +1434,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h1f/hf3/30390965960734/1200W_115_Navy-2-18500NavyModelBack5/1200W-115-Navy-2-18500NavyModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/navy/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hb8/hba/30390966288414/1200W_115_Navy-12-18500NavyFlatFront5/1200W-115-Navy-12-18500NavyFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/navy/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hb8/hba/30390966288414/1200W_115_Navy-12-18500NavyFlatFront5/1200W-115-Navy-12-18500NavyFlatFront5.jpg"
       }
     },
     "Sand": {
@@ -1860,20 +1465,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h5b/h4e/30390983589918/1200W_115_Sand-2-18500SandModelBack5/1200W-115-Sand-2-18500SandModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/sand/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h8d/h1a/30390984507422/1200W_115_Sand-12-18500SandFlatFront5/1200W-115-Sand-12-18500SandFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/sand/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h8d/h1a/30390984507422/1200W_115_Sand-12-18500SandFlatFront5/1200W-115-Sand-12-18500SandFlatFront5.jpg"
       }
     },
     "Antique Cherry Red": {
@@ -1905,20 +1496,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/hf2/hbc/30390932865054/1200W_115_AntqChryRd-2-18500AntqChryRdModelBack5/1200W-115-AntqChryRd-2-18500AntqChryRdModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/antique-cherry-red/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h77/h6e/30390933061662/1200W_115_AntqChryRd-12-18500AntqChryRdFlatFront5/1200W-115-AntqChryRd-12-18500AntqChryRdFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/antique-cherry-red/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h77/h6e/30390933061662/1200W_115_AntqChryRd-12-18500AntqChryRdFlatFront5/1200W-115-AntqChryRd-12-18500AntqChryRdFlatFront5.jpg"
       }
     },
     "Antique Sapphire": {
@@ -1950,20 +1527,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/hed/h04/30390934306846/1200W_115_AntqSapphr-2-18500AntqSapphrModelBack5/1200W-115-AntqSapphr-2-18500AntqSapphrModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/antique-sapphire/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h46/h6f/30390935355422/1200W_115_AntqSapphr-12-18500AntqSapphrFlatFront5/1200W-115-AntqSapphr-12-18500AntqSapphrFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/antique-sapphire/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h46/h6f/30390935355422/1200W_115_AntqSapphr-12-18500AntqSapphrFlatFront5/1200W-115-AntqSapphr-12-18500AntqSapphrFlatFront5.jpg"
       }
     },
     "Ash": {
@@ -1995,20 +1558,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h0e/hcf/30390936076318/1200W_115_Ash-2-18500AshModelBack5/1200W-115-Ash-2-18500AshModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/ash/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h2c/he7/30390936797214/1200W_115_Ash-12-18500AshFlatFront5/1200W-115-Ash-12-18500AshFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/ash/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h2c/he7/30390936797214/1200W_115_Ash-12-18500AshFlatFront5/1200W-115-Ash-12-18500AshFlatFront5.jpg"
       }
     },
     "Azalea": {
@@ -2040,20 +1589,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/ha4/h48/30390938697758/1200W_115_Azalea-2-18500AzaleaModelBack3/1200W-115-Azalea-2-18500AzaleaModelBack3.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/azalea/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/ha7/h0c/30390939090974/1200W_115_Azalea-12-18500AzaleaFlatFront3/1200W-115-Azalea-12-18500AzaleaFlatFront3.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/azalea/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/ha7/h0c/30390939090974/1200W_115_Azalea-12-18500AzaleaFlatFront3/1200W-115-Azalea-12-18500AzaleaFlatFront3.jpg"
       }
     },
     "Cardinal Red": {
@@ -2085,20 +1620,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h38/h54/30390941909022/1200W_115_CardinalRd-2-18500CardinalRdModelBack5/1200W-115-CardinalRd-2-18500CardinalRdModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/cardinal-red/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h9b/h64/30390943154206/1200W_115_CardinalRd-12-18500CardinalRdFlatFront5/1200W-115-CardinalRd-12-18500CardinalRdFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/cardinal-red/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h9b/h64/30390943154206/1200W_115_CardinalRd-12-18500CardinalRdFlatFront5/1200W-115-CardinalRd-12-18500CardinalRdFlatFront5.jpg"
       }
     },
     "Carolina Blue": {
@@ -2130,20 +1651,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/hf1/hd1/30390944268318/1200W_115_CarolinaBl-2-18500CarolinaBlModelBack5/1200W-115-CarolinaBl-2-18500CarolinaBlModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/carolina-blue/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h0e/hea/30390944989214/1200W_115_CarolinaBl-12-18500CarolinaBlFlatFront5/1200W-115-CarolinaBl-12-18500CarolinaBlFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/carolina-blue/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h0e/hea/30390944989214/1200W_115_CarolinaBl-12-18500CarolinaBlFlatFront5/1200W-115-CarolinaBl-12-18500CarolinaBlFlatFront5.jpg"
       }
     },
     "Charcoal": {
@@ -2175,20 +1682,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/hdf/h5d/30390946168862/1200W_115_Charcoal-2-18500CharcoalModelBack5/1200W-115-Charcoal-2-18500CharcoalModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/charcoal/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hb9/h08/30390947086366/1200W_115_Charcoal-12-18500CharcoalFlatFront5/1200W-115-Charcoal-12-18500CharcoalFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/charcoal/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hb9/h08/30390947086366/1200W_115_Charcoal-12-18500CharcoalFlatFront5/1200W-115-Charcoal-12-18500CharcoalFlatFront5.jpg"
       }
     },
     "Cherry Red": {
@@ -2220,20 +1713,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h61/h75/30390948134942/1200W_115_CherryRed-2-18500CherryRedModelBack5/1200W-115-CherryRed-2-18500CherryRedModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/cherry-red/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hef/h82/30390948528158/1200W_115_CherryRed-12-18500CherryRedFlatFront5/1200W-115-CherryRed-12-18500CherryRedFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/cherry-red/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hef/h82/30390948528158/1200W_115_CherryRed-12-18500CherryRedFlatFront5/1200W-115-CherryRed-12-18500CherryRedFlatFront5.jpg"
       }
     },
     "Dark Chocolate": {
@@ -2265,20 +1744,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h0c/h72/30390951673886/1200W_115_DkChoc-2-18500DkChocModelBack5/1200W-115-DkChoc-2-18500DkChocModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/dark-chocolate/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/ha3/hdb/30390952656926/1200W_115_DkChoc-12-18500DkChocFlatFront5/1200W-115-DkChoc-12-18500DkChocFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/dark-chocolate/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/ha3/hdb/30390952656926/1200W_115_DkChoc-12-18500DkChocFlatFront5/1200W-115-DkChoc-12-18500DkChocFlatFront5.jpg"
       }
     },
     "Dark Heather": {
@@ -2310,20 +1775,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h2a/h05/30390950297630/1200W_115_DarkHthr-2-18500DarkHthrModelBack5/1200W-115-DarkHthr-2-18500DarkHthrModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/dark-heather/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h7f/h64/30390951280670/1200W_115_DarkHthr-12-18500DarkHthrFlatFront5/1200W-115-DarkHthr-12-18500DarkHthrFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/dark-heather/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h7f/h64/30390951280670/1200W_115_DarkHthr-12-18500DarkHthrFlatFront5/1200W-115-DarkHthr-12-18500DarkHthrFlatFront5.jpg"
       }
     },
     "Fan Charcoal Heather": {
@@ -2355,20 +1806,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h74/he6/30367766806558/1200W_115_FanCharHtr-2-18500FanCharHtrModelBack/1200W-115-FanCharHtr-2-18500FanCharHtrModelBack.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/fan-charcoal-heather/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/ha2/hc6/30367767199774/1200W_115_FanCharHtr-12-18500FanCharHtrFlatFront/1200W-115-FanCharHtr-12-18500FanCharHtrFlatFront.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/fan-charcoal-heather/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/ha2/hc6/30367767199774/1200W_115_FanCharHtr-12-18500FanCharHtrFlatFront/1200W-115-FanCharHtr-12-18500FanCharHtrFlatFront.jpg"
       }
     },
     "Fan Dark Green": {
@@ -2400,20 +1837,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/ha4/hca/30367770673182/1200W_115_FanDkGreen-2-18500FanDkGreenModelBack/1200W-115-FanDkGreen-2-18500FanDkGreenModelBack.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/fan-dark-green/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h95/hc4/30367770804254/1200W_115_FanDkGreen-12-18500FanDkGreenFlatFront/1200W-115-FanDkGreen-12-18500FanDkGreenFlatFront.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/fan-dark-green/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h95/hc4/30367770804254/1200W_115_FanDkGreen-12-18500FanDkGreenFlatFront/1200W-115-FanDkGreen-12-18500FanDkGreenFlatFront.jpg"
       }
     },
     "Fan Deep Royal": {
@@ -2445,20 +1868,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/he9/h56/30367768313886/1200W_115_FanDeepRoy-2-18500FanDeepRoyModelBack/1200W-115-FanDeepRoy-2-18500FanDeepRoyModelBack.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/fan-deep-royal/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hfc/h20/30367769755678/1200W_115_FanDeepRoy-12-18500FanDeepRoyFlatFront/1200W-115-FanDeepRoy-12-18500FanDeepRoyFlatFront.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/fan-deep-royal/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hfc/h20/30367769755678/1200W_115_FanDeepRoy-12-18500FanDeepRoyFlatFront/1200W-115-FanDeepRoy-12-18500FanDeepRoyFlatFront.jpg"
       }
     },
     "Forest Green": {
@@ -2490,20 +1899,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/hbb/h5e/30390954229790/1200W_115_ForestGrn-2-18500ForestGrnModelBack5/1200W-115-ForestGrn-2-18500ForestGrnModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/forest-green/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h2c/h54/30390954557470/1200W_115_ForestGrn-12-18500ForestGrnFlatFront5/1200W-115-ForestGrn-12-18500ForestGrnFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/forest-green/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h2c/h54/30390954557470/1200W_115_ForestGrn-12-18500ForestGrnFlatFront5/1200W-115-ForestGrn-12-18500ForestGrnFlatFront5.jpg"
       }
     },
     "Garnet": {
@@ -2535,20 +1930,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/hfa/h1f/30390955868190/1200W_115_Garnet-2-18500GarnetModelBack5/1200W-115-Garnet-2-18500GarnetModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/garnet/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hdd/hde/30390957244446/1200W_115_Garnet-12-18500GarnetFlatFront5/1200W-115-Garnet-12-18500GarnetFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/garnet/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hdd/hde/30390957244446/1200W_115_Garnet-12-18500GarnetFlatFront5/1200W-115-Garnet-12-18500GarnetFlatFront5.jpg"
       }
     },
     "Gold": {
@@ -2580,20 +1961,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h6c/he9/30390957572126/1200W_115_Gold-2-18500GoldModelBack5/1200W-115-Gold-2-18500GoldModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/gold/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hb2/h54/30390959013918/1200W_115_Gold-12-18500GoldFlatFront5/1200W-115-Gold-12-18500GoldFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/gold/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hb2/h54/30390959013918/1200W_115_Gold-12-18500GoldFlatFront5/1200W-115-Gold-12-18500GoldFlatFront5.jpg"
       }
     },
     "Graphite Heather": {
@@ -2625,20 +1992,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h2a/hc7/30390960193566/1200W_115_GphHeather-2-18500GphHeatherModelBack6/1200W-115-GphHeather-2-18500GphHeatherModelBack6.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/graphite-heather/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hc9/hd7/30390960652318/1200W_115_GphHeather-12-18500GphHeatherFlatFront6/1200W-115-GphHeather-12-18500GphHeatherFlatFront6.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/graphite-heather/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hc9/hd7/30390960652318/1200W_115_GphHeather-12-18500GphHeatherFlatFront6/1200W-115-GphHeather-12-18500GphHeatherFlatFront6.jpg"
       }
     },
     "Heather Dark Green": {
@@ -2670,20 +2023,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h15/h31/30390866870302/1200W_115_HtrDkGreen-2-18500HtrDkGreenModelBack3/1200W-115-HtrDkGreen-2-18500HtrDkGreenModelBack3.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/heather-dark-green/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/he7/hec/30390868181022/1200W_115_HtrDkGreen-12-18500HtrDkGreenFlatFront3/1200W-115-HtrDkGreen-12-18500HtrDkGreenFlatFront3.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/heather-dark-green/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/he7/hec/30390868181022/1200W_115_HtrDkGreen-12-18500HtrDkGreenFlatFront3/1200W-115-HtrDkGreen-12-18500HtrDkGreenFlatFront3.jpg"
       }
     },
     "Heather Dark Maroon": {
@@ -2715,20 +2054,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/he5/h89/30390862872606/1200W_115_HtDkMaroon-2-18500HtDkMaroonModelBack3/1200W-115-HtDkMaroon-2-18500HtDkMaroonModelBack3.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/heather-dark-maroon/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h5f/hdb/30390863134750/1200W_115_HtDkMaroon-12-18500HtDkMaroonFlatFront3/1200W-115-HtDkMaroon-12-18500HtDkMaroonFlatFront3.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/heather-dark-maroon/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h5f/hdb/30390863134750/1200W_115_HtDkMaroon-12-18500HtDkMaroonFlatFront3/1200W-115-HtDkMaroon-12-18500HtDkMaroonFlatFront3.jpg"
       }
     },
     "Heather Dark Navy": {
@@ -2760,20 +2085,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h81/hdb/31621827690526/1200W_115_HthrDkNavy-2-18500HthrDkNavyModelBack7/1200W-115-HthrDkNavy-2-18500HthrDkNavyModelBack7.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/heather-dark-navy/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h2c/hd8/31621827788830/1200W_115_HthrDkNavy-12-18500HthrDkNavyFlatFront7/1200W-115-HthrDkNavy-12-18500HthrDkNavyFlatFront7.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/heather-dark-navy/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h2c/hd8/31621827788830/1200W_115_HthrDkNavy-12-18500HthrDkNavyFlatFront7/1200W-115-HthrDkNavy-12-18500HthrDkNavyFlatFront7.jpg"
       }
     },
     "Heather Deep Royal": {
@@ -2805,20 +2116,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/hb6/h89/30390870999070/1200W_115_HtrDpRoyal-2-18500HtrDpRoyalModelBack5/1200W-115-HtrDpRoyal-2-18500HtrDpRoyalModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/heather-deep-royal/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h02/hdf/30390871392286/1200W_115_HtrDpRoyal-12-18500HtrDpRoyalFlatFront5/1200W-115-HtrDpRoyal-12-18500HtrDpRoyalFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/heather-deep-royal/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h02/hdf/30390871392286/1200W_115_HtrDpRoyal-12-18500HtrDpRoyalFlatFront5/1200W-115-HtrDpRoyal-12-18500HtrDpRoyalFlatFront5.jpg"
       }
     },
     "Heather Scarlet Red": {
@@ -2850,20 +2147,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h57/hb1/30390872506398/1200W_115_HtrScarRed-2-18500HtrScarRedModelBack3/1200W-115-HtrScarRed-2-18500HtrScarRedModelBack3.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/heather-scarlet-red/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h57/h26/30390874669086/1200W_115_HtrScarRed-12-18500HtrScarRedFlatFront3/1200W-115-HtrScarRed-12-18500HtrScarRedFlatFront3.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/heather-scarlet-red/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h57/h26/30390874669086/1200W_115_HtrScarRed-12-18500HtrScarRedFlatFront3/1200W-115-HtrScarRed-12-18500HtrScarRedFlatFront3.jpg"
       }
     },
     "Heliconia": {
@@ -2895,20 +2178,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h97/ha1/30390859923486/1200W_115_Heliconia-2-18500HeliconiaModelBack5/1200W-115-Heliconia-2-18500HeliconiaModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/heliconia/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h7d/h19/30390861692958/1200W_115_Heliconia-12-18500HeliconiaFlatFront5/1200W-115-Heliconia-12-18500HeliconiaFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/heliconia/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h7d/h19/30390861692958/1200W_115_Heliconia-12-18500HeliconiaFlatFront5/1200W-115-Heliconia-12-18500HeliconiaFlatFront5.jpg"
       }
     },
     "Indigo Blue": {
@@ -2940,20 +2209,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/hef/h8c/30390875586590/1200W_115_IndigoBlue-2-18500IndigoBlueModelBack5/1200W-115-IndigoBlue-2-18500IndigoBlueModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/indigo-blue/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hc7/hf2/30390876438558/1200W_115_IndigoBlue-12-18500IndigoBlueFlatFront5/1200W-115-IndigoBlue-12-18500IndigoBlueFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/indigo-blue/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hc7/hf2/30390876438558/1200W_115_IndigoBlue-12-18500IndigoBlueFlatFront5/1200W-115-IndigoBlue-12-18500IndigoBlueFlatFront5.jpg"
       }
     },
     "Irish Green": {
@@ -2985,20 +2240,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h13/h96/30390728654878/1200W_115_IrishGreen-2-18500IrishGreenModelBack5/1200W-115-IrishGreen-2-18500IrishGreenModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/irish-green/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h06/h40/30390878273566/1200W_115_IrishGreen-12-18500IrishGreenFlatFront5/1200W-115-IrishGreen-12-18500IrishGreenFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/irish-green/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h06/h40/30390878273566/1200W_115_IrishGreen-12-18500IrishGreenFlatFront5/1200W-115-IrishGreen-12-18500IrishGreenFlatFront5.jpg"
       }
     },
     "Light Blue": {
@@ -3030,20 +2271,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h60/h30/30390879453214/1200W_115_LightBlue-2-18500LightBlueModelBack5/1200W-115-LightBlue-2-18500LightBlueModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/light-blue/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hd0/hc5/30390880043038/1200W_115_LightBlue-12-18500LightBlueFlatFront5/1200W-115-LightBlue-12-18500LightBlueFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/light-blue/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hd0/hc5/30390880043038/1200W_115_LightBlue-12-18500LightBlueFlatFront5/1200W-115-LightBlue-12-18500LightBlueFlatFront5.jpg"
       }
     },
     "Light Pink": {
@@ -3075,20 +2302,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h8d/h25/30390882730014/1200W_115_LightPink-2-18500LightPinkModelBack5/1200W-115-LightPink-2-18500LightPinkModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/light-pink/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/ha2/h96/30390883975198/1200W_115_LightPink-12-18500LightPinkFlatFront5/1200W-115-LightPink-12-18500LightPinkFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/light-pink/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/ha2/h96/30390883975198/1200W_115_LightPink-12-18500LightPinkFlatFront5/1200W-115-LightPink-12-18500LightPinkFlatFront5.jpg"
       }
     },
     "Maroon": {
@@ -3120,20 +2333,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h71/h4f/30390742351902/1200W_115_Maroon-2-18500MaroonModelBack5/1200W-115-Maroon-2-18500MaroonModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/maroon/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h8c/he8/30390782132254/1200W_115_Maroon-12-18500MaroonFlatFront5/1200W-115-Maroon-12-18500MaroonFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/maroon/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h8c/he8/30390782132254/1200W_115_Maroon-12-18500MaroonFlatFront5/1200W-115-Maroon-12-18500MaroonFlatFront5.jpg"
       }
     },
     "Military Green": {
@@ -3165,20 +2364,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h21/hb7/30390961897502/1200W_115_MilGreen-2-18500MilGreenModelBack5/1200W-115-MilGreen-2-18500MilGreenModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/military-green/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h43/h00/30390963011614/1200W_115_MilGreen-12-18500MilGreenFlatFront5/1200W-115-MilGreen-12-18500MilGreenFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/military-green/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h43/h00/30390963011614/1200W_115_MilGreen-12-18500MilGreenFlatFront5/1200W-115-MilGreen-12-18500MilGreenFlatFront5.jpg"
       }
     },
     "Mint Green": {
@@ -3210,20 +2395,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h0e/h19/30390963798046/1200W_115_MintGreen-2-18500MintGreenModelBack3/1200W-115-MintGreen-2-18500MintGreenModelBack3.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/mint-green/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hb6/h85/30390964846622/1200W_115_MintGreen-12-18500MintGreenFlatFront3/1200W-115-MintGreen-12-18500MintGreenFlatFront3.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/mint-green/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hb6/h85/30390964846622/1200W_115_MintGreen-12-18500MintGreenFlatFront3/1200W-115-MintGreen-12-18500MintGreenFlatFront3.jpg"
       }
     },
     "Neon Blue": {
@@ -3255,20 +2426,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h88/h08/30367772639262/1200W_115_NeonBlue-2-18500NeonBlueModelBack/1200W-115-NeonBlue-2-18500NeonBlueModelBack.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/neon-blue/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h83/h5e/30367773098014/1200W_115_NeonBlue-12-18500NeonBlueFlatFront/1200W-115-NeonBlue-12-18500NeonBlueFlatFront.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/neon-blue/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h83/h5e/30367773098014/1200W_115_NeonBlue-12-18500NeonBlueFlatFront/1200W-115-NeonBlue-12-18500NeonBlueFlatFront.jpg"
       }
     },
     "Old Gold": {
@@ -3300,20 +2457,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/hc2/h3f/30390967795742/1200W_115_OldGold-2-18500OldGoldModelBack3/1200W-115-OldGold-2-18500OldGoldModelBack3.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/old-gold/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h5f/h7e/30390969106462/1200W_115_OldGold-12-18500OldGoldFlatFront3/1200W-115-OldGold-12-18500OldGoldFlatFront3.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/old-gold/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h5f/h7e/30390969106462/1200W_115_OldGold-12-18500OldGoldFlatFront3/1200W-115-OldGold-12-18500OldGoldFlatFront3.jpg"
       }
     },
     "Orange": {
@@ -3345,20 +2488,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/hae/h8c/30390969565214/1200W_115_Orange-2-18500OrangeModelBack5/1200W-115-Orange-2-18500OrangeModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/orange/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hc2/h65/30390970286110/1200W_115_Orange-12-18500OrangeFlatFront5/1200W-115-Orange-12-18500OrangeFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/orange/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hc2/h65/30390970286110/1200W_115_Orange-12-18500OrangeFlatFront5/1200W-115-Orange-12-18500OrangeFlatFront5.jpg"
       }
     },
     "Orchid": {
@@ -3390,20 +2519,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/hbe/h69/30390972121118/1200W_115_Orchid-2-18500OrchidModelBack3/1200W-115-Orchid-2-18500OrchidModelBack3.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/orchid/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h3d/h71/30390972383262/1200W_115_Orchid-12-18500OrchidFlatFront3/1200W-115-Orchid-12-18500OrchidFlatFront3.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/orchid/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h3d/h71/30390972383262/1200W_115_Orchid-12-18500OrchidFlatFront3/1200W-115-Orchid-12-18500OrchidFlatFront3.jpg"
       }
     },
     "Purple": {
@@ -3435,20 +2550,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h93/hde/30390973497374/1200W_115_Purple-2-18500PurpleModelBack5/1200W-115-Purple-2-18500PurpleModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/purple/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h7b/h5c/30390975004702/1200W_115_Purple-12-18500PurpleFlatFront5/1200W-115-Purple-12-18500PurpleFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/purple/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h7b/h5c/30390975004702/1200W_115_Purple-12-18500PurpleFlatFront5/1200W-115-Purple-12-18500PurpleFlatFront5.jpg"
       }
     },
     "Red": {
@@ -3480,20 +2581,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/hfc/h54/30390975266846/1200W_115_Red-2-18500RedModelBack5/1200W-115-Red-2-18500RedModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/red/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h9c/h11/30390976184350/1200W_115_Red-12-18500RedFlatFront5/1200W-115-Red-12-18500RedFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/red/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h9c/h11/30390976184350/1200W_115_Red-12-18500RedFlatFront5/1200W-115-Red-12-18500RedFlatFront5.jpg"
       }
     },
     "Royal": {
@@ -3525,20 +2612,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/hda/he7/30390978215966/1200W_115_Royal-2-18500RoyalModelBack5/1200W-115-Royal-2-18500RoyalModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/royal/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hab/hee/30390978412574/1200W_115_Royal-12-18500RoyalFlatFront5/1200W-115-Royal-12-18500RoyalFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/royal/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hab/hee/30390978412574/1200W_115_Royal-12-18500RoyalFlatFront5/1200W-115-Royal-12-18500RoyalFlatFront5.jpg"
       }
     },
     "S. Orange": {
@@ -3570,20 +2643,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h0d/haa/30390979395614/1200W_115_SOrange-2-18500SOrangeModelBack5/1200W-115-SOrange-2-18500SOrangeModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/s-orange/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h30/h77/30390980640798/1200W_115_SOrange-12-18500SOrangeFlatFront5/1200W-115-SOrange-12-18500SOrangeFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/s-orange/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h30/h77/30390980640798/1200W_115_SOrange-12-18500SOrangeFlatFront5/1200W-115-SOrange-12-18500SOrangeFlatFront5.jpg"
       }
     },
     "Safety Green": {
@@ -3615,20 +2674,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/ha9/hae/30390987325470/1200W_115_SftyGrn-2-18500SftyGrnModelBack5/1200W-115-SftyGrn-2-18500SftyGrnModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/safety-green/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h53/h41/30390988439582/1200W_115_SftyGrn-12-18500SftyGrnFlatFront5/1200W-115-SftyGrn-12-18500SftyGrnFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/safety-green/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h53/h41/30390988439582/1200W_115_SftyGrn-12-18500SftyGrnFlatFront5/1200W-115-SftyGrn-12-18500SftyGrnFlatFront5.jpg"
       }
     },
     "Safety Pink": {
@@ -3660,20 +2705,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/hf8/hd6/30390981361694/1200W_115_SafetyPink-2-18500SafetyPinkModelBack5/1200W-115-SafetyPink-2-18500SafetyPinkModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/safety-pink/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hff/hc9/30390982017054/1200W_115_SafetyPink-12-18500SafetyPinkFlatFront5/1200W-115-SafetyPink-12-18500SafetyPinkFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/safety-pink/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/hff/hc9/30390982017054/1200W_115_SafetyPink-12-18500SafetyPinkFlatFront5/1200W-115-SafetyPink-12-18500SafetyPinkFlatFront5.jpg"
       }
     },
     "Sapphire": {
@@ -3705,20 +2736,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h26/h81/30390985424926/1200W_115_Sapphire-2-18500SapphireModelBack3/1200W-115-Sapphire-2-18500SapphireModelBack3.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/sapphire/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h7e/heb/30390986473502/1200W_115_Sapphire-12-18500SapphireFlatFront3/1200W-115-Sapphire-12-18500SapphireFlatFront3.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/sapphire/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h7e/heb/30390986473502/1200W_115_Sapphire-12-18500SapphireFlatFront3/1200W-115-Sapphire-12-18500SapphireFlatFront3.jpg"
       }
     },
     "Sport Grey": {
@@ -3750,20 +2767,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/hd4/h2f/30390989684766/1200W_115_SportGrey-2-18500SportGreyModelBack5/1200W-115-SportGrey-2-18500SportGreyModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/sport-grey/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h4d/hc0/30390990405662/1200W_115_SportGrey-12-18500SportGreyFlatFront5/1200W-115-SportGrey-12-18500SportGreyFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/sport-grey/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h4d/hc0/30390990405662/1200W_115_SportGrey-12-18500SportGreyFlatFront5/1200W-115-SportGrey-12-18500SportGreyFlatFront5.jpg"
       }
     },
     "Violet": {
@@ -3795,20 +2798,6 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h26/h4c/30390991716382/1200W_115_Violet-2-18500VioletModelBack3/1200W-115-Violet-2-18500VioletModelBack3.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/violet/left-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/ha8/h44/30390991978526/1200W_115_Violet-12-18500VioletFlatFront3/1200W-115-Violet-12-18500VioletFlatFront3.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/violet/right-sleeve.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/ha8/h44/30390991978526/1200W_115_Violet-12-18500VioletFlatFront3/1200W-115-Violet-12-18500VioletFlatFront3.jpg"
       }
     },
     "White": {
@@ -3840,20 +2829,35 @@
           "photoWidthIn": 45,
           "source": "https://cdnp.sanmar.com/medias/sys_master/images/h3a/h7a/30390993354782/1200W_115_White-2-18500WhiteModelBack5/1200W-115-White-2-18500WhiteModelBack5.jpg"
         }
-      },
-      "left-sleeve": {
-        "image": "/revision-photos/18500/white/left-sleeve.jpg",
+      }
+    }
+  },
+  "112FP": {
+    "Black": {
+      "front": {
+        "image": "/revision-photos/112FP/black/front.jpg",
         "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h0b/h81/30390993551390/1200W_115_White-12-18500WhiteFlatFront5/1200W-115-White-12-18500WhiteFlatFront5.jpg"
-      },
-      "right-sleeve": {
-        "image": "/revision-photos/18500/white/right-sleeve.jpg",
+        "centerY": 0.57,
+        "photoWidthIn": 10,
+        "source": "https://jiffyimg.imgix.net/045f4f0c6baf59.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+      }
+    },
+    "Navy": {
+      "front": {
+        "image": "/revision-photos/112FP/navy/front.jpg",
         "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 7.9799999999999995,
-        "source": "https://cdnp.sanmar.com/medias/sys_master/images/h0b/h81/30390993551390/1200W_115_White-12-18500WhiteFlatFront5/1200W-115-White-12-18500WhiteFlatFront5.jpg"
+        "centerY": 0.57,
+        "photoWidthIn": 10,
+        "source": "https://jiffyimg.imgix.net/d8e186fa22a436.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
+      }
+    },
+    "White": {
+      "front": {
+        "image": "/revision-photos/112FP/white/front.jpg",
+        "centerX": 0.5,
+        "centerY": 0.57,
+        "photoWidthIn": 10,
+        "source": "https://jiffyimg.imgix.net/20c17b4cc29524.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
       }
     }
   },
@@ -4486,200 +3490,6 @@
         "centerY": 0.68,
         "photoWidthIn": 24,
         "source": "https://jiffyimg.imgix.net/7098d01fe4c9a0.jpg?ixlib=rb-0.3.5&auto=format%2Ccompress"
-      }
-    }
-  },
-  "6886": {
-    "Gold / White": {
-      "front": {
-        "image": "/revision-photos/6886/gold-white/front.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 23,
-        "source": "https://static.momentecbrands.com/product/6886_245_front.jpg"
-      },
-      "back": {
-        "image": "/revision-photos/6886/gold-white/back.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 23,
-        "source": "https://static.momentecbrands.com/product/6886_245_back.jpg"
-      }
-    },
-    "Purple / White": {
-      "front": {
-        "image": "/revision-photos/6886/purple-white/front.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 23,
-        "source": "https://static.momentecbrands.com/product/6886_450_front.jpg"
-      },
-      "back": {
-        "image": "/revision-photos/6886/purple-white/back.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 23,
-        "source": "https://static.momentecbrands.com/product/6886_450_back.jpg"
-      }
-    },
-    "Columbia Blue / White": {
-      "front": {
-        "image": "/revision-photos/6886/columbia-blue-white/front.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 23,
-        "source": "https://static.momentecbrands.com/product/6886_293_front.jpg"
-      },
-      "back": {
-        "image": "/revision-photos/6886/columbia-blue-white/back.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 23,
-        "source": "https://static.momentecbrands.com/product/6886_293_back.jpg"
-      }
-    },
-    "Navy / White": {
-      "front": {
-        "image": "/revision-photos/6886/navy-white/front.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 23,
-        "source": "https://static.momentecbrands.com/product/6886_301_front.jpg"
-      },
-      "back": {
-        "image": "/revision-photos/6886/navy-white/back.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 23,
-        "source": "https://static.momentecbrands.com/product/6886_301_back.jpg"
-      }
-    },
-    "Dark Green / White": {
-      "front": {
-        "image": "/revision-photos/6886/dark-green-white/front.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 23,
-        "source": "https://static.momentecbrands.com/product/6886_438_front.jpg"
-      },
-      "back": {
-        "image": "/revision-photos/6886/dark-green-white/back.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 23,
-        "source": "https://static.momentecbrands.com/product/6886_438_back.jpg"
-      }
-    },
-    "Royal / White": {
-      "front": {
-        "image": "/revision-photos/6886/royal-white/front.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 23,
-        "source": "https://static.momentecbrands.com/product/6886_280_front.jpg"
-      },
-      "back": {
-        "image": "/revision-photos/6886/royal-white/back.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 23,
-        "source": "https://static.momentecbrands.com/product/6886_280_back.jpg"
-      }
-    },
-    "Maroon / White": {
-      "front": {
-        "image": "/revision-photos/6886/maroon-white/front.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 23,
-        "source": "https://static.momentecbrands.com/product/6886_380_front.jpg"
-      },
-      "back": {
-        "image": "/revision-photos/6886/maroon-white/back.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 23,
-        "source": "https://static.momentecbrands.com/product/6886_380_back.jpg"
-      }
-    },
-    "Black / White": {
-      "front": {
-        "image": "/revision-photos/6886/black-white/front.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 23,
-        "source": "https://static.momentecbrands.com/product/6886_420_front.jpg"
-      },
-      "back": {
-        "image": "/revision-photos/6886/black-white/back.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 23,
-        "source": "https://static.momentecbrands.com/product/6886_420_back.jpg"
-      }
-    },
-    "Graphite / White": {
-      "front": {
-        "image": "/revision-photos/6886/graphite-white/front.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 23,
-        "source": "https://static.momentecbrands.com/product/6886_R04_front.jpg"
-      },
-      "back": {
-        "image": "/revision-photos/6886/graphite-white/back.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 23,
-        "source": "https://static.momentecbrands.com/product/6886_R04_back.jpg"
-      }
-    },
-    "Orange / White": {
-      "front": {
-        "image": "/revision-photos/6886/orange-white/front.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 23,
-        "source": "https://static.momentecbrands.com/product/6886_320_front.jpg"
-      },
-      "back": {
-        "image": "/revision-photos/6886/orange-white/back.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 23,
-        "source": "https://static.momentecbrands.com/product/6886_320_back.jpg"
-      }
-    },
-    "Scarlet / White": {
-      "front": {
-        "image": "/revision-photos/6886/scarlet-white/front.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 23,
-        "source": "https://static.momentecbrands.com/product/6886_408_front.jpg"
-      },
-      "back": {
-        "image": "/revision-photos/6886/scarlet-white/back.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 23,
-        "source": "https://static.momentecbrands.com/product/6886_408_back.jpg"
-      }
-    },
-    "White / Graphite": {
-      "front": {
-        "image": "/revision-photos/6886/white-graphite/front.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 23,
-        "source": "https://static.momentecbrands.com/product/6886_751_front.jpg"
-      },
-      "back": {
-        "image": "/revision-photos/6886/white-graphite/back.jpg",
-        "centerX": 0.5,
-        "centerY": 0.5,
-        "photoWidthIn": 23,
-        "source": "https://static.momentecbrands.com/product/6886_751_back.jpg"
       }
     }
   }

@@ -1,17 +1,17 @@
 # Revision 02 merchant review
 
-Use the product dropdown to compare seven Cypress catalog examples. Product View edits the design in inches. Model View shows the same placement on a matching human photo where one is available. Garment proofs use the selected product view. Sleeves and cuffs use same-color photo crops.
+Use the product dropdown to compare seven Cypress catalog examples. Product View edits the design in inches. Model View shows the same placement on a matching human photo where one is available. Garment proofs use the selected product view. Placements without dedicated photographs show “Waiting for photo”.
 
 | Style | Available photography | Still needed |
 | --- | --- | --- |
-| Comfort Colors C1717 tee | Color-specific fronts and sleeve crops, 21 photographed backs and 26 front model views | Matching back and model photos for the remaining colors |
-| Comfort Colors 6014 long sleeve | Front, back, sleeves and cuffs, Watermelon front model | Other matching model views and dedicated cuff close-ups |
-| Gildan 18000 sweatshirt and 18500 hoodie | 38 crewneck colors and 47 hoodie colors. SanMar flat fronts and backs, sleeve close-ups from the matching flat front, and separately photographed model views | Merchant-confirmed print measurements |
+| Comfort Colors C1717 tee | Color-specific fronts, 21 photographed backs and 26 front model views | Sleeve photos and remaining back/model photos |
+| Comfort Colors 6014 long sleeve | Front, back, Watermelon front model | Dedicated sleeve/cuff photos and other matching model views |
+| Gildan 18000 sweatshirt and 18500 hoodie | 38 crewneck colors and 47 hoodie colors. SanMar flat fronts and backs, and separately photographed model views | Dedicated sleeve photos and merchant-confirmed print measurements |
 | Q-Tees Q800 tote | Front and back in Black, Navy and Natural | Lifestyle/model views |
 | Richardson 112FP cap | Front in Black, Navy and White | Worn views and additional approved print areas |
 | Augusta 6886 jersey | Front and back in 12 colorways | Worn views |
 
-The [Cypress product references](sources.json) identify the source listings. The [photo manifest](views.json) records per-view source URLs and preview coordinates for the added images. C1717 and 6014 sleeve/cuff crops come from the matching existing fronts. Missing model photos disable Model View. Areas without a verified product photo are unavailable. Changing back to a supported color restores its editable placement.
+The [Cypress product references](sources.json) identify the source listings. The [photo manifest](views.json) records per-view source URLs and preview coordinates for the added images. Missing model photos disable Model View. Areas without a verified product photo are unavailable. Changing back to a supported color restores its editable placement.
 
 ## Run the comparison
 

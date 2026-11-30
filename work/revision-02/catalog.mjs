@@ -15,17 +15,13 @@ export function reviseCatalogs(catalogs){
     c.title=long?'Heavyweight Long Sleeve T-Shirt':'Adult Heavyweight T-Shirt';c.brand='Comfort Colors';
     c.expected=['front','back','left-sleeve','right-sleeve',...(long?['left-cuff','right-cuff']:[])];
     for(const [color,views] of Object.entries(c.colors)){
-      const name=views.front.image.split('/').pop();
       if(!long){
         delete views.back;
         const verified=photographs.C1717[color];
         if(verified?.front?.modelView)views.front.modelView=verified.front.modelView;
         if(verified?.back)views.back=verified.back;
       }
-      for(const side of c.expected.filter(k=>k.includes('-'))){
-        const cuff=side.endsWith('cuff');
-        views[side]={image:'/revision-photos/'+id+'/'+side+'/'+name,centerX:.55,centerY:.5,photoWidthIn:cuff?4:long?6:5};
-      }
+      for(const side of c.expected.filter(k=>k.includes('-')))delete views[side];
       if(long&&color==='Watermelon')views.front.modelView={image:'/photos/6014/watermelon.jpg',centerX:.51,centerY:.47,photoWidthIn:43};
     }
     if(!long){

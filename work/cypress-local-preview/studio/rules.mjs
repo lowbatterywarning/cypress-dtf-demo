@@ -67,7 +67,7 @@ export function quote(catalog, config, design) {
     let first = 0, extra = 0;
     for (const [index,[area,layers]] of areas.entries()) {
       if (!config.areas.includes(area) || !catalog.colors[design.color]?.[area]) {
-        result.errors.push('Unavailable print area: '+area+'.');
+        result.errors.push(sizeLabel(size)+' / '+(areaNames[area]||area)+': placement unavailable. Review the saved artwork for this size before ordering.');
         continue;
       }
       const limit = limits(catalog,config,size,area);

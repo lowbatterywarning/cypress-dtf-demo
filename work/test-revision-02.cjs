@@ -97,6 +97,23 @@ async function main() {
           }
         }
         await page.locator('[data-act=area][data-value=front]').click();
+        // Switch again before the intermediate canvas finishes painting.
+        await page.evaluate(async()=>{
+          for(const index of [1,0,1,0]){
+            document.querySelectorAll('.swatch')[index].click();
+            await Promise.resolve();
+          }
+        });
+        const finalColor=await page.locator('.swatch[aria-pressed=true]').getAttribute('data-value');
+        assert.equal(finalColor,catalog.palette[0].name);
+        await page.waitForFunction(async src=>{
+          const canvas=document.querySelector('.stage canvas');
+          if(canvas?.width!==800)return false;
+          const photo=new Image();photo.src=src;await photo.decode();
+          const ref=document.createElement('canvas');ref.width=canvas.width;ref.height=canvas.height;
+          ref.getContext('2d').drawImage(photo,0,0,ref.width,ref.height);
+          return ref.toDataURL()===canvas.toDataURL();
+        },catalog.colors[finalColor].front.image);
         const sample=width===1440&&model==='18000';
         if(sample) {
           const buffer=Buffer.from(await page.evaluate(()=>{

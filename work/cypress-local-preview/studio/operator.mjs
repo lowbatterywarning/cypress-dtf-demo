@@ -23,10 +23,10 @@ export async function operator({app,catalog,config,request,library,disabledFonts
     app.innerHTML=`<div class="operator"><div class="title"><h1>Studio settings</h1><a href="/?product=${model}">Open product</a></div><p>Changes apply only to this browser. Refresh the product page after saving. · ${model} &nbsp; ${catalog.navigation.filter(p=>p.id!==model).map(p=>`<a href="/operator?product=${p.id}">${esc(p.id)}</a>`).join(" · ")}</p>
     <form id="settings" class="stack"><section class="card controls"><h2>Print methods</h2><select aria-label="Print method settings" id="method-admin">${Object.entries(methodNames).map(([key,v])=>`<option value="${key}" ${method===key?'selected':''}>${v}</option>`).join('')}</select><label class="check"><input type="checkbox" name="enabled" ${m.enabled?'checked':''}>Offer this method</label>
     ${textbox('description','Method description, fabric restrictions and warnings',m.description)}${textbox('guidance','Short artwork requirements',m.guidance)}<details><summary>Approved colors</summary><p>${method==='sublimation'?'Select the eligible light colors.':'Leave all unchecked to allow every eligible color.'}</p><div class="row">${catalog.palette.map(({name})=>`<label><input type="checkbox" name="colors" value="${esc(name)}" ${m.colors.includes(name)?'checked':''}>${esc(name)}</label>`).join('')}</div></details>
-    <div class="fields">${price('baseCents','Base garment price',m.baseCents)}${price('squareInchCents','Price per square inch',m.squareInchCents)}${input('highPpi','High quality PPI',m.highPpi,'number')}${input('lowPpi','Review threshold PPI',m.lowPpi,'number')}</div>
+    <div class="fields">${price('baseCents','Base garment price',m.baseCents)}${price('squareInchCents','Price per square inch',m.squareInchCents)}${number('highPpi','High quality PPI',m.highPpi,'min="1" required')}${number('lowPpi','Review threshold PPI',m.lowPpi,'min="1" required')}</div>
     <h3>Print charge by placement</h3><div class="fields">${areas.map(a=>price('charge-'+a,areaNames[a],m.charges[a])).join('')}</div>
     <label class="file">Upload example photo<input type="file" id="example" accept="image/png,image/jpeg,image/webp"></label> ${m.image?'<button type="button" id="clear-photo">Remove photo</button><img alt="Current method example" style="max-width:140px;display:block" src="'+esc(m.image)+'">':''}</section>
-    <section class="card controls"><h2>Garment and pricing</h2>${input('polyester','Polyester content (%)',draft.polyester,'number')}
+    <section class="card controls"><h2>Garment and pricing</h2>${number('polyester','Polyester content (%)',draft.polyester,'min="0" max="100" step="any" required')}
     <b>Print areas</b><div class="row">${Object.keys(draft.limits).map(a=>`<label><input type="checkbox" name="area" value="${a}" ${draft.areas.includes(a)?'checked':''}>${areaNames[a]}</label>`).join('')}</div>
     <h3>Maximum print dimensions</h3>${areas.map(a=>`<div><strong>${esc(areaNames[a])}</strong><div class="fields">${number('width-'+a,'Width (in)',draft.limits[a][0],'min=".001" step="any" required')}${number('height-'+a,'Height (in)',draft.limits[a][1],'min=".001" step="any" required')}</div></div>`).join('')}
     <h3>Extra charge by size</h3><div class="fields">${sizes.map(size=>price('size-'+size,size,draft.surcharges[size])).join('')}</div>
@@ -47,7 +47,13 @@ export async function operator({app,catalog,config,request,library,disabledFonts
     if(Object.keys(stock).length)draft.stock[color]=stock;else delete draft.stock[color];
   }
   function collect(){
-    const form=new FormData(app.querySelector('#settings')),m=draft.methods[method];
+    const settings=app.querySelector('#settings');
+    if(!settings.checkValidity()){
+      app.inert=false;
+      settings.reportValidity();
+      throw Error('Check the highlighted setting.');
+    }
+    const form=new FormData(settings),m=draft.methods[method];
     for(const k of ['description','guidance'])m[k]=form.get(k).trim();
     m.enabled=form.has('enabled');m.colors=form.getAll('colors');
     for(const k of ['baseCents','squareInchCents'])m[k]=Math.round(Number(form.get(k))*100);

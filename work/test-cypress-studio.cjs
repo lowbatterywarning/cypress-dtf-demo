@@ -42,6 +42,13 @@ async function main(){
         assert.equal(await page.locator('[data-act=area][data-value=pocket]').count(),0);
         assert.equal(await page.locator('[data-act=area][data-value$=cuff]').count(),long?2:0);
         await act('text').click();await field('text').fill('Cypress');await field('font').selectOption('Georgia');
+        const chest=page.locator('[data-act=position][data-value="Left Chest"]');
+        await chest.click();await measure('x',0);assert.equal(await chest.getAttribute('aria-pressed'),'false');
+        await act('undo').click();assert.equal(await chest.getAttribute('aria-pressed'),'true');await act('center').click();
+        await act('fullscreen').click();await page.locator('#size').selectOption('Large');
+        assert.equal(await act('fullscreen').innerText(),'Exit Full Screen');await page.keyboard.press('Escape');
+        assert.equal(await act('fullscreen').getAttribute('aria-pressed'),'false');
+        assert.equal(await act('fullscreen').innerText(),'Full Screen');await page.locator('#size').selectOption('Medium');
         const inch=await field('w').inputValue();await act('zoomIn').click();assert.equal(await field('w').inputValue(),inch);await act('zoomOut').click();
         await measure('rotation',12);await page.locator('[data-act=area][data-value=back]').click();
         assert.equal(await field('text').count(),0);await page.locator('[data-act=area][data-value=front]').click();
@@ -79,6 +86,8 @@ async function main(){
         await act('restore').click();assert.equal(await act('restore').count(),0);await act('undo').click();await act('restore').waitFor();
         await page.locator('#shared').uncheck();await page.locator('[data-act=editSize][data-value=Large]').click();assert.equal(await page.locator('#size').inputValue(),'Large');await measure('w',6);
         await qty('3XL',1);await page.locator('#size').selectOption('3XL');assert.equal(await field('w').inputValue(),'6');
+        await measure('w',3);await qty('3XL',0);await page.locator('#size').selectOption('Large');
+        await qty('3XL',1);await page.locator('[data-act=editSize][data-value="3XL"]').click();assert.equal(await field('w').inputValue(),'3');
         await qty('3XL',0);await page.locator('#size').selectOption('Large');
         await page.getByText(/Low Resolution.*100 × 100 PPI/).waitFor();await act('save').click();
         await page.getByText('Design saved on this device.').waitFor();await page.reload();
@@ -124,6 +133,30 @@ async function main(){
           await other.goto(origin+'/operator');
           assert.notEqual(await other.locator('[name=guidance]').inputValue(),'Local studio requirement');
           assert.equal(await other.getByRole('button',{name:'Remove font'}).count(),0);
+          const base=other.locator('[name=baseCents]'),method=other.locator('#method-admin');
+          const originalPrice=await base.inputValue();
+          await base.fill('');await method.selectOption('embroidery');await other.getByText('Check the highlighted setting.').waitFor();
+          assert.equal(await method.inputValue(),'dtf');await other.reload();assert.equal(await base.inputValue(),originalPrice);
+          await base.fill('0');await method.selectOption('embroidery');
+          await other.locator('[name=tier-percent]').nth(1).fill('0');
+          const saveSettings=other.getByRole('button',{name:'Save garment settings'});
+          await saveSettings.click();await other.getByText('Garment settings saved.').waitFor();await other.reload();
+          assert.equal(await base.inputValue(),'0.00');
+          const shop=await otherVisitor.newPage();await shop.goto(origin);
+          await shop.locator('.thumb[data-value=Ivory]').click();
+          await shop.locator('[data-qty=Medium]').fill('1');await shop.getByText('Add 9 more items to unlock 10% OFF!').waitFor();await shop.locator('[data-act=customize]').click();
+          const action=n=>shop.locator('[data-act="'+n+'"]');
+          await action('text').click();await shop.locator('[data-act=area][data-value=back]').click();
+          await action('text').click();await action('save').click();await shop.getByText('Design saved on this device.').waitFor();
+          await other.locator('[name=area][value=front]').uncheck();await saveSettings.click();
+          await other.getByText('Garment settings saved.').waitFor();await shop.reload();
+          assert.ok(await shop.locator('#approve').isDisabled());
+          const front=shop.locator('[data-act=area][data-value=front]');
+          await front.click();await shop.getByRole('heading',{name:'Placement disabled'}).waitFor();
+          await action('clearPending').click();await action('undo').click();await front.click();
+          await action('clearPending').click();await shop.locator('[data-act=area][data-value=back]').click();
+          assert.equal(await shop.locator('[data-field=text]').inputValue(),'Your text');
+          await shop.locator('#approve').check();await action('cart').click();await shop.getByRole('heading',{name:'Cart',exact:true}).waitFor();
         }finally{await otherVisitor.close();}
         await page.goto(origin); // saved Medium image draft
         await page.locator('summary').filter({hasText:/^Artwork Requirements$/}).click();
@@ -133,7 +166,8 @@ async function main(){
         });
         await page.locator('.swatch[data-value=Pepper]').click();
         await page.getByText('Out of stock',{exact:true}).waitFor();assert.equal(await page.locator('#approve').isDisabled(),true);
-        await page.locator('.swatch[data-value=Ivory]').click();assert.equal(await page.locator('#approve').isDisabled(),false);
+        await page.locator('[data-qty=Medium]').fill('0');assert.ok(await page.locator('[data-qty=Medium]').isDisabled());
+        await page.locator('.swatch[data-value=Ivory]').click();await qty('Medium',8);assert.equal(await page.locator('#approve').isDisabled(),false);
         await act('text').click();await field('text').fill('Custom type');
         const font=await field('font').getByRole('option',{name:'Whisper-Regular',exact:true}).getAttribute('value');
         await field('font').selectOption(font);await act('save').click();await page.getByText('Design saved on this device.').waitFor();

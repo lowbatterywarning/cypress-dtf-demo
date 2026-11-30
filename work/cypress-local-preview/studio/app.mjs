@@ -29,7 +29,10 @@ let approved=null, cart=[], busy=false, past=[], future=[], frameNow=null, paint
 const composition=()=>layersFor(d,size), layers=()=>composition()[area]||[], layer=()=>layers().find(l=>l.id===selected);
 const timeKey='design-'+model;
 const fullTitle=catalog.title;
-function liveAreas(){return config.areas;}
+function liveAreas(){
+  const saved=Object.entries(composition()).filter(([a,ls])=>ls.length&&!config.areas.includes(a));
+  return [...config.areas,...saved.map(([a])=>a)];
+}
 function currentMethod(){return config.methods[d.method];}
 function snapshot(){return structuredClone(d);}
 function remember(){past.push(snapshot());if(past.length>35)past.shift();future=[];}
@@ -66,8 +69,8 @@ function quantities(){
   }).join('')}</div></section>`;
 }
 function discounts(q){
-  const next=config.tiers.find(t=>t.min>q.quantity);
-  return `<section class="card"><h2>Bulk Order Discounts</h2><div class="tiers">${config.tiers.map((t,i)=>`<div class="tier ${q.quantity>=t.min&&(!config.tiers[i+1]||q.quantity<config.tiers[i+1].min)?'active':''}"><b>${t.min}${config.tiers[i+1]?'–'+(config.tiers[i+1].min-1):'+'} PCS</b>${t.percent?t.percent+'% OFF':'No discount'}</div>`).join('')}</div><p class="hint">${next&&next.percent?`Add ${next.min-q.quantity} more ${next.min-q.quantity===1?'item':'items'} to unlock ${next.percent}% OFF!`:q.quantity?'Highest discount reached.':'Select your quantities.'}</p></section>`;
+  const next=config.tiers.find(t=>t.min>q.quantity&&t.percent>q.percent);
+  return `<section class="card"><h2>Bulk Order Discounts</h2><div class="tiers">${config.tiers.map((t,i)=>`<div class="tier ${q.quantity>=t.min&&(!config.tiers[i+1]||q.quantity<config.tiers[i+1].min)?'active':''}"><b>${t.min}${config.tiers[i+1]?'–'+(config.tiers[i+1].min-1):'+'} PCS</b>${t.percent?t.percent+'% OFF':'No discount'}</div>`).join('')}</div><p class="hint">${q.quantity&&next?`Add ${next.min-q.quantity} more ${next.min-q.quantity===1?'item':'items'} to unlock ${next.percent}% OFF!`:q.quantity?'Highest discount reached.':'Select your quantities.'}</p></section>`;
 }
 function summary(q){
   const values=[['Total Quantity',q.quantity+' PCS'],['Garments',money(q.garments)],['Print Charges',money(q.print)],['Additional Print Charges',money(q.additional)],['Size Surcharges',money(q.surcharge)],['Subtotal',money(q.subtotal)],[`Bulk Discount (${q.percent}%)`,'−'+money(q.savings)],['Total Savings',money(q.savings)],['Average price per item',money(q.quantity?q.total/q.quantity:0)]];
@@ -107,11 +110,12 @@ function studio(q){
   const title=`<div class="title"><div><small>${esc(catalog.brand)} ${esc(fullTitle)} · ${model} · ${esc(colorLabel(d.color))}</small><h1>Design Studio</h1></div><div class="buttons">${btn('← Product','back')}${btn('Save Design','save')}</div></div>`;
   const nav='<nav class="areas" aria-label="Print areas">'+liveAreas().map(a=>{
     const photo=catalog.colors[d.color][a];
-    const thumb=photo?`<img src="${esc(photo.image)}" alt="">`:'<small>Waiting for photo</small>';
+    const thumb=!config.areas.includes(a)?'<small>Disabled</small>':photo?`<img src="${esc(photo.image)}" alt="">`:'<small>Waiting for photo</small>';
     return btn(thumb+areaNames[a]+(composition()[a]?.length?' ✓':''),'area',`class="area" data-value="${a}" aria-pressed="${a===area}"`);
   }).join('')+'</nav>';
-  if(!catalog.colors[d.color][area]){
-    return `${title}<div class="studio">${nav}<section class="mock card pending-photo"><h2>Waiting for photo</h2><p>${esc(colorLabel(d.color))} · ${areaNames[area]}</p></section><div class="card">${picker()}<label class="field">Preview Size<select id="size">${options(sizes,size,sizeLabel)}</select></label>${layers().length?btn("Remove saved artwork from this placement","clearPending"):""}</div></div>`;
+  const disabledArea=!config.areas.includes(area);
+  if(disabledArea||!catalog.colors[d.color][area]){
+    return `${title}<div class="studio">${nav}<section class="mock card pending-photo"><h2>${disabledArea?"Placement disabled":"Waiting for photo"}</h2><p>${esc(colorLabel(d.color))} · ${areaNames[area]}</p></section><div class="card">${picker()}<label class="field">Preview Size<select id="size">${options(sizes,size,sizeLabel)}</select></label>${layers().length?btn("Remove saved artwork from "+(d.shared?"all sizes":sizeLabel(size))+" for this placement","clearPending"):""}${past.length?btn('Undo','undo'):''}</div></div>`;
   }
   return `${title}<div class="studio">${nav}
   <figure class="mock card"><div class="preview-bar"><div class="buttons">${btn("Product View","view",`data-value="product" aria-pressed="${!modelView}"`)}${btn("Model View","view",`data-value="model" aria-pressed="${modelView}" ${catalog.colors[d.color][area]?.modelView?"":"disabled"}`)}</div><label class="field">Preview Size<select id="size">${options(sizes,size,sizeLabel)}</select></label></div>${catalog.colors[d.color][area]?.modelView?"":"<small>Model View · Waiting for photo.</small>"}<div class="viewport"><div class="stage"><canvas aria-label="Garment design"></canvas></div></div><div class="buttons">${btn('−','zoomOut','aria-label="Zoom out"')}<span id="zoom-level">${Math.round(zoom*100)}%</span>${btn('+','zoomIn','aria-label="Zoom in"')}${btn('Full Screen','fullscreen')}${btn('Undo','undo',past.length?'':'disabled')}${btn('Redo','redo',future.length?'':'disabled')}</div><figcaption>${esc(config.disclaimer)}</figcaption></figure>
@@ -125,6 +129,18 @@ function studio(q){
   <section class="card order"><h2>Order Summary</h2>${summary(q)}<details><summary>Additional Instructions</summary><textarea id="note" placeholder="Add any special instructions for your order.">${esc(d.note)}</textarea></details><p class="warning" id="errors">${esc(q.errors.join('\n'))}</p><label class="check"><input type="checkbox" id="approve" ${approved?'checked':''} ${q.errors.length?'disabled':''}>${approvalText}</label>
   ${btn('Add to Cart — '+money(q.total),'cart',`class="primary wide" ${!approved||q.errors.length?'disabled':''}`)}</section></div>`;
 }
+function setExpanded(expanded){
+  const button=$('[data-act=fullscreen]');
+  if(!button)return;
+  $('.mock').classList.toggle('expanded',expanded);
+  button.textContent=expanded?'Exit Full Screen':'Full Screen';
+  button.setAttribute('aria-pressed',String(expanded));
+}
+function syncPosition(){
+  for(const button of app.querySelectorAll('[data-act=position]')){
+    button.setAttribute('aria-pressed',String(layer()?.position===button.dataset.value));
+  }
+}
 function render(){
   reconcile(); const q=quote(catalog,config,d), oldRail=$('.rail')?.scrollTop||0;
   const railX=$('.areas')?.scrollLeft||0;const expand=$('.mock')?.classList.contains('expanded');
@@ -134,7 +150,7 @@ function render(){
   app.setAttribute('aria-busy','false');app.inert=busy;
   if($('.rail'))$('.rail').scrollTop=oldRail;
   if($('.areas'))$('.areas').scrollLeft=railX;
-  if(page==='studio'){if(expand)$('.mock').classList.add('expanded');paint().catch(e=>notify(e.message));}
+  if(page==='studio'){setExpanded(!!expand);paint().catch(e=>notify(e.message));}
 }
 
 function overlay(stage,f){
@@ -212,7 +228,7 @@ app.addEventListener('pointermove',e=>{
     const snap=n=>Math.abs(n)<.14?0:n;
     l.x=snap(original.x+dx);l.y=snap(original.y+dy);
   }
-  l.position='Custom';paint().catch(e=>notify(e.message));
+  l.position='Custom';syncPosition();paint().catch(e=>notify(e.message));
 });
 function endGesture(e){
   if(!gesture||gesture.id!==e.pointerId)return;
@@ -246,7 +262,10 @@ function setQty(s,value,typing=false){
   const input=app.querySelector('[data-qty="'+s+'"]'),oldCell=input.closest('.quantity');
   const holder=document.createElement('div');holder.innerHTML=quantities();
   const newCell=holder.querySelector('[data-qty="'+s+'"]').closest('.quantity');
-  newCell.querySelector('input').replaceWith(input);oldCell.replaceWith(newCell);input.focus({preventScroll:true});
+  const replacement=newCell.querySelector('input');
+  input.disabled=replacement.disabled;
+  replacement.replaceWith(input);oldCell.replaceWith(newCell);
+  if(!input.disabled)input.focus({preventScroll:true});
   const q=quote(catalog,config,d);app.querySelector('.tiers').parentElement.outerHTML=discounts(q);
   if($('#size-designs'))$('#size-designs').outerHTML=sizeDesigns();
   updateEstimate(q);
@@ -350,7 +369,7 @@ async function action(name,value,el){
     case 'chart':modal(`<h2>Size Chart</h2><p>Garment measurements in inches</p><table><tr><th>Size</th><th>Chest width</th><th>Length</th></tr>${sizes.map(s=>`<tr><td>${esc(sizeLabel(s))}</td><td>${catalog.sizes[s].chestIn}</td><td>${catalog.sizes[s].lengthIn??'Pending'}</td></tr>`).join('')}</table>`);break;
     case 'guidelines':showInfo(d.method,true);break;
     case 'info':showInfo(value);break;
-    case 'clearPending':if(!catalog.colors[d.color][area])edit(()=>mutateLayers(list=>list.splice(0)));break;
+    case 'clearPending':if(!config.areas.includes(area)||!catalog.colors[d.color][area])edit(()=>mutateLayers(list=>list.splice(0)));break;
     case 'editSize':size=value;selected=null;render();break;
     case 'area':area=value;selected=null;zoom=1;render();break;
     case 'select':selected=value;render();break;
@@ -377,7 +396,7 @@ async function action(name,value,el){
       $('#accept-bg').onclick=()=>{edit(()=>mutateLayers(()=>{assets[id]={id,name:source.name,blob};layer().processed=id;}));dialog.close();};
     });break;
     case 'zoomIn':case 'zoomOut':zoom=Math.min(3,Math.max(.5,zoom+(name==='zoomIn'?.25:-.25)));$('#zoom-level').textContent=Math.round(zoom*100)+'%';await paint();break;
-    case 'fullscreen':$('.mock').classList.toggle('expanded');el.textContent=$('.mock').classList.contains('expanded')?'Exit Full Screen':'Full Screen';break;
+    case 'fullscreen':setExpanded(!$('.mock').classList.contains('expanded'));break;
     case 'undo':case 'redo':{
       const [from,to]=name==='undo'?[past,future]:[future,past];if(!from.length)break;
       const revision=d.revision;to.push(snapshot());d=from.pop();d.revision=revision;changed();render();break;
@@ -397,7 +416,7 @@ app.addEventListener('change',e=>handle(async()=>{
   if(el.id==='shared'){
     if(el.checked&&Object.keys(d.perSize).length){
       el.checked=false;
-      modal(`<h2>Apply this size to all sizes?</h2><p>The ${esc(sizeLabel(size))} layout will be used for every shirt. Undo restores the individual layouts.</p><button id="confirm-shared">Use this layout for all sizes</button>`);
+      modal(`<h2>Apply this size to all sizes?</h2><p>The ${esc(sizeLabel(size))} layout will be used for every size. Undo restores the individual layouts.</p><button id="confirm-shared">Use this layout for all sizes</button>`);
       $('#confirm-shared').onclick=()=>{edit(()=>{d.areas=structuredClone(composition());d.perSize={};d.shared=true;});dialog.close();};
     }else edit(()=>{if(!el.checked)d.perSize=Object.fromEntries(sizes.filter(s=>d.qty[s]||s===size).map(s=>[s,structuredClone(d.areas)]));d.shared=el.checked;});
     return;
@@ -411,7 +430,6 @@ app.addEventListener('change',e=>handle(async()=>{
     }else render();
     return;
   }
-  if(el.id==='position'){edit(()=>mutateLayers(()=>positionLayer(layer(),el.value)));return;}
   const key=el.dataset.field;if(!key||key==='text'||key==='color')return;
   if(el.type==='number'){
     if(!validMeasurement(el)){el.value=Number((layer()[key]??(key==='leading'?1:0)).toFixed(3));notify('Enter a valid print measurement.');}
@@ -451,7 +469,7 @@ app.addEventListener('input',e=>{
         $('[data-field='+other+']').value=Number(l[other].toFixed(3));
       }
       l[key]=el.valueAsNumber;
-      if(key==='x'||key==='y'){l.position='Custom';if($('#position'))$('#position').value='Custom';}
+      if(key==='x'||key==='y'){l.position='Custom';syncPosition();}
       if(l.type==='image')$('.controls [data-quality]').textContent=quality(l,currentMethod());
     }else l[key]=el.value;
   });
@@ -463,7 +481,7 @@ for(const type of ['dragover','dragleave','drop'])app.addEventListener(type,e=>{
   const drop=e.target.closest('#drop');if(!drop)return;e.preventDefault();drop.classList.toggle('over',type==='dragover');
   if(type==='drop'&&!busy)handle(()=>lock(()=>upload([...e.dataTransfer.files],false)));
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('.mock.expanded')?.classList.remove('expanded');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setExpanded(false);});
 app.addEventListener('change',e=>{if(e.target.id==='catalog-model')location.href='/?product='+encodeURIComponent(e.target.value);});
 try{
   Object.assign(config,await record('settings-'+model));

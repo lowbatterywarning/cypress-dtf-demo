@@ -31,7 +31,6 @@ export function reviseCatalogs(catalogs){
           c.variants.push({id:'C1717-'+color.name+'-'+size,o:[color.name,size],stock:100});
       }
     }
-    c.printLimits={'left-sleeve':long?[2.2,8]:[2,2],'right-sleeve':long?[2.2,8]:[2,2],'left-cuff':[1.6,.68],'right-cuff':[1.6,.68]};
   }
   const template=catalogs.C1717;
   for(const p of products){
@@ -42,8 +41,22 @@ export function reviseCatalogs(catalogs){
     const methods={dtf:{rates:{garmentCents:p.base,placements:{front:300}}},embroidery:{rates:{garmentCents:p.base,placements:{front:500}}}};
     catalogs[p.model]={model:p.model,title:p.title,brand:p.brand,fixture:true,currency:template.currency,bulkDiscounts:template.bulkDiscounts,
       methods,sizes,expected:p.model==='112FP'?['front']:['front','back',...(['18000','18500'].includes(p.model)?['left-sleeve','right-sleeve']:[])],
-      accessory:['Q800','112FP'].includes(p.model),printLimits:{front:p.limit,back:p.limit,'left-sleeve':[1.75,2.25],'right-sleeve':[1.75,2.25]},palette,
+      accessory:['Q800','112FP'].includes(p.model),printLimits:{front:p.limit,back:p.limit},palette,
       colors,variants:palette.flatMap(({name})=>Object.keys(sizes).map(size=>({id:p.model+'-'+name+'-'+size,o:[name,size],stock:100})))};
+  }
+  for(const c of Object.values(catalogs)){
+    c.placementGuides={};
+    for(const area of c.expected.filter(a=>a.endsWith('sleeve')||a.endsWith('cuff'))){
+      const cuff=area.endsWith('cuff'), short=c.model==='C1717';
+      const kind=cuff?'cuff':short?'short-sleeve':'long-sleeve';
+      c.printLimits??={};
+      c.printLimits[area]=cuff?[2.5,1.5]:short?[4,4]:[3.15,15.75];
+      c.placementGuides[area]={
+        image:'/revision-photos/guides/'+kind+'.png',
+        placement:cuff?'Place 1–2 inches above the cuff seam.':short?'Center on the outer sleeve.':'Run lengthwise down the outer sleeve.',
+        provisional:['18000','18500'].includes(c.model)
+      };
+    }
   }
   const navigation=['C1717','6014','18000','18500','Q800','112FP','6886'].map(id=>({id,title:catalogs[id].title}));
   for(const c of Object.values(catalogs))c.navigation=navigation;

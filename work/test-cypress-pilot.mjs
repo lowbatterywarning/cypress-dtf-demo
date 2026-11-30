@@ -765,15 +765,16 @@ if (preview && !process.argv.includes('--legacy')) {
   const photoDir=path.join(work,'revision-02/photos');
   const versionedPhotos=new Map();
   for(const file of await readdir(photoDir,{recursive:true})){
-    if(!file.endsWith('.jpg'))continue;
+    if(!/\.(jpg|png)$/.test(file))continue;
     const url='/revision-photos/'+file.split(path.sep).join('/');
     const bytes=await readFile(path.join(photoDir,file));
     const digest=createHash('sha256').update(bytes).digest('hex');
-    const versioned=url.slice(0,-4)+'.'+digest+'.jpg';
-    routes[url]=routes[versioned]=['image/jpeg',bytes];
+    const versioned=url.slice(0,-4)+'.'+digest+url.slice(-4);
+    routes[url]=routes[versioned]=[file.endsWith('.png')?'image/png':'image/jpeg',bytes];
     versionedPhotos.set(url,versioned);
   }
   for(const catalog of Object.values(catalogs)){
+    for(const guide of Object.values(catalog.placementGuides))guide.image=versionedPhotos.get(guide.image);
     for(const color of catalog.palette)color.src=versionedPhotos.get(color.src)??color.src;
     for(const views of Object.values(catalog.colors)){
       for(const view of Object.values(views)){
@@ -803,7 +804,7 @@ const server = http.createServer((req, res) => {
     (req.url.endsWith('.svg') ? ['image/svg+xml', shirt(req.url)] : null);
   if (!route) return res.writeHead(404).end();
   const headers={ 'Content-Type':route[0] };
-  if(pathname.startsWith('/revision-photos/') && /\.[0-9a-f]{64}\.jpg$/.test(pathname))headers['Cache-Control']='public, max-age=31536000, immutable';
+  if(pathname.startsWith('/revision-photos/') && /\.[0-9a-f]{64}\.(jpg|png)$/.test(pathname))headers['Cache-Control']='public, max-age=31536000, immutable';
   res.writeHead(200, headers).end(route[1]);
 });
 const host = preview ? process.env.CYPRESS_PREVIEW_HOST || '127.0.0.1' : '127.0.0.1';

@@ -13,6 +13,8 @@ Use the product dropdown to compare seven Cypress catalog examples. Product View
 
 The [Cypress product references](sources.json) identify the source listings. The [photo manifest](views.json) records per-view source URLs and preview coordinates for the added images. Missing model photos disable Model View. Areas without a verified product photo are unavailable. Changing back to a supported color restores its editable placement.
 
+The supplied placement guides show a centered 4 × 4 in short sleeve, a lengthwise 3.15 × 15.75 in long sleeve, and a 2.5 × 1.5 in cuff placement 1–2 in above the seam. The hoodie and crewneck use the long-sleeve guide provisionally. These diagrams are for reference while the matching placement photos are pending.
+
 ## Run the comparison
 
 Use Node 24. Set `CYPRESS_PREVIEW_PORT=43174` and run `node work/test-cypress-pilot.mjs --preview`. The storefront is at `http://127.0.0.1:43174/` and operator settings are at `/operator`. Both support `?product=18000` and the other six style IDs. Settings, fonts, saved designs and cart exports belong to the visitor's browser.

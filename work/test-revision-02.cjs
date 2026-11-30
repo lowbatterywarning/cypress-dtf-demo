@@ -88,6 +88,12 @@ async function main() {
             await page.locator('[data-act=area][data-value="'+key+'"]').click();
             await page.getByRole('heading',{name:'Waiting for photo'}).waitFor();
             assert.equal(await page.locator('.stage canvas,[data-file=add],.boundary').count(),0);
+            if(key.endsWith('sleeve')||key.endsWith('cuff')){
+              const dimensions=key.endsWith('cuff')?[2.5,1.5]:model==='C1717'?[4,4]:[3.15,15.75];
+              assert.deepEqual(catalog.printLimits[key],dimensions);
+              assert.ok((await page.locator('.placement-reference figcaption').innerText()).includes(dimensions.join(' × ')+' in'));
+              await page.locator('.placement-reference img').evaluate(img=>img.decode());
+            }
           }
           for(const key of Object.keys(catalog.colors[name])){
             const view=page.locator('[data-act=area][data-value="'+key+'"]');

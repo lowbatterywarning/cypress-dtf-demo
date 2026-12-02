@@ -36,7 +36,13 @@ function liveAreas(){
 function currentMethod(){return config.methods[d.method];}
 function snapshot(){return structuredClone(d);}
 function remember(){past.push(snapshot());if(past.length>35)past.shift();future=[];}
-function changed(){d.revision++;approved=null;}
+let savedRevision=d.revision, saveTimer, pendingWrite=Promise.resolve();
+const isDirty=()=>savedRevision!==d.revision||gesture?.moved;
+function changed(){
+  d.revision++;approved=null;
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>persistDesign().catch(error=>notify('Autosave failed. '+error.message)),1000);
+}
 function edit(fn){remember();fn();changed();render();}
 function mutateLayers(fn){
   if(!d.shared&&!d.perSize[size])d.perSize[size]=structuredClone(d.areas);
@@ -316,7 +322,17 @@ function assetSubset(){
   return keep;
 }
 function navigate(to){page=to;render();window.scrollTo(0,0);}
-async function save(){await record(timeKey,{design:d,assets:assetSubset(),size,area,page});notify('Design saved on this device.');}
+function persistDesign(){
+  clearTimeout(saveTimer);
+  const draft={design:gesture?.before||snapshot(),assets:assetSubset(),size,area,page:page==='cart'?'studio':page};
+  const write=pendingWrite.then(async()=>{
+    await record(timeKey,draft);
+    savedRevision=draft.design.revision;
+  });
+  pendingWrite=write.catch(()=>{});
+  return write;
+}
+async function save(){await persistDesign();notify('Design saved on this device.');}
 function cartPage(){
   return `<div class="title"><h1>Cart</h1>${btn('Return to Design Studio','return')}</div>${cart.map(order=>`<article class="card"><h2>${esc(order.model)} · ${esc(colorLabel(order.color))} · ${methodNames[order.method]}</h2><p>Design ${esc(order.designId)} · Revision ${order.revision}</p>${order.lines.map(line=>`<section class="cart-line"><b>${esc(sizeLabel(line.size))} × ${line.quantity}</b> · ${money(line.unitCents)} / item${line.areas.map(a=>`<div>${areaNames[a.area]}<div class="cart-files">${a.files.map(f=>`<a href="${url(f.blob)}" download="${esc(f.name)}">${esc(f.label)}</a>`).join('')}</div></div>`).join('')}</section>`).join('')}${summary(order.quote)}<a href="${url(order.metadata)}" download="design-${esc(order.designId)}.json">Download order details</a></article>`).join('')}`;
 }
@@ -484,7 +500,18 @@ for(const type of ['dragover','dragleave','drop'])app.addEventListener(type,e=>{
   if(type==='drop'&&!busy)handle(()=>lock(()=>upload([...e.dataTransfer.files],false)));
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setExpanded(false);});
-app.addEventListener('change',e=>{if(e.target.id==='catalog-model')location.href='/?product='+encodeURIComponent(e.target.value);});
+function warnBeforeUnload(e){
+  if(isDirty()){e.preventDefault();e.returnValue=true;}
+}
+window.addEventListener('beforeunload',warnBeforeUnload);
+app.addEventListener('change',e=>{
+  if(e.target.id!=='catalog-model')return;
+  if(isDirty()&&!window.confirm('Your latest changes are still unsaved. Leave this product?')){
+    e.target.value=model;return;
+  }
+  window.removeEventListener('beforeunload',warnBeforeUnload);
+  location.href='/?product='+encodeURIComponent(e.target.value);
+});
 try{
   const defaultLimits=structuredClone(config.limits);
   Object.assign(config,await record('settings-'+model));
@@ -499,7 +526,7 @@ try{
     settingsLink.href='/operator?product='+encodeURIComponent(model);
     const footer=document.createElement('footer');footer.className='wrap';
     footer.append(settingsLink);app.after(footer);
-    if(saved){d=saved.design;assets=saved.assets;area=saved.area;size=saved.size;page=saved.page==='studio'?'studio':'product';}
+    if(saved){d=saved.design;savedRevision=d.revision;assets=saved.assets;area=saved.area;size=saved.size;page=saved.page==='studio'?'studio':'product';}
     cart=await record('cart')||[];render();
   }
 }catch(e){

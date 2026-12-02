@@ -29,6 +29,25 @@ async function main(){
       for(const long of [false,true]){
         await page.goto(origin+(long?'/?sleeves=long':'/'));
         await page.getByRole('heading',{name:long?'Heavyweight Long Sleeve T-Shirt':'Adult Heavyweight T-Shirt'}).waitFor();
+        if(width===1440&&!long){
+          const clean=()=>window.dispatchEvent(new Event('beforeunload',{cancelable:true}));
+          assert.equal(await page.evaluate(clean),true);
+          await qty('Medium',3);
+          assert.equal(await page.evaluate(clean),false);
+          const prompt=page.waitForEvent('dialog').then(async dialog=>{
+            assert.equal(dialog.type(),'confirm');await dialog.dismiss();
+          });
+          await page.locator('#catalog-model').selectOption('6014');await prompt;
+          assert.equal(await page.locator('#catalog-model').inputValue(),'C1717');
+          await page.waitForFunction(clean);
+          await page.locator('#catalog-model').selectOption('6014');
+          await page.waitForURL('**/?product=6014');
+          assert.equal(await page.locator('[data-qty=Medium]').inputValue(),'0');
+          await page.locator('#catalog-model').selectOption('C1717');
+          await page.waitForURL('**/?product=C1717');
+          assert.equal(await page.locator('[data-qty=Medium]').inputValue(),'3');
+          assert.equal(await page.evaluate(clean),true);
+        }
         assert.equal(await overflow(),false);
         await page.locator('.thumb[data-value=Ivory]').click();
         assert.equal(await page.locator('.swatch[data-value=Ivory]').getAttribute('aria-pressed'),'true');
@@ -158,7 +177,8 @@ async function main(){
           assert.equal(await shop.locator('[data-field=text]').inputValue(),'Your text');
           await shop.locator('#approve').check();await action('cart').click();await shop.getByRole('heading',{name:'Cart',exact:true}).waitFor();
         }finally{await otherVisitor.close();}
-        await page.goto(origin); // saved Medium image draft
+        await page.goto(origin); // Resume the most recent design and select DTF guidance.
+        await page.locator('[data-act=method][data-value=dtf]').click();
         await page.locator('summary').filter({hasText:/^Artwork Requirements$/}).click();
         await page.getByText('Local studio requirement',{exact:true}).waitFor().catch(async error=>{
           const state=await page.evaluate(async()=>({text:document.querySelector('main').innerText.slice(0,1800),config:(await (await fetch('/studio-api/C1717/catalog')).json()).config.methods.dtf.guidance,status:document.querySelector('#message').textContent}));

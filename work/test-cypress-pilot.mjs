@@ -792,7 +792,8 @@ if (preview && !process.argv.includes('--legacy')) {
     routes['/?product='+id]=shell;
     routes['/operator?product='+id]=shell;
   }
-  for (const name of ['app.mjs','media.mjs','rules.mjs','operator.mjs','studio.css']) {
+  routes['/preview/studio.css']=['text/css',await readFile(path.join(studioDir,'studio.css'))];
+  for (const name of ['urls.mjs','app.mjs','media.mjs','rules.mjs','operator.mjs','studio.css']) {
     routes['/studio/'+name] = [name.endsWith('.css') ? 'text/css' : 'text/javascript', await readFile(path.join(studioDir,name))];
   }
 }

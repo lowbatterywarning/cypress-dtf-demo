@@ -1,3 +1,4 @@
+import {productUrl,operatorUrl,isOperator,apiUrl,previewUrl} from './urls.mjs';
 import {areaNames, methodNames, reason, layersFor, approvalText, sizeLabel, colorLabel, bounds, extent, limits, fits, quality, quote, stockFor} from './rules.mjs';
 import {url, image, record, builtins, textLayout, frame, proof, production, blobOf, removeBackground} from './media.mjs';
 
@@ -6,10 +7,17 @@ const app=$('#app'), dialog=$('#dialog'), message=$('#message');
 const query=new URLSearchParams(location.search);
 const model=query.get('product')||(query.get('sleeves')==='long'?'6014':'C1717');
 let modelView=false;
-const api='/studio-api/'+model+'/';
+const stylesheet=document.createElement('link');
+stylesheet.rel='stylesheet';stylesheet.href=previewUrl('studio.css');
+const styled=new Promise((resolve,reject)=>{
+  stylesheet.onload=resolve;stylesheet.onerror=()=>reject(Error('Could not load studio styles.'));
+});
+document.head.append(stylesheet);
+$('.mast img').src=previewUrl('logo.png');
+await styled;
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function request(action,data) {
-  const res=await fetch(api+action,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{});
+  const res=await fetch(apiUrl(model,action),data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{});
   const body=await res.json();if(!res.ok)throw Error(body.error);return body;
 }
 let noticeTimer;
@@ -510,26 +518,26 @@ app.addEventListener('change',e=>{
     e.target.value=model;return;
   }
   window.removeEventListener('beforeunload',warnBeforeUnload);
-  location.href='/?product='+encodeURIComponent(e.target.value);
+  location.href=productUrl(e.target.value);
 });
 try{
   const defaultLimits=structuredClone(config.limits);
   Object.assign(config,await record('settings-'+model));
   library=await record('fonts')||{};
   disabledFonts=await record('disabled-fonts')||[];
-  if(location.pathname==='/operator'){
+  if(isOperator){
     const {operator}=await import('./operator.mjs');await operator({app,config,catalog,defaultLimits,request,library,disabledFonts,esc,notify,model});
   }else{
     const saved=await record(timeKey);
     const settingsLink=document.createElement('a');
     settingsLink.textContent='Studio settings';
-    settingsLink.href='/operator?product='+encodeURIComponent(model);
+    settingsLink.href=operatorUrl(model);
     const footer=document.createElement('footer');footer.className='wrap';
     footer.append(settingsLink);app.after(footer);
     if(saved){d=saved.design;savedRevision=d.revision;assets=saved.assets;area=saved.area;size=saved.size;page=saved.page==='studio'?'studio':'product';}
     cart=await record('cart')||[];render();
   }
 }catch(e){
-  if(location.pathname!=='/operator')render();
+  if(!isOperator)render();
   notify('Local storage could not be opened. '+e.message);
 }

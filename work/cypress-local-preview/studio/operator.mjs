@@ -1,3 +1,4 @@
+import {productUrl,operatorUrl} from './urls.mjs';
 import {record,loadFont,builtins} from './media.mjs';
 import {methodNames,areaNames} from './rules.mjs';
 export async function operator({app,catalog,config,defaultLimits,request,library,disabledFonts,esc,notify,model}){
@@ -25,7 +26,7 @@ export async function operator({app,catalog,config,defaultLimits,request,library
   const textbox=(key,label,value)=>`<label class="field">${label}<textarea name="${key}" rows="3">${esc(value)}</textarea></label>`;
   function render(){
     const m=draft.methods[method];
-    app.innerHTML=`<div class="operator"><div class="title"><h1>Studio settings</h1><a href="/?product=${model}">Open product</a></div><p>Changes apply only to this browser. Refresh the product page after saving. · ${model} &nbsp; ${catalog.navigation.filter(p=>p.id!==model).map(p=>`<a href="/operator?product=${p.id}">${esc(p.id)}</a>`).join(" · ")}</p>
+    app.innerHTML=`<div class="operator"><div class="title"><h1>Studio settings</h1><a href="${esc(productUrl(model))}">Open product</a></div><p>Changes apply only to this browser. Refresh the product page after saving. · ${model} &nbsp; ${catalog.navigation.filter(p=>p.id!==model).map(p=>`<a href="${esc(operatorUrl(p.id))}">${esc(p.id)}</a>`).join(" · ")}</p>
     <form id="settings" class="stack"><section class="card controls"><h2>Print methods</h2><select aria-label="Print method settings" id="method-admin">${Object.entries(methodNames).map(([key,v])=>`<option value="${key}" ${method===key?'selected':''}>${v}</option>`).join('')}</select><label class="check"><input type="checkbox" name="enabled" ${m.enabled?'checked':''}>Offer this method</label>
     ${textbox('description','Method description, fabric restrictions and warnings',m.description)}${textbox('guidance','Short artwork requirements',m.guidance)}<details><summary>Approved colors</summary><p>${method==='sublimation'?'Select the eligible light colors.':'Leave all unchecked to allow every eligible color.'}</p><div class="row">${catalog.palette.map(({name})=>`<label><input type="checkbox" name="colors" value="${esc(name)}" ${m.colors.includes(name)?'checked':''}>${esc(name)}</label>`).join('')}</div></details>
     <div class="fields">${price('baseCents','Base garment price',m.baseCents)}${price('squareInchCents','Price per square inch',m.squareInchCents)}${number('highPpi','High quality PPI',m.highPpi,'min="1" required')}${number('lowPpi','Review threshold PPI',m.lowPpi,'min="1" required')}</div>

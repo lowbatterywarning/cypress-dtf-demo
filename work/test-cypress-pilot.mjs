@@ -736,6 +736,7 @@ routes['/preview/whisper.ttf'] = ['font/ttf', await readFile(path.join(theme, 'a
 for (const [file, type] of Object.entries({
   'preview.css': 'text/css', 'logo.png': 'image/png',
   'demo-settings.js': 'text/javascript', 'merchant-builder.js': 'text/javascript', 'merchant-builder.css': 'text/css',
+  'CourierPrime-Regular.ttf':'font/ttf', 'CrimsonText-Regular.ttf':'font/ttf',
   'montserrat-600.woff2': 'font/woff2', 'poppins-400.woff2': 'font/woff2', 'poppins-600.woff2': 'font/woff2'
 })) {
   routes[`/preview/${file}`] = [type, await readFile(path.join(previewDir, file))];

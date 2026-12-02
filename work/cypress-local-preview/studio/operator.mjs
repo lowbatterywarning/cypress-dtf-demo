@@ -40,7 +40,7 @@ export async function operator({app,catalog,config,defaultLimits,request,library
     ${textbox('guidelines','General artwork guidelines',draft.guidelines)}${textbox('notice','Important artwork notice',draft.notice)}${textbox('disclaimer','Mockup disclaimer',draft.disclaimer)}</section>
     <button class="primary" type="submit">Save garment settings</button></form>
     <section class="card controls"><h2>Studio fonts</h2><p>Available to designs on this browser. Saved designs keep their selected font.</p>
-    <div class="row">${Object.keys(builtins).map(name=>`<label><input type="checkbox" data-builtin="${esc(name)}" ${disabledFonts.includes(name)?'':'checked'}>${esc(name)}</label>`).join('')}</div>
+    <div class="row">${Object.keys(builtins).map(name=>`<label><input type="checkbox" data-builtin="${esc(name)}" ${disabledFonts.includes(name)?'':'checked'}>${esc(builtins[name])}</label>`).join('')}</div>
     <label class="file">Add TTF or OTF<input id="font-file" type="file" accept=".ttf,.otf"></label>${Object.values(library).map(f=>`<div class="row">${esc(f.name)} <button data-font-remove="${f.id}">Remove font</button></div>`).join('')}</section></div>`;
     app.setAttribute('aria-busy','false');
   }

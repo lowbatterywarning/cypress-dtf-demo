@@ -46,7 +46,7 @@ export async function loadFont(asset) {
   }
   await fonts.get(asset.id);
 }
-export const builtins={'Poppins':'Poppins', 'Georgia':'Georgia', 'Courier New':'Courier New', 'Whisper':'Whisper'};
+export const builtins={'Poppins':'Poppins', 'Georgia':'Crimson Text', 'Courier New':'Courier Prime', 'Whisper':'Whisper'};
 export async function frame(catalog,config,design,size,area,onModel=false) {
   const productView=catalog.colors[design.color][area];
   const view=onModel?productView.modelView:productView, photo=await image(view.image);
@@ -60,7 +60,7 @@ export async function frame(catalog,config,design,size,area,onModel=false) {
 }
 export function textLayout(ctx,l) {
     const lines=l.text.split('\n');
-    ctx.font='100px "'+l.font+'"';
+    ctx.font='100px "'+(builtins[l.font]||l.font)+'"';
     ctx.letterSpacing=((l.tracking??0)*100)+"px";
     const width=Math.max(1,...lines.map(t=>ctx.measureText(t).width));
     // Use the same font metrics and line box in the editor, proof and print.
@@ -74,7 +74,7 @@ export async function drawLayer(ctx,l,assets) {
   const bitmap=l.type==='image'?await image(url(assets[l.processed||l.asset].blob)):null;
   if(!bitmap){
     if(assets[l.font]) await loadFont(assets[l.font]);
-    else if(['Poppins','Whisper'].includes(l.font)) await document.fonts.load('100px "'+l.font+'"');
+    else if(builtins[l.font]) await document.fonts.load('100px "'+builtins[l.font]+'"');
   }
   ctx.save(); ctx.translate(l.x,l.y); ctx.rotate(l.rotation*Math.PI/180);
   if(bitmap)ctx.drawImage(bitmap,-l.w/2,-l.h/2,l.w,l.h);

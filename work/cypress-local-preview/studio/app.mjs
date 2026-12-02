@@ -97,7 +97,7 @@ const fontPoints=l=>7200*textLayout(metrics,l).scale;
 function editorControls(l){
   if(!l)return '';
   const text=l.type==='text',fontList=availableFonts();
-  if(text&&!fontList[l.font])fontList[l.font]=assets[l.font]?.name||l.font;
+  if(text&&!fontList[l.font])fontList[l.font]=assets[l.font]?.name||builtins[l.font]||l.font;
   return `<div class="controls">${text?`<label class="field">Your text<textarea rows="2" data-field="text">${esc(l.text)}</textarea></label><div class="fields"><label class="field">Font<select data-field="font">${options(Object.keys(fontList),l.font,k=>fontList[k])}</select></label><label class="field">Color<input type="color" data-field="color" value="${esc(l.color)}"></label><label class="field">Alignment<select data-field="align">${options(['left','center','right'],l.align)}</select></label><label class="field">Font size (pt)<input id="font-points" type="number" step=".1" min=".1" value="${fontPoints(l).toFixed(1)}"></label>${numeric("Letter spacing (em)","tracking",l.tracking??0,'min="0" max="1"')}${numeric("Line spacing","leading",l.leading??1,'min=".5" max="3"')}</div>`:`<p data-quality>${esc(quality(l,currentMethod()))}</p><div class="buttons"><label class="file">Replace Design<input type="file" data-file="replace" accept="image/png,image/jpeg"></label>${btn('Remove Background','background')}${l.processed?btn('Restore Original','restore'):''}</div>`}
   <div class="fields">${numeric('Width (in)','w',l.w,'min=".01"')}${numeric('Height (in)','h',l.h,'min=".01"')}${numeric('Horizontal (in)','x',l.x)}${numeric('Vertical (in)','y',l.y)}${numeric('Rotation (°)','rotation',l.rotation)}</div>
   <label class="check"><input data-field="lock" type="checkbox" ${l.lock?'checked':''}>Lock aspect ratio</label>
@@ -356,7 +356,7 @@ async function checkout(){
       files.push({name:prefix+'-proof.png',blob:await blobOf(await proof(f,ls,assets)),label:'Garment proof'});
       if(d.method==='dtf')files.push({name:prefix+'-300dpi.png',blob:await production(ls,assets),label:'Production PNG'});
       manifest[line.variantId][a]={proof:files.find(v=>v.label==='Garment proof').name,production:files.find(v=>v.label==='Production PNG')?.name,originals};
-      areas.push({area:a,files,placement:ls.map(l=>({...l,fontName:assets[l.font]?.name||l.font,originalName:assets[l.asset]?.name})),bounds:bounds(ls)});
+      areas.push({area:a,files,placement:ls.map(l=>({...l,fontName:assets[l.font]?.name||builtins[l.font]||l.font,originalName:assets[l.asset]?.name})),bounds:bounds(ls)});
     }
     lines.push({...line,productId:model,color:d.color,method:d.method,designId:d.id,revision:d.revision,
       approval:approved,discountPercent:q.percent,instructions:d.note,areas});

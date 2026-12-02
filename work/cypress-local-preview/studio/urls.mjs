@@ -16,6 +16,10 @@ function resource(base,file){
 }
 export const productUrl=model=>productLink(routes.productPage,model);
 export const operatorUrl=model=>productLink(routes.operatorPage,model);
-export const isOperator=location.pathname===new URL(routes.operatorPage,document.baseURI).pathname;
+const operatorPage=new URL(routes.operatorPage,document.baseURI);
+const currentPage=new URL(location.href);
+// productLink replaces the product parameter on either page when switching garments.
+export const isOperator=currentPage.origin===operatorPage.origin&&currentPage.pathname===operatorPage.pathname&&
+  [...operatorPage.searchParams].every(([key,value])=>key==='product'||currentPage.searchParams.has(key,value));
 export const apiUrl=(model,action)=>resource(routes.apiBase,encodeURIComponent(model)+'/'+action);
 export const previewUrl=file=>resource(routes.previewBase,file);

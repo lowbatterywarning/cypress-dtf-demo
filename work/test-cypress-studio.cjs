@@ -5,6 +5,39 @@ const path=require('node:path');
 const os=require('node:os');
 const {chromium}=require('playwright');
 
+async function checkQueryRoutes(browser,origin){
+  const page=await browser.newPage();
+  try{
+    await page.addInitScript(()=>{
+      window.CYPRESS_STUDIO={productPage:'/studio',operatorPage:'/studio?mode=operator'};
+    });
+    // Serve the existing studio shell at its configured mount point.
+    await page.route('**/studio?*',route=>route.fulfill({path:path.join(__dirname,'cypress-local-preview/studio/index.html'),contentType:'text/html'}));
+    const heading=page.locator('#app h1');
+    const product=page.locator('#catalog-model');
+    for(const query of ['product=C1717','extra=1&product=C1717','mode=preview&product=C1717']){
+      await page.goto(origin+'/studio?'+query);
+      assert.equal(await heading.innerText(),'Adult Heavyweight T-Shirt',query);
+    }
+    await product.selectOption('6014');
+    await page.waitForURL('**/studio?product=6014');
+    assert.equal(await product.inputValue(),'6014');
+    for(const query of ['product=C1717&mode=operator','extra=1&mode=operator&product=C1717']){
+      await page.goto(origin+'/studio?'+query);
+      assert.equal(await heading.innerText(),'Studio settings',query);
+    }
+    await page.getByRole('link',{name:'6014',exact:true}).click();
+    assert.equal(await heading.innerText(),'Studio settings');
+    const url=new URL(page.url());
+    assert.equal(url.pathname,'/studio');
+    assert.equal(url.searchParams.get('product'),'6014');
+    assert.equal(url.searchParams.get('mode'),'operator');
+    await page.getByRole('link',{name:'Open product'}).click();
+    assert.equal(await product.inputValue(),'6014');
+    console.log('PASS shared-path customer and operator routes, query matching and product switching');
+  }finally{await page.close();}
+}
+
 async function main(){
   const tmp=await mkdtemp(path.join(os.tmpdir(),'cypress-studio-'));
   const server=spawn(process.execPath,[path.join(__dirname,'test-cypress-pilot.mjs'),'--preview'],{
@@ -14,6 +47,7 @@ async function main(){
   try{
     const origin=await new Promise((resolve,reject)=>{server.stdout.once('data',v=>resolve(String(v).trim()));server.once('exit',code=>reject(Error('Preview exited '+code)));});
     browser=await chromium.launch({headless:true,executablePath:process.env.CYPRESS_CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--disable-gpu']});
+    await checkQueryRoutes(browser,origin);
     const errors=[];
     const screenshots=process.env.CYPRESS_SCREENSHOT_DIR;
     if(screenshots)await mkdir(screenshots,{recursive:true});

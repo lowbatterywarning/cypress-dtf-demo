@@ -347,33 +347,58 @@ function cartPage(){
 async function checkout(){
   const q=quote(catalog,config,d);
   if(!approved||approved.revision!==d.revision||q.errors.length)throw Error(q.errors[0]||'Review the artwork first.');
-  const manifest={}, lines=[];
+  const lines=[];
   for(const line of q.lines){
-    manifest[line.variantId]={};
-    const areas=[];
+    const areas=[], lineFiles=[];
     for(const [a,ls] of Object.entries(layersFor(d,line.size))){
       if(!ls.length)continue;
       notify('Preparing '+sizeLabel(line.size)+' '+areaNames[a]+' files…');
       const f=await frame(catalog,config,d,line.size,a);
       const prefix=[model,d.color,line.size,a,d.id,d.revision].join('-').replaceAll(' ','-');
       const files=[], originals=[...new Set(ls.filter(l=>l.type==='image').map(l=>l.asset))];
-      for(const id of originals)files.push({id,name:id+'-'+assets[id].name,blob:assets[id].blob,label:'Original · '+assets[id].name});
+      for(const id of originals)files.push({kind:'original',id,name:id+'-'+assets[id].name,blob:assets[id].blob,label:'Original · '+assets[id].name});
       for(const id of new Set(ls.map(l=>l.font).filter(id=>assets[id]))){
-        const font=assets[id];files.push({id,name:id+'-'+(font.filename||font.name),blob:font.blob,label:'Font · '+font.name});
+        const font=assets[id];files.push({kind:'font',id,name:id+'-'+(font.filename||font.name),blob:font.blob,label:'Font · '+font.name});
       }
-      files.push({name:prefix+'-proof.png',blob:await blobOf(await proof(f,ls,assets)),label:'Garment proof'});
-      if(d.method==='dtf')files.push({name:prefix+'-300dpi.png',blob:await production(ls,assets),label:'Production PNG'});
-      manifest[line.variantId][a]={proof:files.find(v=>v.label==='Garment proof').name,production:files.find(v=>v.label==='Production PNG')?.name,originals};
-      areas.push({area:a,files,placement:ls.map(l=>({...l,fontName:assets[l.font]?.name||builtins[l.font]||l.font,originalName:assets[l.asset]?.name})),bounds:bounds(ls)});
+      files.push({kind:'proof',name:prefix+'-proof.png',blob:await blobOf(await proof(f,ls,assets)),label:'Garment proof'});
+      if(d.method==='dtf')files.push({kind:'production',name:prefix+'-300dpi.png',blob:await production(ls,assets),label:'Production PNG'});
+      lineFiles.push(...files.map(file=>({...file,area:a})));
+      areas.push({area:a,placement:ls.map(l=>({...l,fontName:assets[l.font]?.name||builtins[l.font]||l.font,originalName:assets[l.asset]?.name})),bounds:bounds(ls)});
     }
-    lines.push({...line,productId:model,color:d.color,method:d.method,designId:d.id,revision:d.revision,
-      approval:approved,discountPercent:q.percent,instructions:d.note,areas});
+    lines.push({variantId:line.variantId,quantity:line.quantity,files:lineFiles,
+      properties:{size:line.size,productId:model,color:d.color,method:d.method,instructions:d.note,areas}});
   }
-  const response=await request('order',{settings:await record('settings-'+model),design:d,approved,files:manifest,total:q.total});
-  const order={...response,model,color:d.color,method:d.method,revision:d.revision,designId:d.id,note:d.note,approval:approved,lines};
-  const metadata={...order,lines:lines.map(line=>({...line,areas:line.areas.map(a=>({...a,files:a.files.map(({blob,...f})=>f)}))}))};
-  order.metadata=new Blob([JSON.stringify(metadata,null,2)],{type:'application/json'});
-  cart=await record('cart',order,true);navigate('cart');notify('Added to cart.');
+  await submitOrder({lines,designId:d.id,revision:d.revision,approval:approved,quote:q});
+}
+async function submitOrder(order){
+  // TODO Shopify: upload order files, then post variants, quantities and file properties to /cart/add.js.
+  const {designId,revision,approval,quote:estimate}=order;
+  const {productId,color,method,instructions}=order.lines[0].properties;
+  const design={id:designId,revision,color,method,shared:false,qty:{},perSize:{}};
+  const manifest={}, lines=[];
+  for(const {variantId,quantity,properties,files} of order.lines){
+    const {size}=properties;
+    design.qty[size]=quantity;
+    design.perSize[size]={};
+    manifest[variantId]={};
+    const areas=properties.areas.map(placement=>{
+      const area=placement.area, areaFiles=files.filter(file=>file.area===area);
+      design.perSize[size][area]=placement.placement;
+      manifest[variantId][area]={
+        proof:areaFiles.find(file=>file.kind==='proof')?.name,
+        production:areaFiles.find(file=>file.kind==='production')?.name,
+        originals:areaFiles.filter(file=>file.kind==='original').map(file=>file.id)
+      };
+      return {...placement,files:areaFiles};
+    });
+    const pricing=estimate.lines.find(line=>line.variantId===variantId);
+    lines.push({...pricing,...properties,areas,designId,revision,approval,discountPercent:estimate.percent});
+  }
+  const response=await request('order',{settings:await record('settings-'+productId),design,approved:approval,files:manifest,total:estimate.total});
+  const cartOrder={...response,model:productId,color,method,revision,designId,note:instructions,approval,lines};
+  const metadata={...cartOrder,lines:lines.map(line=>({...line,areas:line.areas.map(a=>({...a,files:a.files.map(({blob,...f})=>f)}))}))};
+  cartOrder.metadata=new Blob([JSON.stringify(metadata,null,2)],{type:'application/json'});
+  cart=await record('cart',cartOrder,true);navigate('cart');notify('Added to cart.');
 }
 function showInfo(id,full=false){
   const m=config.methods[id];

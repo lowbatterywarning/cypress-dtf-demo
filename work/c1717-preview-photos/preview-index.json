@@ -3,168 +3,196 @@
     "Color": "Bay",
     "File": "front/bay-front.jpg",
     "portrait": false,
-    "chestFraction": 0.441
+    "chestFraction": 0.441,
+    "underarmX": [258, 676]
   },
   {
     "Color": "Berry",
     "File": "front/berry-front.jpg",
     "portrait": false,
-    "chestFraction": 0.445
+    "chestFraction": 0.445,
+    "underarmX": [252, 674]
   },
   {
     "Color": "Black",
     "File": "front/black-front.jpg",
     "portrait": false,
-    "chestFraction": 0.435
+    "chestFraction": 0.435,
+    "underarmX": [268, 683]
   },
   {
     "Color": "Blossom",
     "File": "front/blossom-front.jpg",
     "portrait": false,
-    "chestFraction": 0.452
+    "chestFraction": 0.452,
+    "underarmX": [261, 684]
   },
   {
     "Color": "Blue Jean",
     "File": "front/blue-jean-front.jpg",
     "portrait": false,
-    "chestFraction": 0.429
+    "chestFraction": 0.429,
+    "underarmX": [273, 675]
   },
   {
     "Color": "Burnt Orange",
     "File": "front/burnt-orange-front.jpg",
     "portrait": true,
-    "chestFraction": 0.486
+    "chestFraction": 0.486,
+    "underarmX": [255, 750]
   },
   {
     "Color": "Butter",
     "File": "front/butter-front.jpg",
     "portrait": true,
-    "chestFraction": 0.51
+    "chestFraction": 0.51,
+    "underarmX": [52, 153]
   },
   {
     "Color": "ChalkyMint",
     "File": "front/chalkymint-front.jpg",
     "portrait": false,
-    "chestFraction": 0.441
+    "chestFraction": 0.441,
+    "underarmX": [271, 680]
   },
   {
     "Color": "Chambray",
     "File": "front/chambray-front.jpg",
     "portrait": true,
-    "chestFraction": 0.5
+    "chestFraction": 0.5,
+    "underarmX": [235, 746]
   },
   {
     "Color": "Crimson",
     "File": "front/crimson-front.jpg",
     "portrait": true,
-    "chestFraction": 0.486
+    "chestFraction": 0.486,
+    "underarmX": [133, 377]
   },
   {
     "Color": "Crunchberry",
     "File": "front/crunchberry-front.jpg",
     "portrait": false,
-    "chestFraction": 0.432
+    "chestFraction": 0.432,
+    "underarmX": [267, 670]
   },
   {
     "Color": "Espresso",
     "File": "front/espresso-front.jpg",
     "portrait": true,
-    "chestFraction": 0.512
+    "chestFraction": 0.512,
+    "underarmX": [243, 758]
   },
   {
     "Color": "Flo Blue",
     "File": "front/flo-blue-front.jpg",
     "portrait": true,
-    "chestFraction": 0.498
+    "chestFraction": 0.498,
+    "underarmX": [134, 381]
   },
   {
     "Color": "Granite",
     "File": "front/granite-front.jpg",
     "portrait": true,
-    "chestFraction": 0.513
+    "chestFraction": 0.513,
+    "underarmX": [245, 754]
   },
   {
     "Color": "Graphite",
     "File": "front/graphite-front.jpg",
     "portrait": false,
-    "chestFraction": 0.434
+    "chestFraction": 0.434,
+    "underarmX": [269, 683]
   },
   {
     "Color": "Island Green",
     "File": "front/island-green-front.jpg",
     "portrait": true,
-    "chestFraction": 0.513
+    "chestFraction": 0.513,
+    "underarmX": [256, 774]
   },
   {
     "Color": "Ivory",
     "File": "front/ivory-front.jpg",
     "portrait": false,
-    "chestFraction": 0.443
+    "chestFraction": 0.443,
+    "underarmX": [258, 681]
   },
   {
     "Color": "Light green",
     "File": "front/light-green-front.jpg",
     "portrait": false,
-    "chestFraction": 0.44
+    "chestFraction": 0.44,
+    "underarmX": [261, 670]
   },
   {
     "Color": "Midnighth",
     "File": "front/midnighth-front.jpg",
     "portrait": false,
-    "chestFraction": 0.429
+    "chestFraction": 0.429,
+    "underarmX": [273, 675]
   },
   {
     "Color": "Moss",
     "File": "front/moss-front.jpg",
     "portrait": false,
-    "chestFraction": 0.437
+    "chestFraction": 0.437,
+    "underarmX": [265, 677]
   },
   {
     "Color": "Mystic Blue",
     "File": "front/mystic-blue-front.jpg",
     "portrait": true,
-    "chestFraction": 0.503
+    "chestFraction": 0.503,
+    "underarmX": [253, 753]
   },
   {
     "Color": "Neon Pink",
     "File": "front/neon-pink-front.jpg",
     "portrait": true,
-    "chestFraction": 0.488
+    "chestFraction": 0.488,
+    "underarmX": [253, 749]
   },
   {
     "Color": "Orchid",
     "File": "front/orchid-front.jpg",
     "portrait": true,
-    "chestFraction": 0.484
+    "chestFraction": 0.484,
+    "underarmX": [129, 375]
   },
   {
     "Color": "Pepper",
     "File": "front/pepper-front.jpg",
     "portrait": false,
-    "chestFraction": 0.435
+    "chestFraction": 0.435,
+    "underarmX": [269, 683]
   },
   {
     "Color": "Violet",
     "File": "front/violet-front.jpg",
     "portrait": true,
-    "chestFraction": 0.504
+    "chestFraction": 0.504,
+    "underarmX": [128, 377]
   },
   {
     "Color": "Watermelon",
     "File": "front/watermelon-front.jpg",
     "portrait": true,
-    "chestFraction": 0.492
+    "chestFraction": 0.492,
+    "underarmX": [130, 376]
   },
   {
     "Color": "White",
     "File": "front/white-front.jpg",
     "portrait": false,
-    "chestFraction": 0.428
+    "chestFraction": 0.428,
+    "underarmX": [268, 664]
   },
   {
     "Color": "Yam",
     "File": "front/yam-front.jpg",
     "portrait": false,
-    "chestFraction": 0.454
+    "chestFraction": 0.454,
+    "underarmX": [256, 678]
   }
 ]

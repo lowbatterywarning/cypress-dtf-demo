@@ -52,8 +52,17 @@ export async function frame(catalog,config,design,size,area,onModel=false) {
   const view=onModel?productView.modelView:productView, photo=await image(view.image);
   const width=800, height=width*photo.naturalHeight/photo.naturalWidth;
   const garment=catalog.sizes[size];
-  const inch=width/(view.photoWidthIn ? view.photoWidthIn*(garment.sleevePreviewScale||1) : garment.chestIn/view.chestFraction);
   const limit=limits(catalog,config,size,area);
+  if(view.underarmX && catalog.flatFrontChestIn?.[size]){
+    const [left,right]=view.underarmX;
+    const photoScale=width/photo.naturalWidth;
+    const inch=(right-left)*photoScale/catalog.flatFrontChestIn[size];
+    // Keep a shared design's origin the same physical distance below the collar,
+    // even when a smaller size has a tighter allowed print boundary.
+    const y=view.collarY*height+(3+config.limits[area][1]/2)*inch;
+    return {photo,width,height,inch,x:(left+right)/2*photoScale,y,limit};
+  }
+  const inch=width/(view.photoWidthIn ? view.photoWidthIn*(garment.sleevePreviewScale||1) : garment.chestIn/view.chestFraction);
   const centerX=view.centerX??view.fabric.reduce((sum,p)=>sum+p[0],0)/view.fabric.length;
   const centerY=view.centerY ?? (view.collarY!=null ? (view.collarY*height+(3+limit.h/2)*inch)/height : (Math.min(...view.fabric.map(p=>p[1]))+Math.max(...view.fabric.map(p=>p[1])))/2);
   return {photo,width,height,inch,x:width*centerX,y:height*centerY,limit};

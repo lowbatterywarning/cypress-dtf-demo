@@ -1,4 +1,4 @@
-import {bounds,limits} from './rules.mjs';
+import {bounds,limits,outlineIn} from './rules.mjs';
 
 export function database() {
   return new Promise((resolve,reject)=>{
@@ -86,19 +86,38 @@ export async function frame(catalog,config,design,size,area,onModel=false) {
   const centerY=view.centerY ?? (view.collarY!=null ? (view.collarY*height+(3+limit.h/2)*inch)/height : (Math.min(...view.fabric.map(p=>p[1]))+Math.max(...view.fabric.map(p=>p[1])))/2);
   return {photo,width,height,inch,x:width*centerX,y:height*centerY,limit};
 }
-export function textLayout(ctx,l) {
+export function textLayout(ctx,l,method) {
     const lines=l.text.split('\n');
     ctx.font='100px "'+(builtins[l.font]||l.font)+'"';
     ctx.letterSpacing=((l.tracking??0)*100)+"px";
-    const width=Math.max(1,...lines.map(t=>ctx.measureText(t).width));
+    ctx.textAlign=l.align;ctx.textBaseline='alphabetic';
+    const runs=lines.map(t=>ctx.measureText(t));
+    let width=Math.max(1,...runs.map(r=>r.width));
     // Use the same font metrics and line box in the editor, proof and print.
     const metric=ctx.measureText('Mg');
     const ascent=metric.fontBoundingBoxAscent||100, descent=metric.fontBoundingBoxDescent||25;
     const lineHeight=(ascent+descent)*(l.leading??1);
-    const scale=Math.min(l.w/width,l.h/(ascent+descent+lineHeight*(lines.length-1)));
-    return {lines,ascent,descent,lineHeight,scale};
+    const height=ascent+descent+lineHeight*(lines.length-1);
+    let top=-height/2,bottom=height/2;
+    const baselines=lines.map((_,i)=>(i-(lines.length-1)/2)*lineHeight+(ascent-descent)/2);
+    const outlined=outlineIn(l,method)>0;
+    if(outlined){
+      // Italics, script capitals and accents can extend past their advance or line box.
+      runs.forEach((r,i)=>{
+        width=Math.max(width,r.actualBoundingBoxLeft+r.actualBoundingBoxRight);
+        top=Math.min(top,baselines[i]-r.actualBoundingBoxAscent);
+        bottom=Math.max(bottom,baselines[i]+r.actualBoundingBoxDescent);
+      });
+    }
+    const scale=Math.min(l.w/width,l.h/(bottom-top)),half=l.w/(2*scale);
+    const anchor=l.align==='center'?0:l.align==='left'?-half:half;
+    const positions=runs.map((r,i)=>({
+      x:outlined?Math.max(-half+r.actualBoundingBoxLeft,Math.min(anchor,half-r.actualBoundingBoxRight)):anchor,
+      y:baselines[i]-(top+bottom)/2
+    }));
+    return {lines,positions,scale};
 }
-export async function drawLayer(ctx,l,assets) {
+export async function drawLayer(ctx,l,assets,method) {
   const bitmap=l.type==='image'?await image(url(assets[l.processed||l.asset].blob)):null;
   if(!bitmap){
     if(assets[l.font]) await loadFont(assets[l.font]);
@@ -107,27 +126,31 @@ export async function drawLayer(ctx,l,assets) {
   ctx.save(); ctx.translate(l.x,l.y); ctx.rotate(l.rotation*Math.PI/180);
   if(bitmap)ctx.drawImage(bitmap,-l.w/2,-l.h/2,l.w,l.h);
   else{
-    const {lines,ascent,descent,lineHeight,scale}=textLayout(ctx,l);
-    ctx.textBaseline='alphabetic'; ctx.fillStyle=l.color;
-    ctx.textAlign=l.align;
+    const {lines,positions,scale}=textLayout(ctx,l,method);
+    ctx.fillStyle=l.color;
     ctx.scale(scale,scale);
-    const anchor=l.align==='center'?0:(l.align==='left'?-1:1)*l.w/(2*scale);
-    lines.forEach((line,i)=>ctx.fillText(line,anchor,(i-(lines.length-1)/2)*lineHeight+(ascent-descent)/2));
+    const border=outlineIn(l,method);
+    if(border){
+      ctx.lineWidth=2*border/scale;ctx.lineJoin='round';ctx.strokeStyle=l.outlineColor;
+      lines.forEach((line,i)=>ctx.strokeText(line,positions[i].x,positions[i].y));
+    }
+    lines.forEach((line,i)=>ctx.fillText(line,positions[i].x,positions[i].y));
   }
   ctx.restore();
 }
-export async function proof(frame,layers,assets) {
+export async function proof(frame,layers,assets,method) {
   const c=canvas(frame.width,frame.height), ctx=c.getContext('2d');
   ctx.drawImage(frame.photo,0,0,c.width,c.height);
   ctx.translate(frame.x,frame.y);ctx.scale(frame.inch,frame.inch);
-  for(const l of layers)await drawLayer(ctx,l,assets);
+  for(const l of layers)await drawLayer(ctx,l,assets,method);
   return c;
 }
 export async function production(layers,assets) {
-  const b=bounds(layers);
-  const c=canvas(b.w*300,b.h*300), ctx=c.getContext('2d');
+  const b=bounds(layers,'dtf');
+  const pixels=layers.some(l=>outlineIn(l,'dtf'))?Math.ceil:Math.round;
+  const c=canvas(pixels(b.w*300),pixels(b.h*300)), ctx=c.getContext('2d');
   ctx.scale(300,300); ctx.translate(-b.left,-b.top);
-  for(const l of layers) await drawLayer(ctx,l,assets);
+  for(const l of layers) await drawLayer(ctx,l,assets,'dtf');
   return setPngDensity(await blobOf(c),300);
 }
 // Replace only the edge-connected, nearly uniform background. Enclosed details survive.

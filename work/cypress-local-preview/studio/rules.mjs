@@ -20,14 +20,19 @@ export function layersFor(design, size) {
 export function stockFor(config,variant) {
   return variant ? config.stock?.[variant.o[0]]?.[variant.o[1]] ?? variant.stock : 0;
 }
-export function extent(layer) {
+// Thickness is the visible border outside the fill, in typographic points.
+export function outlineIn(layer,method){
+  return method==='dtf'&&layer.type==='text'&&layer.outlineEnabled ? layer.outlinePt/72 : 0;
+}
+export function extent(layer,method) {
+  const pad=2*outlineIn(layer,method),w=layer.w+pad,h=layer.h+pad;
   const angle = layer.rotation * Math.PI / 180;
   const dx = Math.abs(Math.cos(angle)), dy = Math.abs(Math.sin(angle));
-  return {w:dx * layer.w + dy * layer.h, h:dy * layer.w + dx * layer.h};
+  return {w:dx*w+dy*h, h:dy*w+dx*h};
 }
-export function bounds(layers) {
+export function bounds(layers,method) {
   const edges = layers.map(layer => {
-    const {w,h} = extent(layer);
+    const {w,h} = extent(layer,method);
     return [layer.x-w/2, layer.y-h/2, layer.x+w/2, layer.y+h/2];
   });
   const left = Math.min(...edges.map(e => e[0])), top = Math.min(...edges.map(e => e[1]));
@@ -39,8 +44,8 @@ export function limits(catalog, config, size, area) {
   const scale = Math.min(1, garment.chestIn / 20.25);
   return {w:w*scale, h:h*scale};
 }
-export function fits(layer, limit) {
-  const {w,h} = extent(layer);
+export function fits(layer, limit,method) {
+  const {w,h} = extent(layer,method);
   return Math.abs(layer.x)*2+w <= limit.w+.00001 && Math.abs(layer.y)*2+h <= limit.h+.00001;
 }
 export function quality(layer, method) {
@@ -72,11 +77,14 @@ export function quote(catalog, config, design) {
       }
       const limit = limits(catalog,config,size,area);
       for (const l of layers) {
-        if (![l.x,l.y,l.w,l.h,l.rotation].every(Number.isFinite) || l.w<=0 || l.h<=0 || !fits(l,limit))
+        if(design.method==='dtf'&&l.type==='text'&&l.outlineEnabled&&
+          (!Number.isFinite(l.outlinePt)||l.outlinePt<=0||!/^#[a-f\d]{6}$/i.test(l.outlineColor)))
+          result.errors.push('Choose an outline color and a positive thickness for '+areaNames[area]+'.');
+        if (![l.x,l.y,l.w,l.h,l.rotation].every(Number.isFinite) || l.w<=0 || l.h<=0 || !fits(l,limit,design.method))
           result.errors.push(sizeLabel(size)+' '+areaNames[area]+': move or resize the design inside the print boundary.');
         if (l.type === 'text' ? !l.text?.trim() : l.type !== 'image' || !l.asset) result.errors.push('Complete the artwork for '+areaNames[area]+'.');
       }
-      const b = bounds(layers);
+      const b = bounds(layers,design.method);
       const charge = method.charges[area] + Math.round(b.w*b.h*method.squareInchCents);
       if (index === 0) first = charge;
       else extra += charge;

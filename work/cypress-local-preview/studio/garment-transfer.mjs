@@ -33,7 +33,7 @@ export function planTransfer(source,size,area,catalog,config){
   if(area!==previewArea)review.add(`${areaNames[area]??area} is unavailable. Open ${areaNames[previewArea]} instead.`);
   for(const s of new Set([previewSize,...sizes.filter(k=>design.qty[k]>0||design.perSize[k])])){
     for(const [a,ls] of Object.entries(layersFor(design,s))){
-      if(config.areas.includes(a)&&ls.some(l=>!fits(l,limits(catalog,config,s,a))))
+      if(config.areas.includes(a)&&ls.some(l=>!fits(l,limits(catalog,config,s,a),design.method)))
         review.add(`Artwork exceeds the ${sizeLabel(s)} ${areaNames[a]} print boundary. Its dimensions and offsets will be kept for editing.`);
     }
   }

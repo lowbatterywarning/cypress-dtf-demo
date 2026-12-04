@@ -25,6 +25,15 @@ export function reviseCatalogs(catalogs){
       if(long&&color==='Watermelon')views.front.modelView={image:'/photos/6014/watermelon.jpg',centerX:.51,centerY:.47,photoWidthIn:43};
     }
     if(!long){
+      // Recommended artwork dimensions in inches, independent of operator print limits.
+      c.recommendedPrintSizes={
+        Small:{fullWidth:10.25,chest:3.8,sleeve:3.8},
+        Medium:{fullWidth:10.5,chest:3.8,sleeve:3.8},
+        Large:{fullWidth:10.75,chest:4,sleeve:4},
+        'X large':{fullWidth:11,chest:4,sleeve:4},
+        '2XL':{fullWidth:12,chest:4.2,sleeve:4.2},
+        '3XL':{fullWidth:13,fullHeight:13,chest:4.5,sleeve:4.5}
+      };
       // Client-supplied laid-flat garment dimensions, in inches. Print limits use c.sizes.
       c.garmentMeasurements={
         Small:{chestIn:18.25,lengthIn:26.6},

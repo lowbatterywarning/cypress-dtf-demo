@@ -15,6 +15,22 @@ module.exports=async function checkFrontScale(browser,origin){
     ]);
     await chart.getByRole('button',{name:'Close'}).click();
     await page.locator('[data-act=customize]').click();
+    const sizeRadio=value=>page.locator('[name="preview-size"][value="'+value+'"]');
+    const chooser=page.getByRole('region',{name:'Recommended Print Sizes'});
+    assert.equal(await page.locator('#size').count(),0);
+    assert.deepEqual(await chooser.locator('tbody tr').evaluateAll(rows=>rows.map(row=>Array.from(row.cells,cell=>cell.textContent.trim()).join('\t'))),[
+      'S\t10.25\t3.8\t3.8','M\t10.5\t3.8\t3.8','L\t10.75\t4\t4',
+      'XL\t11\t4\t4','2XL\t12\t4.2\t4.2','3XL\t13 × 13\t4.5\t4.5'
+    ]);
+    await sizeRadio('Medium').focus();await page.keyboard.press('ArrowDown');
+    assert.equal(await sizeRadio('Large').isChecked(),true);
+    assert.equal(await sizeRadio('Large').evaluate(el=>el===document.activeElement),true);
+    await page.locator('[data-act=area][data-value=left-sleeve]').click();
+    await page.getByRole('heading',{name:'Waiting for photo'}).waitFor();
+    await sizeRadio('3XL').click();await page.getByRole('heading',{name:'Waiting for photo'}).waitFor();
+    assert.equal(await page.locator('#size').count(),0);
+    await page.locator('[data-act=area][data-value=front]').click();
+    assert.equal(await page.locator('[data-qty="3XL"]').inputValue(),'0');
     const png=await page.evaluate(()=>{
       const c=document.createElement('canvas');c.width=500;c.height=100;
       const ctx=c.getContext('2d');ctx.fillStyle='#ff00ff';ctx.fillRect(0,0,500,100);
@@ -24,7 +40,7 @@ module.exports=async function checkFrontScale(browser,origin){
     const width=page.locator('[data-field=w]');
     await width.fill('10');await width.press('Tab');
     for(const [size,chest] of Object.entries({Small:18.25,Medium:20.25,Large:22,'X large':24,'2XL':26,'3XL':27.75})){
-      await page.locator('#size').selectOption(size);
+      await sizeRadio(size).click();
       await page.locator('.selected-box').waitFor();
       assert.equal(await width.inputValue(),'10');
       const measured=await page.locator('.stage canvas').evaluate(canvas=>{
@@ -47,8 +63,8 @@ module.exports=async function checkFrontScale(browser,origin){
     assert.ok(Math.abs(artwork.width/(stage.width*414/930)-10/27.75)<.002);
     await page.locator('#shared').uncheck();
     await width.fill('8');await width.press('Tab');
-    await page.locator('#size').selectOption('Small');assert.equal(await width.inputValue(),'10');
-    await page.locator('#size').selectOption('3XL');assert.equal(await width.inputValue(),'8');
+    await sizeRadio('Small').click();assert.equal(await width.inputValue(),'10');
+    await sizeRadio('3XL').click();assert.equal(await width.inputValue(),'8');
     console.log('PASS C1717 flat front widths and placement for six sizes, mobile scale and independent size edits');
   }finally{await page.close();}
 };

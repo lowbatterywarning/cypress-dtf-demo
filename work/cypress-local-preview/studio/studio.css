@@ -20,3 +20,13 @@ h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(1.65rem,2.6vw,2.6rem);line-height:
 @media(min-width:721px){.operator .discount-row{grid-template-columns:1fr 1fr 8rem}}
 
 .placement-reference{margin:1rem 0;text-align:center}.placement-reference img{width:100%;max-width:24rem;height:clamp(9rem,30vh,18rem);object-fit:contain}.placement-reference figcaption{margin-top:.5rem}
+
+.print-sizes{text-align:left;margin-top:1rem;border-top:1px solid var(--line);padding-top:1rem}
+.print-sizes p{font-size:.86rem;margin:.35rem 0 .7rem}
+.print-sizes table{font-size:.9rem;font-variant-numeric:tabular-nums}
+.print-sizes thead th{color:var(--ink);font-size:.8rem}
+.print-sizes tbody th{padding:0}
+.print-sizes label{display:flex;align-items:center;gap:.35rem;min-height:44px;padding:0 .35rem;cursor:pointer}
+.print-sizes input{margin:0;accent-color:#11685d}
+.print-sizes tr:has(:checked){background:#e5f4ee;color:#124b44}
+.print-sizes tr:has(:focus-visible){outline:2px solid #11685d;outline-offset:-2px}

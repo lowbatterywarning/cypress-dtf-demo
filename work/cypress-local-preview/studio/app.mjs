@@ -113,6 +113,17 @@ function editorControls(l){
 }
 const sleevePositions=Object.fromEntries(catalog.expected.filter(k=>k.includes('-')).map(k=>[k,['Center']]));
 const positions=catalog.accessory?{front:['Center'],back:['Center']}:{...sleevePositions,front:['Full Front','Left Chest','Right Chest','Center Chest'],back:['Full Back','Upper Back','Back Neck']};
+function previewSizeControl(){
+  if(!catalog.recommendedPrintSizes)return `<label class="field">Preview Size<select id="size">${options(sizes,size,sizeLabel)}</select></label>`;
+  const rows=Object.entries(catalog.recommendedPrintSizes).map(([key,rec])=>{
+    const full=rec.fullHeight?`${rec.fullWidth} × ${rec.fullHeight}`:rec.fullWidth;
+    return `<tr><th scope="row"><label><input type="radio" name="preview-size" value="${esc(key)}" ${size===key?'checked':''}> ${esc(sizeLabel(key))}</label></th><td>${full}</td><td>${rec.chest}</td><td>${rec.sleeve}</td></tr>`;
+  });
+  return `<section class="print-sizes" aria-labelledby="print-sizes-title"><h2 id="print-sizes-title">Recommended Print Sizes</h2>
+    <p>Choose a size to preview. Measurements are artwork widths in inches unless shown as width × height.</p>
+    <table aria-labelledby="print-sizes-title"><thead><tr><th scope="col">Size</th><th scope="col">Full Front / Back</th><th scope="col">Pocket / Chest</th><th scope="col">Sleeve</th></tr></thead>
+    <tbody>${rows.join('')}</tbody></table></section>`;
+}
 function sizeDesigns(){
   const ordered=sizes.filter(s=>d.qty[s]>0);
   if(ordered.length<2)return '<div id="size-designs"></div>';
@@ -131,10 +142,10 @@ function studio(q){
   if(disabledArea||!catalog.colors[d.color][area]){
     const guide=!disabledArea&&catalog.placementGuides?.[area];
     const reference=guide?`<figure class="placement-reference"><img src="${esc(guide.image)}" alt="${areaNames[area]} placement diagram"><figcaption>${guide.provisional?'Provisional placement guide':'Placement guide'} · ${catalog.printLimits[area].join(' × ')} in<br>${esc(guide.placement)}</figcaption></figure>`:'';
-    return `${title}<div class="studio">${nav}<section class="mock card pending-photo"><h2>${disabledArea?"Placement disabled":"Waiting for photo"}</h2><p>${esc(colorLabel(d.color))} · ${areaNames[area]}</p>${reference}</section><div class="card">${picker()}<label class="field">Preview Size<select id="size">${options(sizes,size,sizeLabel)}</select></label>${layers().length?btn("Remove saved artwork from "+(d.shared?"all sizes":sizeLabel(size))+" for this placement","clearPending"):""}${past.length?btn('Undo','undo'):''}</div></div>`;
+    return `${title}<div class="studio">${nav}<section class="mock card pending-photo"><h2>${disabledArea?"Placement disabled":"Waiting for photo"}</h2><p>${esc(colorLabel(d.color))} · ${areaNames[area]}</p>${reference}</section><div class="card">${picker()}${previewSizeControl()}${layers().length?btn("Remove saved artwork from "+(d.shared?"all sizes":sizeLabel(size))+" for this placement","clearPending"):""}${past.length?btn('Undo','undo'):''}</div></div>`;
   }
   return `${title}<div class="studio">${nav}
-  <figure class="mock card"><div class="preview-bar"><div class="buttons">${btn("Product View","view",`data-value="product" aria-pressed="${!modelView}"`)}${btn("Model View","view",`data-value="model" aria-pressed="${modelView}" ${catalog.colors[d.color][area]?.modelView?"":"disabled"}`)}</div><label class="field">Preview Size<select id="size">${options(sizes,size,sizeLabel)}</select></label></div>${catalog.colors[d.color][area]?.modelView?"":"<small>Model View · Waiting for photo.</small>"}<div class="viewport"><div class="stage"><canvas aria-label="Garment design"></canvas></div></div><div class="buttons">${btn('−','zoomOut','aria-label="Zoom out"')}<span id="zoom-level">${Math.round(zoom*100)}%</span>${btn('+','zoomIn','aria-label="Zoom in"')}${btn('Full Screen','fullscreen')}${btn('Undo','undo',past.length?'':'disabled')}${btn('Redo','redo',future.length?'':'disabled')}</div><figcaption>${esc(config.disclaimer)}</figcaption></figure>
+  <figure class="mock card"><div class="preview-bar"><div class="buttons">${btn("Product View","view",`data-value="product" aria-pressed="${!modelView}"`)}${btn("Model View","view",`data-value="model" aria-pressed="${modelView}" ${catalog.colors[d.color][area]?.modelView?"":"disabled"}`)}</div>${catalog.recommendedPrintSizes?'':previewSizeControl()}</div>${catalog.colors[d.color][area]?.modelView?"":"<small>Model View · Waiting for photo.</small>"}<div class="viewport"><div class="stage"><canvas aria-label="Garment design"></canvas></div></div><div class="buttons">${btn('−','zoomOut','aria-label="Zoom out"')}<span id="zoom-level">${Math.round(zoom*100)}%</span>${btn('+','zoomIn','aria-label="Zoom in"')}${btn('Full Screen','fullscreen')}${btn('Undo','undo',past.length?'':'disabled')}${btn('Redo','redo',future.length?'':'disabled')}</div>${catalog.recommendedPrintSizes?previewSizeControl():''}<figcaption>${esc(config.disclaimer)}</figcaption></figure>
   <div class="stack"><section class="card controls">${picker()}${methodButtons()}
   <label class="check"><input id="shared" type="checkbox" ${d.shared?'checked':''}>Apply Design to All Sizes</label>${sizeDesigns()}
   ${positions[area]?`<div><b>Print Position</b><div class="buttons">${positions[area].map(v=>btn(v,"position",`data-value="${v}" aria-pressed="${l?.position===v}" ${l?"":"disabled"}`)).join("")}</div></div>`:`<p>Print Position · ${areaNames[area]}</p>`}</section>
@@ -468,7 +479,11 @@ app.addEventListener('change',e=>handle(async()=>{
   const el=e.target;
   if(el.dataset.qty){setQty(el.dataset.qty,Number(el.value));return;}
   if(el.dataset.file){await lock(()=>upload([...el.files],el.dataset.file==='replace'));el.value='';return;}
-  if(el.id==='size'){size=el.value;selected=null;render();return;}
+  if(el.id==='size'||el.name==='preview-size'){
+    size=el.value;selected=null;render();
+    if(el.name==='preview-size')app.querySelector('[name="preview-size"]:checked').focus({preventScroll:true});
+    return;
+  }
   if(el.id==='shared'){
     if(el.checked&&Object.keys(d.perSize).length){
       el.checked=false;

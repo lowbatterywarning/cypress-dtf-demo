@@ -61,6 +61,7 @@ async function main(){
       const qty=async(s,n)=>{const el=page.getByLabel(s+' quantity',{exact:true});await el.fill(String(n));await el.press('Tab');};
       const overflow=()=>page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);
       for(const long of [false,true]){
+        const selectSize=s=>long?page.locator('#size').selectOption(s):page.locator('[name="preview-size"][value="'+s+'"]').click();
         await page.goto(origin+(long?'/?sleeves=long':'/'));
         await page.getByRole('heading',{name:long?'Heavyweight Long Sleeve T-Shirt':'Adult Heavyweight T-Shirt'}).waitFor();
         if(width===1440&&!long){
@@ -98,10 +99,10 @@ async function main(){
         const chest=page.locator('[data-act=position][data-value="Left Chest"]');
         await chest.click();await measure('x',0);assert.equal(await chest.getAttribute('aria-pressed'),'false');
         await act('undo').click();assert.equal(await chest.getAttribute('aria-pressed'),'true');await act('center').click();
-        await act('fullscreen').click();await page.locator('#size').selectOption('Large');
+        await act('fullscreen').click();await selectSize('Large');
         assert.equal(await act('fullscreen').innerText(),'Exit Full Screen');await page.keyboard.press('Escape');
         assert.equal(await act('fullscreen').getAttribute('aria-pressed'),'false');
-        assert.equal(await act('fullscreen').innerText(),'Full Screen');await page.locator('#size').selectOption('Medium');
+        assert.equal(await act('fullscreen').innerText(),'Full Screen');await selectSize('Medium');
         const inch=await field('w').inputValue();await act('zoomIn').click();assert.equal(await field('w').inputValue(),inch);await act('zoomOut').click();
         await measure('rotation',12);await page.locator('[data-act=area][data-value=back]').click();
         assert.equal(await field('text').count(),0);await page.locator('[data-act=area][data-value=front]').click();
@@ -137,15 +138,15 @@ async function main(){
         await measure('w',4);await page.getByText('Quality Warning / Review Required · 150 × 150 PPI').waitFor();
         await act('background').click();await page.getByText('Use transparent version').click();
         await act('restore').click();assert.equal(await act('restore').count(),0);await act('undo').click();await act('restore').waitFor();
-        await page.locator('#shared').uncheck();await page.locator('[data-act=editSize][data-value=Large]').click();assert.equal(await page.locator('#size').inputValue(),'Large');await measure('w',6);
-        await qty('3XL',1);await page.locator('#size').selectOption('3XL');assert.equal(await field('w').inputValue(),'6');
-        await measure('w',3);await qty('3XL',0);await page.locator('#size').selectOption('Large');
-        await qty('3XL',1);await page.locator('[data-act=editSize][data-value="3XL"]').click();assert.equal(await field('w').inputValue(),'3');
-        await qty('3XL',0);await page.locator('#size').selectOption('Large');
+        await page.locator('#shared').uncheck();await selectSize('Large');assert.equal(await page.locator('[name="preview-size"]:checked').inputValue(),'Large');await measure('w',6);
+        await qty('3XL',1);await selectSize('3XL');assert.equal(await field('w').inputValue(),'6');
+        await measure('w',3);await qty('3XL',0);await selectSize('Large');
+        await qty('3XL',1);await selectSize('3XL');assert.equal(await field('w').inputValue(),'3');
+        await qty('3XL',0);await selectSize('Large');
         await page.getByText(/Low Resolution.*100 × 100 PPI/).waitFor();await act('save').click();
         await page.getByText('Design saved on this device.').waitFor();await page.reload();
         assert.equal(await field('w').inputValue(),'6');
-        await page.locator('#size').selectOption('Medium');assert.equal(await field('w').inputValue(),'4');
+        await selectSize('Medium');assert.equal(await field('w').inputValue(),'4');
         await measure('w',40);assert.equal(await page.locator('#approve').isDisabled(),true);
         await act('undo').click();await page.locator('#approve').check();await act('cart').click();
         await page.getByRole('heading',{name:'Cart',exact:true}).waitFor({timeout:15000}).catch(async e=>{throw Error(e.message+' Status: '+await page.locator('#message').textContent());});

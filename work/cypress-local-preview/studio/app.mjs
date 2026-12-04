@@ -1,6 +1,7 @@
+import {planTransfer} from './garment-transfer.mjs';
 import {productUrl,operatorUrl,isOperator,apiUrl,previewUrl} from './urls.mjs';
 import {areaNames, methodNames, reason, layersFor, approvalText, sizeLabel, colorLabel, bounds, extent, limits, fits, quality, quote, stockFor} from './rules.mjs';
-import {url, image, record, builtins, textLayout, frame, proof, production, blobOf, removeBackground} from './media.mjs';
+import {url, image, record, writeDraft, builtins, textLayout, frame, proof, production, blobOf, removeBackground} from './media.mjs';
 
 const $=s=>document.querySelector(s);
 const app=$('#app'), dialog=$('#dialog'), message=$('#message');
@@ -16,8 +17,8 @@ document.head.append(stylesheet);
 $('.mast img').src=previewUrl('logo.png');
 await styled;
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function request(action,data) {
-  const res=await fetch(apiUrl(model,action),data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{});
+async function request(action,data,product=model) {
+  const res=await fetch(apiUrl(product,action),data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{});
   const body=await res.json();if(!res.ok)throw Error(body.error);return body;
 }
 let noticeTimer;
@@ -44,7 +45,7 @@ function liveAreas(){
 function currentMethod(){return config.methods[d.method];}
 function snapshot(){return structuredClone(d);}
 function remember(){past.push(snapshot());if(past.length>35)past.shift();future=[];}
-let savedRevision=d.revision, saveTimer, pendingWrite=Promise.resolve();
+let storedDesign, savedRevision=d.revision, saveTimer, pendingWrite=Promise.resolve();
 const isDirty=()=>savedRevision!==d.revision||gesture?.moved;
 function changed(){
   d.revision++;approved=null;
@@ -61,13 +62,17 @@ function reconcile(){
   if(!catalog.colors[d.color][area]?.modelView)modelView=false;
   if(!layers().some(l=>l.id===selected))selected=layers().at(-1)?.id??null;
 }
+function productSelector(){
+  const items=catalog.navigation.map(p=>`<option value="${esc(p.id)}" ${p.id===model?'selected':''}>${esc(p.id+' · '+p.title)}</option>`);
+  return `<label class="field"><span id="product-label">Product</span><select id="catalog-model" aria-labelledby="product-label">${items.join('')}</select></label>`;
+}
 function picker(){
   const collapsed=catalog.palette.length<=12?catalog.palette:catalog.palette.filter((c,i)=>i<10||c.name===d.color);
   const colors=allColors?catalog.palette:collapsed;
   const toggle=collapsed.length<catalog.palette.length
     ?btn(allColors?'Show fewer colors':'Show all colors','colors',`class="link" aria-expanded="${allColors}"`)
     :'';
-  return `<div><b>Garment Color</b> · <span data-current-color>${esc(colorLabel(d.color))}</span><div class="swatches">${colors.map(c=>btn(`<i style="--swatch:${esc(c.hex)}"></i>`,'color',`class="swatch" data-value="${esc(c.name)}" title="${esc(colorLabel(c.name))}" aria-label="${esc(colorLabel(c.name))}" aria-pressed="${c.name===d.color}"`)).join('')}</div>${toggle}</div>`;
+  return `${page==='studio'?productSelector():''}<div><b>Garment Color</b> · <span data-current-color>${esc(colorLabel(d.color))}</span><div class="swatches">${colors.map(c=>btn(`<i style="--swatch:${esc(c.hex)}"></i>`,'color',`class="swatch" data-value="${esc(c.name)}" title="${esc(colorLabel(c.name))}" aria-label="${esc(colorLabel(c.name))}" aria-pressed="${c.name===d.color}"`)).join('')}</div>${toggle}</div>`;
 }
 function methodButtons(){
   return `<section class="card"><h2>Choose Print Method</h2><div class="method-grid">${Object.entries(methodNames).map(([id,name])=>{
@@ -93,7 +98,7 @@ function summary(q){
 }
 function product(q){
   const color=catalog.palette.find(c=>c.name===d.color);
-  return `<div class="title"><div><small>${esc(catalog.brand)} · ${model}</small><h1>${fullTitle}</h1></div><label class="field">Product<select id="catalog-model">${options(catalog.navigation.map(p=>p.id),model,id=>id+" · "+catalog.navigation.find(p=>p.id===id).title)}</select></label></div><div class="product"><div class="stack"><div class="gallery"><div class="rail" aria-label="Color gallery">${catalog.palette.map(c=>btn(`<img src="${esc(c.src)}" alt="" loading="lazy">`,'color',`class="thumb" data-value="${esc(c.name)}" aria-label="Show ${esc(colorLabel(c.name))}" aria-pressed="${c.name===d.color}"`)).join('')}</div><figure class="photo"><img src="${esc(color.src)}" alt="${esc(colorLabel(color.name))} ${fullTitle}"><figcaption>${esc(colorLabel(color.name))} · Front</figcaption></figure></div>${methodButtons()}</div><div class="stack"><section class="card"><p>Starting at ${money(currentMethod().baseCents+(config.colorCents[d.color]||0)+Math.min(...sizes.map(s=>config.surcharges[s]||0)))} per item before decoration</p>${picker()}</section>${quantities()}${discounts(q)}<div class="card">${summary(q)}${btn('Customize It →','customize','class="primary wide"')}</div></div></div>`;
+  return `<div class="title"><div><small>${esc(catalog.brand)} · ${model}</small><h1>${fullTitle}</h1></div>${productSelector()}</div><div class="product"><div class="stack"><div class="gallery"><div class="rail" aria-label="Color gallery">${catalog.palette.map(c=>btn(`<img src="${esc(c.src)}" alt="" loading="lazy">`,'color',`class="thumb" data-value="${esc(c.name)}" aria-label="Show ${esc(colorLabel(c.name))}" aria-pressed="${c.name===d.color}"`)).join('')}</div><figure class="photo"><img src="${esc(color.src)}" alt="${esc(colorLabel(color.name))} ${fullTitle}"><figcaption>${esc(colorLabel(color.name))} · Front</figcaption></figure></div>${methodButtons()}</div><div class="stack"><section class="card"><p>Starting at ${money(currentMethod().baseCents+(config.colorCents[d.color]||0)+Math.min(...sizes.map(s=>config.surcharges[s]||0)))} per item before decoration</p>${picker()}</section>${quantities()}${discounts(q)}<div class="card">${summary(q)}${btn('Customize It →','customize','class="primary wide"')}</div></div></div>`;
 }
 const numeric=(label,key,value,attrs='')=>`<label class="field">${label}<input type="number" data-field="${key}" value="${Number(value.toFixed(3))}" step="0.01" ${attrs}></label>`;
 function availableFonts(){
@@ -345,7 +350,8 @@ function persistDesign(){
   clearTimeout(saveTimer);
   const draft={design:gesture?.before||snapshot(),assets:assetSubset(),size,area,page:page==='cart'?'studio':page};
   const write=pendingWrite.then(async()=>{
-    await record(timeKey,draft);
+    await writeDraft(timeKey,draft,storedDesign);
+    storedDesign=draft.design;
     savedRevision=draft.design.revision;
   });
   pendingWrite=write.catch(()=>{});
@@ -556,9 +562,48 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')setExpanded(false);}
 function warnBeforeUnload(e){
   if(isDirty()){e.preventDefault();e.returnValue=true;}
 }
+function chooseTransfer(target,existing,{blocked,review}){
+  if(!existing&&!blocked.length&&!review.length)return 'copy';
+  const messages=(blocked.length?blocked:review).map(text=>`<li>${esc(text)}</li>`).join('');
+  const close=dialog.querySelector(':scope > form button');
+  close.textContent='Cancel';dialog.returnValue='';
+  modal(`<h2>${existing?'A saved design exists for '+esc(target):'Switch to '+esc(target)+'?'}</h2>
+    <p>Your ${esc(model)} design stays saved on this device.</p>
+    ${blocked.length?'<p>The current design cannot be copied with these settings.</p>':messages?'<p>When copying this design:</p>':''}
+    ${messages?'<ul>'+messages+'</ul>':''}
+    <form method="dialog" class="buttons">
+      ${existing?'<button value="open">Open saved '+esc(target)+' design</button>':''}
+      ${blocked.length?'':'<button value="copy">'+(existing?'Replace '+esc(target)+' draft with current design':'Copy current design')+'</button>'}
+    </form>`);
+  return new Promise(resolve=>dialog.addEventListener('close',()=>{
+    close.textContent='Close';resolve(dialog.returnValue);
+  },{once:true}));
+}
+async function switchStudioProduct(target){
+  const destination=productUrl(target);
+  if(new URL(destination).origin!==location.origin)throw Error('Device drafts can only move between studio pages on the same origin.');
+  const key='design-'+target;
+  const [{catalog:next,config:settings},overrides,existing]=await Promise.all([
+    request('catalog',undefined,target),record('settings-'+target),record(key)
+  ]);
+  const plan=planTransfer(d,size,area,next,Object.assign(settings,overrides));
+  const choice=await chooseTransfer(target,existing,plan);
+  if(choice!=='open'&&choice!=='copy')return;
+  // Drain the source autosave queue before writing a different garment key.
+  await persistDesign();
+  const draft=choice==='open'?{...existing,page:'studio'}:
+    {design:plan.design,assets:assetSubset(),area:plan.area,size:plan.size,page:'studio'};
+  await writeDraft(key,draft,existing?.design);
+  location.assign(destination);
+}
 window.addEventListener('beforeunload',warnBeforeUnload);
 app.addEventListener('change',e=>{
   if(e.target.id!=='catalog-model')return;
+  if(page==='studio'){
+    const target=e.target.value;e.target.value=model;
+    if(target!==model)handle(()=>lock(()=>switchStudioProduct(target)));
+    return;
+  }
   if(isDirty()&&!window.confirm('Your latest changes are still unsaved. Leave this product?')){
     e.target.value=model;return;
   }
@@ -579,7 +624,7 @@ try{
     settingsLink.href=operatorUrl(model);
     const footer=document.createElement('footer');footer.className='wrap';
     footer.append(settingsLink);app.after(footer);
-    if(saved){d=saved.design;savedRevision=d.revision;assets=saved.assets;area=saved.area;size=saved.size;page=saved.page==='studio'?'studio':'product';}
+    if(saved){storedDesign={id:saved.design.id,revision:saved.design.revision};d=saved.design;savedRevision=d.revision;assets=saved.assets;area=saved.area;size=saved.size;page=saved.page==='studio'?'studio':'product';}
     cart=await record('cart')||[];render();
   }
 }catch(e){

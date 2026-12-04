@@ -22,6 +22,24 @@ export async function record(key, value, append=false) {
     });
   } finally {db.close();}
 }
+// Compare and write in one transaction. A late autosave from another tab
+// must not resurrect a design that the customer has explicitly replaced.
+export async function writeDraft(key,draft,expected){
+  const db=await database();
+  try{
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction('records','readwrite'),store=tx.objectStore('records');
+      const read=store.get(key);
+      read.onsuccess=()=>{
+        const current=read.result?.design;
+        if(current?.id!==expected?.id||current?.revision!==expected?.revision){tx.abort();return;}
+        store.put(draft,key);
+      };
+      tx.oncomplete=resolve;
+      tx.onabort=()=>reject(tx.error??Error('The saved draft changed in another tab. Review it before continuing.'));
+    });
+  }finally{db.close();}
+}
 export const canvas=(w,h)=>{
   const c=document.createElement('canvas');
   c.width=Math.max(1,Math.round(w)); c.height=Math.max(1,Math.round(h)); return c;

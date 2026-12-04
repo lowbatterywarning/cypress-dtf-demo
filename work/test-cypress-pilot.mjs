@@ -765,7 +765,6 @@ if (preview && !process.argv.includes('--legacy')) {
   reviseCatalogs(catalogs);
   // Source-photo x coordinates at the two torso edges just below the sleeve joins.
   for(const {Color,underarmX} of photos)catalogs.C1717.colors[Color].front.underarmX=underarmX;
-  catalogs.C1717.flatFrontChestIn={Small:18.25,Medium:20.25,Large:22,'X large':24,'2XL':26,'3XL':27.75};
   const photoDir=path.join(work,'revision-02/photos');
   const versionedPhotos=new Map();
   for(const file of await readdir(photoDir,{recursive:true})){

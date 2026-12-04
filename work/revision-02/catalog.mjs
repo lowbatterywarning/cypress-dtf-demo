@@ -25,6 +25,15 @@ export function reviseCatalogs(catalogs){
       if(long&&color==='Watermelon')views.front.modelView={image:'/photos/6014/watermelon.jpg',centerX:.51,centerY:.47,photoWidthIn:43};
     }
     if(!long){
+      // Client-supplied laid-flat garment dimensions, in inches. Print limits use c.sizes.
+      c.garmentMeasurements={
+        Small:{chestIn:18.25,lengthIn:26.6},
+        Medium:{chestIn:20.25,lengthIn:28},
+        Large:{chestIn:22,lengthIn:29.4},
+        'X large':{chestIn:24,lengthIn:30.75},
+        '2XL':{chestIn:26,lengthIn:31.6},
+        '3XL':{chestIn:27.75,lengthIn:32.5}
+      };
       c.sizes={...Object.fromEntries(Object.entries(wearSizes).map(([size,chestIn])=>[size,{chestIn}])),...c.sizes};
       for(const color of c.palette) for(const size of Object.keys(c.sizes)){
         if(!c.variants.some(v=>v.o[0]===color.name&&v.o[1]===size))

@@ -53,10 +53,11 @@ export async function frame(catalog,config,design,size,area,onModel=false) {
   const width=800, height=width*photo.naturalHeight/photo.naturalWidth;
   const garment=catalog.sizes[size];
   const limit=limits(catalog,config,size,area);
-  if(view.underarmX && catalog.flatFrontChestIn?.[size]){
+  const measured=catalog.garmentMeasurements?.[size];
+  if(view.underarmX && measured){
     const [left,right]=view.underarmX;
     const photoScale=width/photo.naturalWidth;
-    const inch=(right-left)*photoScale/catalog.flatFrontChestIn[size];
+    const inch=(right-left)*photoScale/measured.chestIn;
     // Keep a shared design's origin the same physical distance below the collar,
     // even when a smaller size has a tighter allowed print boundary.
     const y=view.collarY*height+(3+config.limits[area][1]/2)*inch;

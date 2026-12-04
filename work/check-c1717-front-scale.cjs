@@ -4,6 +4,16 @@ module.exports=async function checkFrontScale(browser,origin){
   const page=await browser.newPage({viewport:{width:1440,height:960}});
   try{
     await page.goto(origin+'/?product=C1717');
+    await page.getByRole('button',{name:'Size chart',exact:true}).click();
+    const chart=page.getByRole('dialog');
+    await chart.getByText('Garment measurements in inches',{exact:true}).waitFor();
+    const chartRows=await chart.locator('tr').evaluateAll(rows=>rows.map(row=>Array.from(row.cells,cell=>cell.textContent)));
+    assert.deepEqual(chartRows,[
+      ['Size','Laid-flat chest width','Body length'],
+      ['S','18.25','26.6'],['M','20.25','28'],['L','22','29.4'],
+      ['XL','24','30.75'],['2XL','26','31.6'],['3XL','27.75','32.5']
+    ]);
+    await chart.getByRole('button',{name:'Close'}).click();
     await page.locator('[data-act=customize]').click();
     const png=await page.evaluate(()=>{
       const c=document.createElement('canvas');c.width=500;c.height=100;

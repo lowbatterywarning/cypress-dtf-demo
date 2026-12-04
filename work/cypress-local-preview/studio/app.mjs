@@ -417,7 +417,12 @@ async function action(name,value,el){
     case 'method':if(!reason(config,value,d.color)&&d.method!==value)edit(()=>d.method=value);break;
     case 'position':if(layer())edit(()=>mutateLayers(()=>positionLayer(layer(),value)));break;
     case 'view':modelView=value==='model';render();break;
-    case 'chart':modal(`<h2>Size Chart</h2><p>Garment measurements in inches</p><table><tr><th>Size</th><th>Chest width</th><th>Length</th></tr>${sizes.map(s=>`<tr><td>${esc(sizeLabel(s))}</td><td>${catalog.sizes[s].chestIn}</td><td>${catalog.sizes[s].lengthIn??'Pending'}</td></tr>`).join('')}</table>`);break;
+    case 'chart':{
+      const measurements=catalog.garmentMeasurements??catalog.sizes;
+      const rows=sizes.map(s=>`<tr><td>${esc(sizeLabel(s))}</td><td>${measurements[s].chestIn}</td><td>${measurements[s].lengthIn??'Pending'}</td></tr>`);
+      modal(`<h2>Size Chart</h2><p>Garment measurements in inches</p><table><tr><th>Size</th><th>${catalog.garmentMeasurements?'Laid-flat chest width':'Chest width'}</th><th>${catalog.garmentMeasurements?'Body length':'Length'}</th></tr>${rows.join('')}</table>`);
+      break;
+    }
     case 'guidelines':showInfo(d.method,true);break;
     case 'info':showInfo(value);break;
     case 'clearPending':if(!config.areas.includes(area)||!catalog.colors[d.color][area])edit(()=>mutateLayers(list=>list.splice(0)));break;

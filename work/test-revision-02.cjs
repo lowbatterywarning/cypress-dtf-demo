@@ -25,6 +25,7 @@ async function main() {
     await checkOperatorRecommendations(browser,origin,out);
     await checkGarmentTransfer(browser,origin,out);
     await checkDtfOutline(browser,origin,out);
+    await checkDtfOutline(browser,origin,out,true);
     const errors=[];
     for(const width of [1440,768,390]) {
       const context=await browser.newContext({viewport:{width,height:900},hasTouch:width<1000});

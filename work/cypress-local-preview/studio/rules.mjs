@@ -24,8 +24,21 @@ export function stockFor(config,variant) {
 export function outlineIn(layer,method){
   return method==='dtf'&&layer.type==='text'&&layer.outlineEnabled ? layer.outlinePt/72 : 0;
 }
+export const defaultArcDegrees=70;
+export function arcRadians(layer,method){
+  if(method!=='dtf'||layer.type!=='text'||!['up','down'].includes(layer.arc)||/[\r\n]/.test(layer.text))return 0;
+  const degrees=Math.max(1,Math.min(120,layer.arcDegrees??defaultArcDegrees));
+  return degrees*Math.PI/180*(layer.arc==='up'?1:-1);
+}
+// Keep the original design box and add the sagitta of its circular baseline.
+// This physical envelope is also available to the server without loading fonts.
+export function layerBox(layer,method){
+  const sweep=Math.abs(arcRadians(layer,method)),pad=2*outlineIn(layer,method);
+  const rise=sweep?2*layer.w*Math.sin(sweep/4)**2/sweep:0;
+  return {w:layer.w+pad,h:layer.h+rise+pad};
+}
 export function extent(layer,method) {
-  const pad=2*outlineIn(layer,method),w=layer.w+pad,h=layer.h+pad;
+  const {w,h}=layerBox(layer,method);
   const angle = layer.rotation * Math.PI / 180;
   const dx = Math.abs(Math.cos(angle)), dy = Math.abs(Math.sin(angle));
   return {w:dx*w+dy*h, h:dy*w+dx*h};

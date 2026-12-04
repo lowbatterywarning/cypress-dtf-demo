@@ -1,6 +1,6 @@
 import {planTransfer} from './garment-transfer.mjs';
 import {productUrl,operatorUrl,isOperator,apiUrl,previewUrl} from './urls.mjs';
-import {areaNames, methodNames, reason, layersFor, approvalText, sizeLabel, colorLabel, bounds, extent, outlineIn, limits, fits, quality, quote, stockFor} from './rules.mjs';
+import {areaNames, methodNames, reason, layersFor, approvalText, sizeLabel, colorLabel, bounds, extent, layerBox, defaultArcDegrees, limits, fits, quality, quote, stockFor} from './rules.mjs';
 import {url, image, record, writeDraft, builtins, textLayout, frame, proof, production, blobOf, removeBackground} from './media.mjs';
 
 const $=s=>document.querySelector(s);
@@ -111,6 +111,13 @@ function outlineBounds(l){
   const {w,h}=extent(l,d.method);
   return 'Print bounds including outline: '+w.toFixed(2)+' × '+h.toFixed(2)+' in';
 }
+function arcControls(l){
+  const shape=l.arc??'straight',degrees=l.arcDegrees??defaultArcDegrees;
+  if(d.method!=='dtf')return shape==='straight'?'':'<small>Arc saved for DTF. This method uses straight text.</small>';
+  const multiline=/[\r\n]/.test(l.text);
+  return `<label class="field">Text shape<select data-field="arc" ${multiline?'disabled':''}>${options(['straight','up','down'],multiline?'straight':shape,k=>({straight:'Straight',up:'Arc Up',down:'Arc Down'})[k])}</select></label>
+    ${multiline?'<small>Arc Up and Arc Down require a single line. Multiline text uses Straight.</small>':shape==='straight'?'':`<label class="field" for="arc-degrees">Curvature <output id="bend-value">${degrees}°</output><input id="arc-degrees" type="range" data-field="arcDegrees" min="1" max="120" value="${degrees}" aria-valuetext="${degrees} degrees"></label>`}`;
+}
 function outlineControls(l){
   if(d.method!=='dtf')return l.outlineEnabled?'<small>Outline saved for DTF. This method uses the fill only.</small>':'';
   return `<label class="check"><input type="checkbox" data-field="outlineEnabled" ${l.outlineEnabled?'checked':''}> Text outline</label>
@@ -120,7 +127,7 @@ function editorControls(l){
   if(!l)return '';
   const text=l.type==='text',fontList=availableFonts();
   if(text&&!fontList[l.font])fontList[l.font]=assets[l.font]?.name||builtins[l.font]||l.font;
-  return `<div class="controls">${text?`<label class="field">Your text<textarea rows="2" data-field="text">${esc(l.text)}</textarea></label><div class="fields"><label class="field">Font<select data-field="font">${options(Object.keys(fontList),l.font,k=>fontList[k])}</select></label><label class="field">Fill color<input type="color" data-field="color" value="${esc(l.color)}"></label><label class="field">Alignment<select data-field="align">${options(['left','center','right'],l.align)}</select></label><label class="field">Font size (pt)<input id="font-points" type="number" step=".1" min=".1" value="${fontPoints(l).toFixed(1)}"></label>${numeric("Letter spacing (em)","tracking",l.tracking??0,'min="0" max="1"')}${numeric("Line spacing","leading",l.leading??1,'min=".5" max="3"')}</div>${outlineControls(l)}`:`<p data-quality>${esc(quality(l,currentMethod()))}</p><div class="buttons"><label class="file">Replace Design<input type="file" data-file="replace" accept="image/png,image/jpeg"></label>${btn('Remove Background','background')}${l.processed?btn('Restore Original','restore'):''}</div>`}
+  return `<div class="controls">${text?`<label class="field">Your text<textarea rows="2" data-field="text">${esc(l.text)}</textarea></label><div class="fields"><label class="field">Font<select data-field="font">${options(Object.keys(fontList),l.font,k=>fontList[k])}</select></label><label class="field">Fill color<input type="color" data-field="color" value="${esc(l.color)}"></label><label class="field">Alignment<select data-field="align">${options(['left','center','right'],l.align)}</select></label><label class="field">Font size (pt)<input id="font-points" type="number" step=".1" min=".1" value="${fontPoints(l).toFixed(1)}"></label>${numeric("Letter spacing (em)","tracking",l.tracking??0,'min="0" max="1"')}${numeric("Line spacing","leading",l.leading??1,'min=".5" max="3"')}</div><div id="arc-controls">${arcControls(l)}</div>${outlineControls(l)}`:`<p data-quality>${esc(quality(l,currentMethod()))}</p><div class="buttons"><label class="file">Replace Design<input type="file" data-file="replace" accept="image/png,image/jpeg"></label>${btn('Remove Background','background')}${l.processed?btn('Restore Original','restore'):''}</div>`}
   <div class="fields">${numeric('Width (in)','w',l.w,'min=".01"')}${numeric('Height (in)','h',l.h,'min=".01"')}${numeric('Horizontal (in)','x',l.x)}${numeric('Vertical (in)','y',l.y)}${numeric('Rotation (°)','rotation',l.rotation)}</div>
   <label class="check"><input data-field="lock" type="checkbox" ${l.lock?'checked':''}>Lock aspect ratio</label>
   <div class="buttons">${btn('Center Design','center')}${btn('Reset Placement','reset')}${btn('Duplicate','duplicate')}${btn('Delete','delete')}</div></div>`;
@@ -204,8 +211,8 @@ function overlay(stage,f){
   rect('boundary',0,0,f.limit.w,f.limit.h);
   const l=layer();stage.classList.toggle('editing',!!l);
   if(!l)return;
-  const pad=2*outlineIn(l,d.method);
-  const box=rect('selected-box',l.x,l.y,l.w+pad,l.h+pad);
+  const {w,h}=layerBox(l,d.method);
+  const box=rect('selected-box',l.x,l.y,w,h);
   box.style.transform='rotate('+l.rotation+'deg)';
   if(!fits(l,f.limit,d.method))box.style.borderColor='#b64123';
   for(const [x,y] of [[-1,-1],[-1,1],[1,-1],[1,1]]){
@@ -247,8 +254,8 @@ app.addEventListener('pointerdown',e=>{
   if(!stage||!f||gesture||e.button!==0)return;
   const p=point(e,stage,f),corner=e.target.dataset.corner?.split(',').map(Number);
   const hit=corner?layer():[...layers()].reverse().find(l=>{
-    const local=localPoint(p.x-l.x,p.y-l.y,l.rotation), border=outlineIn(l,d.method);
-    return Math.abs(local.x)<=l.w/2+border&&Math.abs(local.y)<=l.h/2+border;
+    const local=localPoint(p.x-l.x,p.y-l.y,l.rotation), {w,h}=layerBox(l,d.method);
+    return Math.abs(local.x)<=w/2&&Math.abs(local.y)<=h/2;
   });
   if(!hit)return;
   selected=hit.id;const before=snapshot();
@@ -518,6 +525,7 @@ app.addEventListener('change',e=>handle(async()=>{
     return;
   }
   const key=el.dataset.field;if(!key||['text','color','outlineColor'].includes(key))return;
+  if(el.type==='range'){el.dataset.started='';return;}
   if(el.type==='number'){
     if(!validMeasurement(el)){el.value=Number((layer()[key]??(key==='leading'?1:0)).toFixed(3));notify('Enter a valid print measurement.');}
     return;
@@ -526,6 +534,7 @@ app.addEventListener('change',e=>handle(async()=>{
   edit(()=>mutateLayers(()=>{
     const l=layer();
     if(key==='outlineEnabled'&&value){l.outlinePt??=2;l.outlineColor??='#ffffff';}
+    if(key==='arc'&&value!=='straight')l.arcDegrees??=defaultArcDegrees;
     if(key==='font'&&library[value])assets[value]=library[value];
     l[key]=value;if(['x','y'].includes(key))l.position='Custom';
   }));
@@ -542,7 +551,7 @@ app.addEventListener('input',e=>{
     if(Number.isSafeInteger(qty)&&qty>=0)setQty(el.dataset.qty,qty,true);
     return;
   }
-  const measurement=key&&el.type==='number';
+  const measurement=key&&['number','range'].includes(el.type);
   if(measurement&&!validMeasurement(el))return;
   if(!measurement&&!['text','color','outlineColor'].includes(key)&&el.id!=='note')return;
   if(!el.dataset.started){remember();el.dataset.started='1';}
@@ -563,6 +572,11 @@ app.addEventListener('input',e=>{
   });
   updateEstimate(quote(catalog,config,d));
   if($('#outlined-bounds'))$('#outlined-bounds').textContent=outlineBounds(layer());
+  if(key==='arcDegrees'){
+    $('#bend-value').textContent=el.value+'°';
+    el.setAttribute('aria-valuetext',el.value+' degrees');
+  }
+  if(key==='text'&&$('#arc-controls'))$('#arc-controls').innerHTML=arcControls(layer());
   if(key==='text'){const chip=$('.layers [aria-pressed=true]');if(chip)chip.textContent=el.value||'Text';}
   paint().catch(e=>notify(e.message));
 });

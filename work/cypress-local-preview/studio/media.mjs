@@ -1,4 +1,4 @@
-import {bounds,limits,outlineIn} from './rules.mjs';
+import {arcRadians,bounds,layerBox,limits,outlineIn} from './rules.mjs';
 
 export function database() {
   return new Promise((resolve,reject)=>{
@@ -86,11 +86,43 @@ export async function frame(catalog,config,design,size,area,onModel=false) {
   const centerY=view.centerY ?? (view.collarY!=null ? (view.collarY*height+(3+limit.h/2)*inch)/height : (Math.min(...view.fabric.map(p=>p[1]))+Math.max(...view.fabric.map(p=>p[1])))/2);
   return {photo,width,height,inch,x:width*centerX,y:height*centerY,limit};
 }
+const graphemes=new Intl.Segmenter(undefined,{granularity:'grapheme'});
+function curvedLayout(ctx,l,method,sweep){
+  ctx.textAlign='left';ctx.letterSpacing='0px';
+  const lines=Array.from(graphemes.segment(l.text),part=>part.segment);
+  const runs=lines.map(letter=>ctx.measureText(letter));
+  const gap=100*(l.tracking??0);
+  const advance=Math.max(1,runs.reduce((total,r)=>total+r.width+gap,0)-gap);
+  const radius=advance/Math.abs(sweep),direction=Math.sign(sweep);
+  let cursor=0,left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+  const positions=runs.map(r=>{
+    const half=r.width/2,angle=((cursor+half)/advance-.5)*sweep;
+    cursor+=2*half+gap;
+    const cos=Math.cos(angle),sin=Math.sin(angle);
+    const x=direction*radius*sin-half*cos,y=direction*radius*(1-cos)-half*sin;
+    for(const u of [-r.actualBoundingBoxLeft,r.actualBoundingBoxRight]){
+      for(const v of [-r.actualBoundingBoxAscent,r.actualBoundingBoxDescent]){
+        const px=x+u*cos-v*sin,py=y+u*sin+v*cos;
+        left=Math.min(left,px);right=Math.max(right,px);
+        top=Math.min(top,py);bottom=Math.max(bottom,py);
+      }
+    }
+    return {x,y,angle};
+  });
+  const font=ctx.measureText('Mg'),pad=2*outlineIn(l,method);
+  const height=layerBox(l,method).h-pad;
+  const scale=Math.min(l.w/Math.max(advance,right-left),l.h/(font.fontBoundingBoxAscent+font.fontBoundingBoxDescent||125),height/Math.max(1,bottom-top));
+  const offset=l.align==='left'?-l.w/(2*scale)-left:l.align==='right'?l.w/(2*scale)-right:-(left+right)/2;
+  for(const p of positions){p.x+=offset;p.y-=(top+bottom)/2;}
+  return {lines,positions,scale};
+}
 export function textLayout(ctx,l,method) {
     const lines=l.text.split('\n');
     ctx.font='100px "'+(builtins[l.font]||l.font)+'"';
     ctx.letterSpacing=((l.tracking??0)*100)+"px";
     ctx.textAlign=l.align;ctx.textBaseline='alphabetic';
+    const sweep=arcRadians(l,method);
+    if(sweep&&l.text.length)return curvedLayout(ctx,l,method,sweep);
     const runs=lines.map(t=>ctx.measureText(t));
     let width=Math.max(1,...runs.map(r=>r.width));
     // Use the same font metrics and line box in the editor, proof and print.
@@ -130,11 +162,16 @@ export async function drawLayer(ctx,l,assets,method) {
     ctx.fillStyle=l.color;
     ctx.scale(scale,scale);
     const border=outlineIn(l,method);
+    const paint=operation=>lines.forEach((line,i)=>{
+      const {x,y,angle}=positions[i];
+      if(angle===undefined){ctx[operation](line,x,y);return;}
+      ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx[operation](line,0,0);ctx.restore();
+    });
     if(border){
       ctx.lineWidth=2*border/scale;ctx.lineJoin='round';ctx.strokeStyle=l.outlineColor;
-      lines.forEach((line,i)=>ctx.strokeText(line,positions[i].x,positions[i].y));
+      paint('strokeText');
     }
-    lines.forEach((line,i)=>ctx.fillText(line,positions[i].x,positions[i].y));
+    paint('fillText');
   }
   ctx.restore();
 }
@@ -147,7 +184,7 @@ export async function proof(frame,layers,assets,method) {
 }
 export async function production(layers,assets) {
   const b=bounds(layers,'dtf');
-  const pixels=layers.some(l=>outlineIn(l,'dtf'))?Math.ceil:Math.round;
+  const pixels=layers.some(l=>outlineIn(l,'dtf')||arcRadians(l,'dtf'))?Math.ceil:Math.round;
   const c=canvas(pixels(b.w*300),pixels(b.h*300)), ctx=c.getContext('2d');
   ctx.scale(300,300); ctx.translate(-b.left,-b.top);
   for(const l of layers) await drawLayer(ctx,l,assets,'dtf');

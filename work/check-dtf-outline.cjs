@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const path=require('node:path');
 
-module.exports=async function checkDtfOutline(browser,origin,out){
+module.exports=async function checkDtfOutline(browser,origin,out,arc=false){
   const page=await browser.newPage({viewport:{width:1440,height:960}});
   try{
     const act=name=>page.locator('[data-act="'+name+'"]');
@@ -35,21 +35,36 @@ module.exports=async function checkDtfOutline(browser,origin,out){
     await field('outlineEnabled').check();await set('x',0);
     const outlined=await canvas();
     await field('outlineEnabled').uncheck();const plain=await canvas();assert.notEqual(plain,outlined);
-    await field('outlineEnabled').check();await method('embroidery');
+    await field('outlineEnabled').check();
+    let expected=outlined;
+    if(arc){
+      expected=await checkArcEditing(page,field,act,canvas,out);
+      await set('x',1.05);assert.equal(await page.locator('#approve').isEnabled(),false);
+      await field('arc').selectOption('straight');assert.equal(await page.locator('#approve').isEnabled(),true);
+      await field('arc').selectOption('up');await set('x',0);
+    }
+    await method('embroidery');
     assert.equal(await field('outlineEnabled').count(),0);
     await page.getByText('Outline saved for DTF. This method uses the fill only.').waitFor();
-    assert.equal(await canvas(),plain);await method('dtf');assert.equal(await canvas(),outlined);
-    await act('zoomIn').click();assert.equal(await canvas(),outlined);await act('zoomOut').click();
-    if(out)await page.locator('.mock .viewport').screenshot({path:path.join(out,'outline-desktop.png')});
-    await page.setViewportSize({width:360,height:800});assert.equal(await canvas(),outlined);
+    assert.equal(await canvas(),plain);await method('dtf');assert.equal(await canvas(),expected);
+    await act('zoomIn').click();assert.equal(await canvas(),expected);await act('zoomOut').click();
+    const prefix=arc?'arc-up':'outline';
+    if(out)await page.locator('.mock .viewport').screenshot({path:path.join(out,prefix+'-desktop.png')});
+    await page.setViewportSize({width:360,height:800});assert.equal(await canvas(),expected);
+    if(arc){
+      const slider=page.getByRole('slider',{name:/Curvature/});
+      await slider.press('ArrowLeft');assert.equal(await slider.inputValue(),'99');
+      assert.notEqual(await canvas(),expected);
+      await slider.press('ArrowRight');assert.equal(await canvas(),expected);
+    }
     if(out){
       for(let i=0;i<6;i++)await act('zoomIn').click();
       await page.locator('.selected-box').scrollIntoViewIfNeeded();
-      await page.locator('.mock .viewport').screenshot({path:path.join(out,'outline-mobile.png')});
-      await field('outlinePt').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(out,'outline-mobile-controls.png')});
+      await page.locator('.mock .viewport').screenshot({path:path.join(out,prefix+'-mobile.png')});
+      await field(arc?'arcDegrees':'outlinePt').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(out,prefix+'-mobile-controls.png')});
     }
     await act('save').click();await page.getByText('Design saved on this device.').waitFor();
-    await page.reload();assert.equal(await canvas(),outlined);
+    await page.reload();assert.equal(await canvas(),expected);
     await page.getByLabel('Product',{exact:true}).selectOption('6014');await page.waitForURL('**/?product=6014');
     await page.reload();
     for(const [key,value] of Object.entries({text:'CYPRESS',font:'Poppins',color:'#fff1bf',outlineColor:'#ec503d',outlinePt:'5.76',rotation:'-8'}))
@@ -66,10 +81,11 @@ module.exports=async function checkDtfOutline(browser,origin,out){
     assert.equal(proof,preview);
     const metadata=await link('Download order details').evaluate(async a=>(await fetch(a.href)).json());
     const layer=metadata.lines[0].areas[0].placement[0];
+    if(arc){assert.equal(layer.arc,'up');assert.equal(layer.arcDegrees,100);}
     assert.equal(layer.outlineEnabled,true);assert.equal(layer.outlinePt,5.76);assert.equal(layer.outlineColor,'#ec503d');
     if(out){
       const downloading=page.waitForEvent('download');await link('Production PNG').click();
-      await (await downloading).saveAs(path.join(out,'cypress-outline-300dpi.png'));
+      await (await downloading).saveAs(path.join(out,arc?'arc-up-300dpi.png':'cypress-outline-300dpi.png'));
     }
     const result=await link('Production PNG').evaluate(async(a,layer)=>{
       const {bounds}=await import('/studio/rules.mjs'),{drawLayer,production}=await import('/studio/media.mjs');
@@ -114,15 +130,52 @@ module.exports=async function checkDtfOutline(browser,origin,out){
             }
           }
         }
-        checks.push({outside,stroke,fill,transparent,stemScans});
+        let alphaError=0;
+        const bands=[0,0,0],counts=[0,0,0];
+        for(let y=0;y<img.height;y++)for(let x=0;x<img.width;x++){
+          const alpha=actual[(y*img.width+x)*4+3];
+          alphaError+=Math.abs(alpha-pixels[((y+40)*c.width+x+40)*4+3]);
+          const band=Math.floor(x/img.width*5);
+          if(alpha>128&&band%2===0){bands[band/2]+=y;counts[band/2]++;}
+        }
+        checks.push({outside,stroke,fill,transparent,stemScans,alphaError,centers:bands.map((v,i)=>v/counts[i])});
       }
       return {checks,density};
     },layer);
     assert.deepEqual(result.density,[11811,11811,1]);
-    assert.ok(result.checks[1].stemScans>20,'physical border thickness on unrotated stems');
+    if(arc){
+      const [left,middle,right]=result.checks[1].centers;
+      assert.ok(middle+50<Math.min(left,right),'Arc Up rises at center: '+[left,middle,right]);
+    }else assert.ok(result.checks[1].stemScans>20,'physical border thickness on unrotated stems');
     for(const check of result.checks){
       assert.equal(check.outside,0);assert.ok(check.stroke>1000&&check.fill>1000&&check.transparent>1000);
+      assert.ok(check.alphaError<check.fill*.5,'export and padded reference agree');
     }
-    console.log('PASS DTF outline editing, rotated bounds, transfer, proof and unclipped transparent 300 DPI output');
+    console.log('PASS '+(arc?'DTF arcs, multiline and independent sizes, ':'')+'DTF outline editing, rotated bounds, transfer, proof and unclipped transparent 300 DPI output');
   }finally{await page.close();}
 };
+
+async function checkArcEditing(page,field,act,canvas,out){
+  const straight=await canvas();
+  assert.equal(await field('arc').inputValue(),'straight');
+  await field('arc').selectOption('up');
+  await field('arcDegrees').fill('100');
+  await act('undo').click();assert.equal(await field('arcDegrees').inputValue(),'70');
+  await act('redo').click();assert.equal(await field('arcDegrees').inputValue(),'100');
+  assert.equal(await field('x').inputValue(),'0');assert.equal(await field('y').inputValue(),'0');
+  const up=await canvas();assert.notEqual(up,straight);
+  await field('arc').selectOption('straight');assert.equal(await canvas(),straight);
+  await field('arc').selectOption('up');
+  await field('text').fill('CY\nPRESS');assert.equal(await field('arc').isDisabled(),true);
+  assert.equal(await field('text').inputValue(),'CY\nPRESS');
+  await field('text').fill('CYPRESS');assert.equal(await canvas(),up);
+  await page.locator('[data-qty=Large]').fill('1');
+  const size=name=>page.locator('[name="preview-size"][value="'+name+'"]').check();
+  await size('Medium');await page.locator('#shared').uncheck();await size('Large');
+  await field('arc').selectOption('down');assert.equal(await field('arc').inputValue(),'down');
+  if(out)await page.locator('.mock .viewport').screenshot({path:path.join(out,'arc-down.png')});
+  await size('Medium');assert.equal(await canvas(),up);
+  await page.locator('#shared').click();await page.locator('#confirm-shared').click();
+  await page.locator('[data-qty=Large]').fill('0');
+  return up;
+}

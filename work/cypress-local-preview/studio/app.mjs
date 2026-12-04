@@ -115,7 +115,7 @@ const sleevePositions=Object.fromEntries(catalog.expected.filter(k=>k.includes('
 const positions=catalog.accessory?{front:['Center'],back:['Center']}:{...sleevePositions,front:['Full Front','Left Chest','Right Chest','Center Chest'],back:['Full Back','Upper Back','Back Neck']};
 function previewSizeControl(){
   if(!catalog.recommendedPrintSizes)return `<label class="field">Preview Size<select id="size">${options(sizes,size,sizeLabel)}</select></label>`;
-  const rows=Object.entries(catalog.recommendedPrintSizes).map(([key,rec])=>{
+  const rows=Object.entries(config.recommendedPrintSizes??catalog.recommendedPrintSizes).map(([key,rec])=>{
     const full=rec.fullHeight?`${rec.fullWidth} × ${rec.fullHeight}`:rec.fullWidth;
     return `<tr><th scope="row"><label><input type="radio" name="preview-size" value="${esc(key)}" ${size===key?'checked':''}> ${esc(sizeLabel(key))}</label></th><td>${full}</td><td>${rec.chest}</td><td>${rec.sleeve}</td></tr>`;
   });

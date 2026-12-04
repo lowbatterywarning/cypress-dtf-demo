@@ -30,3 +30,5 @@ h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(1.65rem,2.6vw,2.6rem);line-height:
 .print-sizes input{margin:0;accent-color:#11685d}
 .print-sizes tr:has(:checked){background:#e5f4ee;color:#124b44}
 .print-sizes tr:has(:focus-visible){outline:2px solid #11685d;outline-offset:-2px}
+
+#recommendations table{table-layout:fixed}#recommendations th:first-child{width:3rem}#recommendations input{width:100%;min-width:0;padding:.4rem;border:1px solid var(--line);border-radius:5px;background:white}#recommendations th{overflow-wrap:anywhere}

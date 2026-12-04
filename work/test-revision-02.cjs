@@ -4,6 +4,7 @@ const path = require('node:path');
 const {spawn} = require('node:child_process');
 const {chromium} = require('playwright');
 const checkFrontScale = require('./check-c1717-front-scale.cjs');
+const checkOperatorRecommendations = require('./check-operator-recommendations.cjs');
 
 async function main() {
   const preview = spawn(process.execPath,[path.join(__dirname,'test-cypress-pilot.mjs'),'--preview'],{
@@ -19,6 +20,7 @@ async function main() {
     if(out)await fs.mkdir(out,{recursive:true});
     browser=await chromium.launch({executablePath:process.env.CYPRESS_CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--disable-gpu']});
     await checkFrontScale(browser,origin);
+    await checkOperatorRecommendations(browser,origin,out);
     const errors=[];
     for(const width of [1440,768,390]) {
       const context=await browser.newContext({viewport:{width,height:900},hasTouch:width<1000});

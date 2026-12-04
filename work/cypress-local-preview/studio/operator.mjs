@@ -1,6 +1,6 @@
 import {productUrl,operatorUrl} from './urls.mjs';
 import {record,loadFont,builtins} from './media.mjs';
-import {methodNames,areaNames} from './rules.mjs';
+import {methodNames,areaNames,sizeLabel} from './rules.mjs';
 export async function operator({app,catalog,config,defaultLimits,request,library,disabledFonts,esc,notify,model}){
   let method='dtf';
   const draft=structuredClone(config);draft.stock??={};
@@ -9,6 +9,23 @@ export async function operator({app,catalog,config,defaultLimits,request,library
   const input=(key,label,value,type='text',attrs='')=>`<label class="field">${esc(label)}<input name="${esc(key)}" type="${type}" value="${esc(value)}" ${attrs}></label>`;
   const number=(key,label,value,attrs='min="0" step="1" required')=>input(key,label,value,'number',attrs);
   const price=(key,label,cents)=>number(key,label+' ($)',((cents??0)/100).toFixed(2),'min="0" max="1000" step=".01" required');
+  const recommendations=catalog.recommendedPrintSizes;
+  const columns={fullWidth:'Full front/back width',fullHeight:'Full front/back height (optional)',chest:'Pocket/chest width',sleeve:'Sleeve width'};
+  function recommendationFields(){
+    if(!recommendations)return '';
+    const rows=sizes.map(size=>{
+      const row=(draft.recommendedPrintSizes??recommendations)[size];
+      const cells=Object.entries(columns).map(([key,label])=>{
+        const placeholder=key==='fullHeight'?'':recommendations[size][key];
+        return `<td><input type="number" min="0" step="any" name="rec-${key}-${esc(size)}" aria-label="${esc(sizeLabel(size)+' '+label)}" value="${esc(row[key]??'')}" placeholder="${placeholder}"></td>`;
+      });
+      return `<tr><th scope="row">${esc(sizeLabel(size))}</th>${cells.join('')}</tr>`;
+    });
+    return `<section class="card controls" id="recommendations"><h2>Recommended Print Sizes</h2>
+      <p>Customer guidance in inches. Maximum printable dimensions are set separately. Clear a width to use its catalog default. Leave height blank for a width-only recommendation.</p>
+      <table><thead><tr><th scope="col">Size</th>${Object.values(columns).map(label=>`<th scope="col">${label}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>
+      <button type="button" id="reset-recommendations">Restore catalog recommendations</button></section>`;
+  }
   function colorFields(){
     return price('color-price','Extra charge for '+color,draft.colorCents[color])+
       '<p>Leave stock blank to use the catalog quantity. Enter 0 for out of stock.</p><div class="fields">'+
@@ -39,7 +56,7 @@ export async function operator({app,catalog,config,defaultLimits,request,library
     <h3>Color pricing and stock</h3><label class="field">Garment color<select id="stock-color">${catalog.palette.map(({name})=>`<option ${name===color?'selected':''}>${esc(name)}</option>`).join('')}</select></label><div id="color-fields">${colorFields()}</div>
     <h3>Bulk discounts</h3><div id="tier-list">${draft.tiers.map(tierRow).join('')}</div><button type="button" id="add-tier">Add discount tier</button>
     ${textbox('guidelines','General artwork guidelines',draft.guidelines)}${textbox('notice','Important artwork notice',draft.notice)}${textbox('disclaimer','Mockup disclaimer',draft.disclaimer)}</section>
-    <button class="primary" type="submit">Save garment settings</button></form>
+    ${recommendationFields()}<button class="primary" type="submit">Save garment settings</button></form>
     <section class="card controls"><h2>Studio fonts</h2><p>Available to designs on this browser. Saved designs keep their selected font.</p>
     <div class="row">${Object.keys(builtins).map(name=>`<label><input type="checkbox" data-builtin="${esc(name)}" ${disabledFonts.includes(name)?'':'checked'}>${esc(builtins[name])}</label>`).join('')}</div>
     <label class="file">Add TTF or OTF<input id="font-file" type="file" accept=".ttf,.otf"></label>${Object.values(library).map(f=>`<div class="row">${esc(f.name)} <button data-font-remove="${f.id}">Remove font</button></div>`).join('')}</section></div>`;
@@ -60,6 +77,24 @@ export async function operator({app,catalog,config,defaultLimits,request,library
       throw Error('Check the highlighted setting.');
     }
     const form=new FormData(settings),m=draft.methods[method];
+    if(recommendations){
+      const table={};
+      let customized=false;
+      for(const size of sizes){
+        table[size]={};
+        for(const key of Object.keys(columns)){
+          const raw=form.get('rec-'+key+'-'+size);
+          const value=raw===''?(key==='fullHeight'?undefined:recommendations[size][key]):Number(raw);
+          if(value!==undefined){
+            if(!Number.isFinite(value)||value<=0)throw Error('Enter a positive '+columns[key]+' for '+sizeLabel(size)+'.');
+            table[size][key]=value;
+          }
+          if(value!==recommendations[size][key])customized=true;
+        }
+      }
+      if(customized)draft.recommendedPrintSizes=table;
+      else delete draft.recommendedPrintSizes;
+    }
     for(const k of ['description','guidance'])m[k]=form.get(k).trim();
     m.enabled=form.has('enabled');m.colors=form.getAll('colors');
     for(const k of ['baseCents','squareInchCents'])m[k]=Math.round(Number(form.get(k))*100);
@@ -109,6 +144,13 @@ export async function operator({app,catalog,config,defaultLimits,request,library
     }
   });});
   app.addEventListener('click',e=>{
+    if(e.target.id==='reset-recommendations'){
+      for(const size of sizes)for(const key of Object.keys(columns)){
+        e.target.form.elements.namedItem('rec-'+key+'-'+size).value=recommendations[size][key]??'';
+      }
+      notify('Catalog recommendations restored in the form. Save garment settings to apply.');
+      return;
+    }
     if(e.target.id==='add-tier'){
       const rows=app.querySelectorAll('.discount-row'),last=rows[rows.length-1];
       const min=Number(last.querySelector('[name=tier-min]').value)+1;

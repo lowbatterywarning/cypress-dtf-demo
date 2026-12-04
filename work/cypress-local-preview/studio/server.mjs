@@ -33,6 +33,16 @@ function validate(c,catalog) {
   const amount=n=>Number.isSafeInteger(n)&&n>=0&&n<=100000;
   const nonempty=s=>typeof s==='string'&&!!s.trim();
   const areas=defaults(catalog).areas;
+  if(c.recommendedPrintSizes!==undefined){
+    const table=c.recommendedPrintSizes, expected=catalog.recommendedPrintSizes;
+    check(expected&&table&&Object.keys(table).length===Object.keys(expected).length,'Unknown recommendation sizes.');
+    const positive=n=>Number.isFinite(n)&&n>0;
+    for(const size of Object.keys(expected)){
+      const row=table[size];
+      check(row&&[row.fullWidth,row.chest,row.sleeve].every(positive)&&
+        (row.fullHeight===undefined||positive(row.fullHeight)), 'Enter positive recommended dimensions for '+size+'.');
+    }
+  }
   check(Object.keys(c.limits).every(key=>areas.includes(key)), 'Unknown print area.');
   check(Array.isArray(c.areas)&&c.areas.length&&c.areas.every(a=>areas.includes(a)), 'Choose supported print areas.');
   for(const a of areas) check(Array.isArray(c.limits[a])&&c.limits[a].length===2&&c.limits[a].every((n,i)=>Number.isFinite(n)&&n>0&&n<=defaults(catalog).limits[a][i]),'Print limits must fit the configured garment area: '+a);
